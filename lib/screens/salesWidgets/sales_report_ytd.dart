@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/sales_report_model.dart';
 import '../../providers/sales_providers.dart';
 import 'sales_report_widgets.dart';
+import 'sales_report_summary.dart';
 
 // ============================================
 // YTD SALES REPORT
@@ -57,59 +58,30 @@ class YtdSalesReport extends ConsumerWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       children: [
-        SalesReportInfo(
-          title: 'Yearly Sales',
-          subtitle:
-              '${data.year} (${salesMonthNames[monthFrom - 1]} - ${salesMonthNames[monthTo - 1]})',
-          date: data.dataAsOf,
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: SalesStatCard(
-                title: 'Total packs',
-                value: formatSalesNumber(totalPacks),
-                icon: Icons.inventory_outlined,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: SalesStatCard(
-                title: 'Total pieces',
-                value: formatSalesNumber(totalPcs),
-                icon: Icons.inventory_2_outlined,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: SalesStatCard(
-                title: 'Months',
-                value: '${data.months}',
-                icon: Icons.calendar_month,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: SalesStatCard(
-                title: 'Months elapsed',
-                value: '${data.monthsElapsed}',
-                icon: Icons.timelapse,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        const SalesSectionTitle('Monthly sales quantities'),
-        const SizedBox(height: 10),
         if (data.rows.isEmpty)
           const SalesEmptyState()
-        else
+        else ...[
           SalesMonthlyTable(rows: data.rows),
+          const SizedBox(height: 4),
+
+          ReportSummary(
+            items: [
+              ReportSummaryItem(
+                title: 'Total packs',
+                value: formatSalesNumber(totalPacks),
+              ),
+              ReportSummaryItem(
+                title: 'Total pieces',
+                value: formatSalesNumber(totalPcs),
+              ),
+              ReportSummaryItem(title: 'Months', value: '${data.months}'),
+              ReportSummaryItem(
+                title: 'Months elapsed',
+                value: '${data.monthsElapsed}',
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -161,39 +133,22 @@ class YtdSkuReport extends ConsumerWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       children: [
-        SalesReportInfo(
-          title: 'Yearly SKU Performance',
-          subtitle:
-              '${data.year} (${salesMonthNames[monthFrom - 1]} - ${salesMonthNames[monthTo - 1]})',
-          date: data.dataAsOf,
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: SalesStatCard(
-                title: 'Total pieces',
-                value: formatSalesNumber(totalPcs),
-                icon: Icons.inventory_2_outlined,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: SalesStatCard(
-                title: 'Total SKUs',
-                value: '${rows.length}',
-                icon: Icons.category_outlined,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        const SalesSectionTitle('SKU sales quantities'),
-        const SizedBox(height: 10),
         if (rows.isEmpty)
           const SalesEmptyState()
-        else
+        else ...[
           SalesSkuTable(rows: rows, averageLabel: 'Avg pcs/month'),
+          const SizedBox(height: 4),
+
+          ReportSummary(
+            items: [
+              ReportSummaryItem(
+                title: 'Total pieces',
+                value: formatSalesNumber(totalPcs),
+              ),
+              ReportSummaryItem(title: 'Total SKUs', value: '${rows.length}'),
+            ],
+          ),
+        ],
       ],
     );
   }

@@ -15,29 +15,29 @@ class ProductionReportTable extends StatelessWidget {
     if (rows.isEmpty) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(30),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
           children: [
             Icon(
               Icons.inventory_2_outlined,
-              size: 42,
+              size: 32,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             const Text(
               'No production records found',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 4),
             Text(
               'Try selecting a different date range.',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 12,
+                fontSize: 11,
               ),
             ),
           ],
@@ -45,57 +45,86 @@ class ProductionReportTable extends StatelessWidget {
       );
     }
 
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 1,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowHeight: 50,
-          dataRowMinHeight: 48,
-          dataRowMaxHeight: 60,
-          horizontalMargin: 16,
-          columnSpacing: 25,
+    return SizedBox(
+      width: double.infinity,
+      child: Card(
+        margin: EdgeInsets.zero,
+        elevation: 1,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final availableWidth = constraints.maxWidth;
 
-          headingRowColor: WidgetStatePropertyAll(
-            Theme.of(context).colorScheme.primaryContainer,
-          ),
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: availableWidth,
+                child: DataTable(
+                  horizontalMargin: 6,
+                  columnSpacing: 4,
+                  headingRowHeight: 32,
+                  dataRowMinHeight: 32,
+                  dataRowMaxHeight: 32,
+                  dividerThickness: 0.5,
+                  headingRowColor: WidgetStatePropertyAll(
+                    Theme.of(context).colorScheme.primaryContainer,
+                  ),
+                  columns: columns.map((column) {
+                    return DataColumn(
+                      label: Expanded(
+                        child: Text(
+                          column,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                  rows: List.generate(rows.length, (index) {
+                    final row = rows[index];
 
-          columns: columns.map((column) {
-            return DataColumn(
-              label: Text(
-                column,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    return DataRow(
+                      color: WidgetStateProperty.resolveWith<Color?>((states) {
+                        if (index.isEven) {
+                          return Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerLow;
+                        }
+                        return null;
+                      }),
+                      cells: List.generate(columns.length, (columnIndex) {
+                        final value = columnIndex < row.length
+                            ? row[columnIndex]
+                            : '';
+
+                        return DataCell(
+                          SizedBox(
+                            width: (availableWidth / columns.length) - 10,
+                            child: Text(
+                              value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 10),
+                            ),
+                          ),
+                        );
+                      }),
+                    );
+                  }),
                 ),
               ),
             );
-          }).toList(),
-
-          rows: List.generate(rows.length, (index) {
-            final row = rows[index];
-
-            return DataRow(
-              color: WidgetStateProperty.resolveWith<Color?>((states) {
-                if (index.isEven) {
-                  return Theme.of(context).colorScheme.surfaceContainerLow;
-                }
-                return null;
-              }),
-
-              cells: List.generate(columns.length, (columnIndex) {
-                final value = columnIndex < row.length ? row[columnIndex] : '';
-
-                return DataCell(
-                  Text(value, style: const TextStyle(fontSize: 12)),
-                );
-              }),
-            );
-          }),
+          },
         ),
       ),
     );

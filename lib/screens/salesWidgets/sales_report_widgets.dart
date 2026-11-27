@@ -52,13 +52,7 @@ class SalesReportInfo extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(subtitle, style: TextStyle(color: Colors.grey.shade700)),
-        if (date != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            'Data as of: $date',
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-          ),
-        ],
+        if (date != null) ...[],
       ],
     );
   }
@@ -134,25 +128,79 @@ class SalesReportDataTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowColor: WidgetStateProperty.all(
-            Theme.of(context).colorScheme.surfaceContainerHighest,
-          ),
-          headingTextStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-          dataRowMinHeight: 48,
-          dataRowMaxHeight: 60,
-          columns: columns,
-          rows: rows,
+    if (rows.isEmpty) {
+      return const SalesEmptyState();
+    }
+
+    return SizedBox(
+      width: double.infinity,
+      child: Card(
+        margin: EdgeInsets.zero,
+        elevation: 1,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final availableWidth = constraints.maxWidth;
+            final columnWidth = availableWidth / columns.length;
+
+            return SizedBox(
+              width: availableWidth,
+              child: DataTable(
+                horizontalMargin: 4,
+                columnSpacing: 2,
+                headingRowHeight: 28,
+                dataRowMinHeight: 28,
+                dataRowMaxHeight: 28,
+                dividerThickness: 0.4,
+                headingRowColor: WidgetStatePropertyAll(
+                  Theme.of(context).colorScheme.primaryContainer,
+                ),
+                columns: columns.map((column) {
+                  return DataColumn(
+                    label: SizedBox(
+                      width: columnWidth - 8,
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onPrimaryContainer,
+                        ),
+                        child: column.label,
+                      ),
+                    ),
+                  );
+                }).toList(),
+                rows: List.generate(rows.length, (index) {
+                  final originalRow = rows[index];
+
+                  return DataRow(
+                    color: WidgetStateProperty.resolveWith<Color?>((states) {
+                      if (index.isEven) {
+                        return Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerLow;
+                      }
+                      return null;
+                    }),
+                    cells: originalRow.cells.map((cell) {
+                      return DataCell(
+                        SizedBox(
+                          width: columnWidth - 8,
+                          child: DefaultTextStyle.merge(
+                            style: const TextStyle(fontSize: 9),
+                            child: cell.child,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  );
+                }),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -213,10 +261,7 @@ class SalesSkuTable extends StatelessWidget {
           cells: [
             DataCell(Text(row.sku)),
             DataCell(
-              SizedBox(
-                width: 150,
-                child: Text(row.itemName, overflow: TextOverflow.ellipsis),
-              ),
+              Text(row.itemName, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
             DataCell(Text(formatSalesNumber(row.avgPcs))),
             DataCell(Text(formatSalesNumber(row.totalPcs))),

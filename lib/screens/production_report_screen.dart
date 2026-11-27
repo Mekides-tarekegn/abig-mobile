@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'productionWidgets/production_report_tab_content.dart';
+import 'productionWidgets/production_report_filters.dart';
 
 class ProductionReportScreen extends StatefulWidget {
   const ProductionReportScreen({super.key});
@@ -20,6 +21,9 @@ class _ProductionReportScreenState extends State<ProductionReportScreen>
 
   int _selectedTab = 0;
 
+  final LayerLink _filterLayerLink = LayerLink();
+  OverlayEntry? _filterOverlay;
+
   bool get _isYtd => _selectedTab >= 2;
 
   @override
@@ -34,28 +38,114 @@ class _ProductionReportScreenState extends State<ProductionReportScreen>
     _monthTo = now.month;
 
     _tabController = TabController(length: 4, vsync: this);
-
     _tabController.addListener(_handleTabChange);
   }
 
   void _handleTabChange() {
-    if (_selectedTab != _tabController.index) {
+    if (_selectedTab != _tabController.index &&
+        !_tabController.indexIsChanging) {
       setState(() {
         _selectedTab = _tabController.index;
       });
+
+      _filterOverlay?.markNeedsBuild();
     }
+  }
+
+  void _changeYear(int value) {
+    final now = DateTime.now();
+
+    setState(() {
+      _year = value;
+
+      final maxMonth = value == now.year ? now.month : 12;
+
+      _month = maxMonth;
+      _monthFrom = 1;
+      _monthTo = maxMonth;
+    });
+
+    _filterOverlay?.markNeedsBuild();
+  }
+
+  void _closeFilters() {
+    _filterOverlay?.remove();
+    _filterOverlay?.dispose();
+    _filterOverlay = null;
+  }
+
+  void _showFilters() {
+    if (_filterOverlay != null) {
+      _closeFilters();
+      return;
+    }
+
+    final overlay = Overlay.of(context);
+
+    _filterOverlay = OverlayEntry(
+      builder: (overlayContext) {
+        final screenWidth = MediaQuery.sizeOf(overlayContext).width;
+        final popupWidth = (screenWidth * 0.5).clamp(140.0, 170.0).toDouble();
+
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _closeFilters,
+                child: const SizedBox.expand(),
+              ),
+            ),
+
+            CompositedTransformFollower(
+              link: _filterLayerLink,
+              showWhenUnlinked: false,
+              targetAnchor: Alignment.bottomRight,
+              followerAnchor: Alignment.topRight,
+              offset: const Offset(0, 8),
+              child: Material(
+                elevation: 12,
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(12),
+                clipBehavior: Clip.antiAlias,
+                child: SizedBox(
+                  width: popupWidth,
+                  child: ProductionReportFilters(
+                    year: _year,
+                    month: _month,
+                    monthFrom: _monthFrom,
+                    monthTo: _monthTo,
+                    isYtd: _isYtd,
+                    onYearChanged: _changeYear,
+                    onMonthChanged: (value) {
+                      setState(() => _month = value);
+                    },
+                    onMonthFromChanged: (value) {
+                      setState(() => _monthFrom = value);
+                    },
+                    onMonthToChanged: (value) {
+                      setState(() => _monthTo = value);
+                    },
+                    onApply: _closeFilters,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    overlay.insert(_filterOverlay!);
   }
 
   @override
   void dispose() {
+    _closeFilters();
     _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
     super.dispose();
   }
-
-  // =========================================
-  // MAIN SCREEN
-  // =========================================
 
   @override
   Widget build(BuildContext context) {
@@ -63,198 +153,67 @@ class _ProductionReportScreenState extends State<ProductionReportScreen>
       appBar: AppBar(
         title: const Text(
           'Production Reports',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          tabs: const [
-            Tab(icon: Icon(Icons.calendar_view_day), text: 'Daily MTD'),
-            Tab(icon: Icon(Icons.inventory_2_outlined), text: 'MTD by SKU'),
-            Tab(icon: Icon(Icons.calendar_month), text: 'Monthly YTD'),
-            Tab(icon: Icon(Icons.inventory_outlined), text: 'YTD by SKU'),
-          ],
-        ),
-      ),
-
-      body: Column(
-        children: [
-          _buildFilters(),
-
-          Expanded(
-            child: TabBarView(
+        actions: [
+          CompositedTransformTarget(
+            link: _filterLayerLink,
+            child: IconButton(
+              tooltip: 'Filters',
+              onPressed: _showFilters,
+              icon: const Icon(Icons.filter_alt_outlined),
+            ),
+          ),
+          const SizedBox(width: 5),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(42),
+          child: Container(
+            height: 38,
+            margin: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFF008000),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: TabBar(
               controller: _tabController,
-              children: List.generate(
-                4,
-                (index) => ProductionReportTabContent(
-                  tabIndex: index,
-                  year: _year,
-                  month: _month,
-                  monthFrom: _monthFrom,
-                  monthTo: _monthTo,
-                ),
+              isScrollable: false,
+              indicatorColor: Colors.white,
+              indicatorSize: TabBarIndicatorSize.tab,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white,
+              labelStyle: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
               ),
+              unselectedLabelStyle: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+              dividerColor: Colors.transparent,
+              tabs: const [
+                Tab(text: 'MTD'),
+                Tab(text: 'MTD by SKU'),
+                Tab(text: 'YTD'),
+                Tab(text: 'YTD by SKU'),
+              ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  // =========================================
-  // FILTERS
-  // =========================================
-
-  Widget _buildFilters() {
-    final currentYear = DateTime.now().year;
-    final currentMonth = DateTime.now().month;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          // YEAR
-          Expanded(
-            child: _buildDropdown<int>(
-              label: 'Year',
-              value: _year,
-              items: List.generate(10, (index) => currentYear - index),
-              itemLabel: (value) => value.toString(),
-              onChanged: (value) {
-                if (value == null) return;
-
-                setState(() {
-                  _year = value;
-
-                  final maxMonth = value == currentYear ? currentMonth : 12;
-
-                  _month = maxMonth;
-                  _monthFrom = 1;
-                  _monthTo = maxMonth;
-                });
-              },
-            ),
-          ),
-
-          const SizedBox(width: 10),
-
-          // MTD MONTH FILTER
-          if (!_isYtd)
-            Expanded(
-              child: _buildDropdown<int>(
-                label: 'Month',
-                value: _month,
-                items: List.generate(
-                  _year == currentYear ? currentMonth : 12,
-                  (index) => index + 1,
-                ),
-                itemLabel: _monthName,
-                onChanged: (value) {
-                  if (value == null) return;
-
-                  setState(() {
-                    _month = value;
-                  });
-                },
-              ),
-            )
-          // YTD MONTH RANGE FILTERS
-          else ...[
-            Expanded(
-              child: _buildDropdown<int>(
-                label: 'From',
-                value: _monthFrom,
-                items: List.generate(_monthTo, (index) => index + 1),
-                itemLabel: _monthName,
-                onChanged: (value) {
-                  if (value == null) return;
-
-                  setState(() {
-                    _monthFrom = value;
-                  });
-                },
-              ),
-            ),
-
-            const SizedBox(width: 10),
-
-            Expanded(
-              child: _buildDropdown<int>(
-                label: 'To',
-                value: _monthTo,
-                items: List.generate(
-                  _year == currentYear ? currentMonth : 12,
-                  (index) => index + 1,
-                ).where((month) => month >= _monthFrom).toList(),
-                itemLabel: _monthName,
-                onChanged: (value) {
-                  if (value == null) return;
-
-                  setState(() {
-                    _monthTo = value;
-                  });
-                },
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  // =========================================
-  // REUSABLE DROPDOWN
-  // =========================================
-
-  Widget _buildDropdown<T>({
-    required String label,
-    required T value,
-    required List<T> items,
-    required String Function(T) itemLabel,
-    required ValueChanged<T?> onChanged,
-  }) {
-    return DropdownButtonFormField<T>(
-      value: value,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: label,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
         ),
       ),
-      items: items.map((item) {
-        return DropdownMenuItem<T>(
-          value: item,
-          child: Text(itemLabel(item), overflow: TextOverflow.ellipsis),
-        );
-      }).toList(),
-      onChanged: onChanged,
+      body: TabBarView(
+        controller: _tabController,
+        children: List.generate(
+          4,
+          (index) => ProductionReportTabContent(
+            tabIndex: index,
+            year: _year,
+            month: _month,
+            monthFrom: _monthFrom,
+            monthTo: _monthTo,
+          ),
+        ),
+      ),
     );
-  }
-
-  // =========================================
-  // MONTH NAMES
-  // =========================================
-
-  String _monthName(int month) {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-
-    return months[month - 1];
   }
 }

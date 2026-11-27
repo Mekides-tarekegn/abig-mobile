@@ -316,51 +316,10 @@ class ProductionReportTabContent extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(12),
         children: [
-          // COMPANY AND SERIES
-          if (company.isNotEmpty || series.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                [
-                  company,
-                  series,
-                ].where((value) => value.isNotEmpty).join(' • '),
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-
-          // SUMMARY CARDS
-          ReportSummary(items: summary),
-
-          const SizedBox(height: 18),
-
-          // TABLE TITLE
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Production Details',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-              ),
-
-              if (dataAsOf.isNotEmpty)
-                Flexible(
-                  child: Text(
-                    'As of $dataAsOf',
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
-                  ),
-                ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
           // DATA TABLE
           ProductionReportTable(columns: columns, rows: rows),
+          // SUMMARY FOOTER
+          ReportSummary(items: summary),
         ],
       ),
     );

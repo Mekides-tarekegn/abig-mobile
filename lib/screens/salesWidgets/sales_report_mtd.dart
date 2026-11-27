@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/sales_report_model.dart';
 import '../../providers/sales_providers.dart';
 import 'sales_report_widgets.dart';
+import 'sales_report_summary.dart';
 
 class MtdSalesReport extends ConsumerWidget {
   final SalesMtdParams params;
@@ -43,39 +44,22 @@ class MtdSalesReport extends ConsumerWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       children: [
-        SalesReportInfo(
-          title: 'Monthly Sales',
-          subtitle:
-              '${data.month ?? salesMonthNames[selectedMonth - 1]} $selectedYear',
-          date: data.dataAsOf,
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: SalesStatCard(
-                title: 'Days',
-                value: '${data.days}',
-                icon: Icons.calendar_month,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: SalesStatCard(
-                title: 'Days elapsed',
-                value: '${data.daysElapsed}',
-                icon: Icons.timelapse,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        const SalesSectionTitle('Daily sales quantities'),
-        const SizedBox(height: 10),
         if (data.rows.isEmpty)
           const SalesEmptyState()
         else
           SalesDynamicTable(rows: data.rows),
+
+        const SizedBox(height: 4),
+
+        ReportSummary(
+          items: [
+            ReportSummaryItem(title: 'Days', value: '${data.days}'),
+            ReportSummaryItem(
+              title: 'Days elapsed',
+              value: '${data.daysElapsed}',
+            ),
+          ],
+        ),
       ],
     );
   }
