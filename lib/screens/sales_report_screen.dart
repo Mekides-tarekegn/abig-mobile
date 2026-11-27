@@ -73,37 +73,6 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
     super.dispose();
   }
 
-  void _onYearChanged(int value) {
-    setState(() {
-      selectedYear = value;
-      selectedMonth = selectedMonth.clamp(1, maxMonth);
-      monthFrom = 1;
-      monthTo = maxMonth;
-    });
-  }
-
-  void _onMonthChanged(int value) {
-    setState(() {
-      selectedMonth = value;
-    });
-  }
-
-  void _onMonthFromChanged(int value) {
-    setState(() {
-      monthFrom = value;
-
-      if (monthTo < monthFrom) {
-        monthTo = monthFrom;
-      }
-    });
-  }
-
-  void _onMonthToChanged(int value) {
-    setState(() {
-      monthTo = value;
-    });
-  }
-
   void _closeFilters() {
     _filterOverlay?.remove();
     _filterOverlay?.dispose();
@@ -178,7 +147,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    Theme.of(context).colorScheme.primary;
 
     return Scaffold(
       appBar: AppBar(
