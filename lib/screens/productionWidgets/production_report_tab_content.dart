@@ -314,7 +314,7 @@ class ProductionReportTabContent extends ConsumerWidget {
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(2),
         children: [
           // DATA TABLE
           ProductionReportTable(columns: columns, rows: rows),

@@ -10,39 +10,41 @@ class ProductionReportTable extends StatelessWidget {
     required this.rows,
   });
 
+  // SAME COLORS AS SALES TABLE
+  static const Color headerColor = Color.fromARGB(255, 105, 104, 104);
+  static const Color headerTextColor = Colors.white;
+  static const Color evenRowColor = Color(0xFFF5F1EF);
+  static const Color oddRowColor = Colors.white;
+  static const Color cellTextColor = Color(0xFF292524);
+
+  // ITEM NAME COLUMN WIDTH
+  static const double itemNameWidth = 180;
+
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              Icons.inventory_2_outlined,
-              size: 32,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'No production records found',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Try selecting a different date range.',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-      );
+    // REMOVE SKU COLUMN
+    final skuIndex = columns.indexWhere(
+      (column) => column.trim().toLowerCase() == 'sku',
+    );
+
+    final visibleColumns = columns
+        .asMap()
+        .entries
+        .where((entry) => entry.key != skuIndex)
+        .map((entry) => entry.value)
+        .toList();
+
+    final visibleRows = rows.map((row) {
+      return row
+          .asMap()
+          .entries
+          .where((entry) => entry.key != skuIndex)
+          .map((entry) => entry.value)
+          .toList();
+    }).toList();
+
+    if (visibleRows.isEmpty || visibleColumns.isEmpty) {
+      return const ProductionEmptyState();
     }
 
     return SizedBox(
@@ -51,70 +53,119 @@ class ProductionReportTable extends StatelessWidget {
         margin: EdgeInsets.zero,
         elevation: 1,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final availableWidth = constraints.maxWidth;
+            final columnCount = visibleColumns.length;
+
+            // GIVE ITEM NAME EXTRA WIDTH
+            final otherColumnWidth = columnCount > 1
+                ? (availableWidth - itemNameWidth) / (columnCount - 1)
+                : 0.0;
+
+            final totalTableWidth = columnCount > 1
+                ? itemNameWidth + (otherColumnWidth * (columnCount - 1))
+                : availableWidth > itemNameWidth
+                ? availableWidth
+                : itemNameWidth;
 
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
-                width: availableWidth,
+                width: totalTableWidth,
                 child: DataTable(
                   horizontalMargin: 6,
                   columnSpacing: 4,
-                  headingRowHeight: 32,
-                  dataRowMinHeight: 32,
-                  dataRowMaxHeight: 32,
+
+                  // SAME HEIGHTS AS SALES TABLE
+                  headingRowHeight: 38,
+                  dataRowMinHeight: 36,
+                  dataRowMaxHeight: 40,
+
                   dividerThickness: 0.5,
-                  headingRowColor: WidgetStatePropertyAll(
-                    Theme.of(context).colorScheme.primaryContainer,
-                  ),
-                  columns: columns.map((column) {
+
+                  headingRowColor: const WidgetStatePropertyAll(headerColor),
+
+                  // HEADER ALIGNMENT
+                  columns: List.generate(columnCount, (index) {
+                    final currentWidth = columnCount == 1
+                        ? totalTableWidth
+                        : index == 0
+                        ? itemNameWidth
+                        : otherColumnWidth;
+
                     return DataColumn(
-                      label: Expanded(
-                        child: Text(
-                          column,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 10,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onPrimaryContainer,
+                      label: SizedBox(
+                        width: currentWidth - 10,
+                        child: Align(
+                          alignment: index == 0
+                              ? Alignment.centerLeft
+                              : index == columnCount - 1
+                              ? Alignment.centerRight
+                              : Alignment.center,
+                          child: Text(
+                            visibleColumns[index],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: index == 0
+                                ? TextAlign.left
+                                : index == columnCount - 1
+                                ? TextAlign.right
+                                : TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: headerTextColor,
+                            ),
                           ),
                         ),
                       ),
                     );
-                  }).toList(),
-                  rows: List.generate(rows.length, (index) {
-                    final row = rows[index];
+                  }),
+
+                  // DATA ROW ALIGNMENT
+                  rows: List.generate(visibleRows.length, (rowIndex) {
+                    final row = visibleRows[rowIndex];
 
                     return DataRow(
                       color: WidgetStateProperty.resolveWith<Color?>((states) {
-                        if (index.isEven) {
-                          return Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerLow;
-                        }
-                        return null;
+                        return rowIndex.isEven ? evenRowColor : oddRowColor;
                       }),
-                      cells: List.generate(columns.length, (columnIndex) {
-                        final value = columnIndex < row.length
-                            ? row[columnIndex]
-                            : '';
+                      cells: List.generate(columnCount, (index) {
+                        final value = index < row.length ? row[index] : '';
+
+                        final currentWidth = columnCount == 1
+                            ? totalTableWidth
+                            : index == 0
+                            ? itemNameWidth
+                            : otherColumnWidth;
 
                         return DataCell(
                           SizedBox(
-                            width: (availableWidth / columns.length) - 10,
-                            child: Text(
-                              value,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: 10),
+                            width: currentWidth - 10,
+                            child: Align(
+                              alignment: index == 0
+                                  ? Alignment.centerLeft
+                                  : index == columnCount - 1
+                                  ? Alignment.centerRight
+                                  : Alignment.center,
+                              child: Text(
+                                value,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.visible,
+                                textAlign: index == 0
+                                    ? TextAlign.left
+                                    : index == columnCount - 1
+                                    ? TextAlign.right
+                                    : TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: cellTextColor,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ),
                           ),
                         );
@@ -125,6 +176,28 @@ class ProductionReportTable extends StatelessWidget {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+// EMPTY STATE
+
+class ProductionEmptyState extends StatelessWidget {
+  const ProductionEmptyState({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(30),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(Icons.inventory_2_outlined, size: 40, color: Colors.grey),
+            SizedBox(height: 10),
+            Text('No production records found'),
+          ],
         ),
       ),
     );

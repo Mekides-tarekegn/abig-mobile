@@ -45,7 +45,7 @@ class MtdSkuReport extends ConsumerWidget {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(2),
       children: [
         if (data.rows.isEmpty)
           const SalesEmptyState()

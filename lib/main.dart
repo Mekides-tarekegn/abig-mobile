@@ -32,6 +32,7 @@ class MobileReportApp extends ConsumerWidget {
       ),
 
       routes: {
+        '/dashboard': (context) => const DashboardScreen(),
         '/sales-reports': (context) => const SalesReportScreen(),
         '/production-reports': (context) => const ProductionReportScreen(),
       },

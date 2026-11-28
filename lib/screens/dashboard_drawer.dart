@@ -59,13 +59,13 @@ class _DashboardDrawerState extends State<DashboardDrawer> {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 minLeadingWidth: 0,
                 title: const Text(
-                  'Dashboard',
+                  'Home',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 selected: true,
                 selectedTileColor: const Color(0xFFEAF1FB),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 onTap: widget.onDashboardTap,
               ),

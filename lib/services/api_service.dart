@@ -41,7 +41,7 @@ class ApiService {
     Map<String, dynamic>? queryParameters,
   }) async {
     final response = await dio.get(path, queryParameters: queryParameters);
-    debugPrint('✅ RESPONSE [$path]: ${response.data}');
+    debugPrint('RESPONSE [$path]: ${response.data}');
     return response.data;
   }
 

@@ -88,12 +88,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.analytics, size: 65, color: Color(0xFF1755A5)),
-
-                const SizedBox(height: 16),
-
                 const Text(
-                  'Mobile Report',
+                  'ABIG Reports',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
                 ),

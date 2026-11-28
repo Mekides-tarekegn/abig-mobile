@@ -1,6 +1,10 @@
+import 'package:abig/providers/auth_provider.dart';
 import 'package:abig/providers/sales_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'change_password_screen.dart';
+import 'dashboard_drawer.dart';
 
 import 'salesWidgets/sales_report_filters.dart';
 import 'salesWidgets/sales_report_mtd.dart';
@@ -58,7 +62,6 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
         selectedTab = _tabController.index;
       });
 
-      // Refresh the popup content if it is open.
       _filterOverlay?.markNeedsBuild();
     }
   }
@@ -73,11 +76,15 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
     super.dispose();
   }
 
+  // CLOSE FILTER POPUP
+
   void _closeFilters() {
     _filterOverlay?.remove();
     _filterOverlay?.dispose();
     _filterOverlay = null;
   }
+
+  // SHOW FILTER POPUP
 
   void _showFilters() {
     if (_filterOverlay != null) {
@@ -90,10 +97,13 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
     _filterOverlay = OverlayEntry(
       builder: (overlayContext) {
         final screenWidth = MediaQuery.sizeOf(overlayContext).width;
+
         final popupWidth = (screenWidth * 0.5).clamp(140.0, 170.0).toDouble();
+
         return Stack(
           children: [
-            // Tap outside the popup to close it.
+            // TAP OUTSIDE TO CLOSE
+
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -102,7 +112,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
               ),
             ),
 
-            // Keep the popup attached to the filter icon.
+            // FILTER POPUP
             CompositedTransformFollower(
               link: _filterLayerLink,
               showWhenUnlinked: false,
@@ -145,31 +155,111 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
     overlay.insert(_filterOverlay!);
   }
 
+  // SIDEBAR NAVIGATION
+
+  void _openDashboard() {
+    // Close drawer
+    Navigator.pop(context);
+
+    // Return to the dashboard
+    Navigator.popUntil(context, (route) => route.isFirst);
+  }
+
+  void _openSalesReports() {
+    // Already on Sales Reports; close drawer only
+    Navigator.pop(context);
+  }
+
+  void _openProductionReports() {
+    // Close drawer
+    Navigator.pop(context);
+
+    // Navigate to Production Reports
+    Navigator.pushNamed(context, '/production-reports');
+  }
+
+  // BUILD SCREEN
+
   @override
   Widget build(BuildContext context) {
-    Theme.of(context).colorScheme.primary;
+    final authState = ref.watch(authProvider);
+    final user = authState.value;
+
+    final companyName = user?.companyCode ?? 'ASKU';
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FB),
+
+      // LEFT SIDEBAR
+      drawer: DashboardDrawer(
+        companyName: companyName,
+
+        onDashboardTap: _openDashboard,
+
+        onSalesReportsTap: _openSalesReports,
+
+        onProductionReportsTap: _openProductionReports,
+
+        onChangePasswordTap: () {
+          Navigator.pop(context);
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
+          );
+        },
+
+        onLogoutTap: () async {
+          Navigator.pop(context);
+
+          await ref.read(authProvider.notifier).logout();
+        },
+      ),
+
+      // TOP APP BAR
       appBar: AppBar(
+        toolbarHeight: 40,
+        automaticallyImplyLeading: false,
+        backgroundColor: const Color.fromARGB(255, 12, 105, 4),
+        foregroundColor: Colors.white,
+        elevation: 0,
+
+        // THREE-LINE MENU ICON
+        leadingWidth: 48,
+        leading: Builder(
+          builder: (context) {
+            return IconButton(
+              tooltip: 'Open menu',
+              onPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+              icon: const Icon(Icons.menu, size: 24),
+            );
+          },
+        ),
+
         title: const Text(
           'Sales Reports',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
+
+        // FILTER ICON
         actions: [
           CompositedTransformTarget(
             link: _filterLayerLink,
             child: IconButton(
               tooltip: 'Report filters',
               onPressed: _showFilters,
-              icon: const Icon(Icons.filter_list),
+              icon: const Icon(Icons.filter_list, size: 23),
             ),
           ),
         ],
+
+        // REPORT TABS
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(42),
           child: Container(
             height: 38,
-            margin: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               color: const Color(0xFF008000),
               borderRadius: BorderRadius.circular(5),
@@ -177,7 +267,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
             child: TabBar(
               controller: _tabController,
               isScrollable: false,
-              indicatorColor: Colors.white,
+              indicatorColor: Colors.blueAccent,
               indicatorSize: TabBarIndicatorSize.tab,
               labelColor: Colors.white,
               unselectedLabelColor: Colors.white,
@@ -200,6 +290,8 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
           ),
         ),
       ),
+
+      // REPORT CONTENT
       body: TabBarView(
         controller: _tabController,
         children: [
@@ -208,12 +300,15 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
             selectedMonth: selectedMonth,
             selectedYear: selectedYear,
           ),
+
           MtdSkuReport(params: mtdParams, selectedMonth: selectedMonth),
+
           YtdSalesReport(
             params: ytdParams,
             monthFrom: monthFrom,
             monthTo: monthTo,
           ),
+
           YtdSkuReport(
             params: ytdParams,
             monthFrom: monthFrom,

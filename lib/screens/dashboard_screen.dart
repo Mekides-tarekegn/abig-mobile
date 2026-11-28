@@ -110,11 +110,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         },
       ),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        toolbarHeight: 40,
+        backgroundColor: const Color.fromARGB(255, 12, 105, 4),
+        foregroundColor: Colors.white,
         elevation: 0,
         title: const Text(
-          'Dashboard',
+          'Home',
           style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
         ),
       ),

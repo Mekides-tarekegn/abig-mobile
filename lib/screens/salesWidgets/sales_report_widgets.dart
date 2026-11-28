@@ -126,6 +126,12 @@ class SalesReportDataTable extends StatelessWidget {
     required this.rows,
   });
 
+  static const Color headerColor = Color.fromARGB(255, 105, 104, 104);
+  static const Color headerTextColor = Colors.white;
+
+  // ITEM NAME COLUMN WIDTH
+  static const double itemNameWidth = 180;
+
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) {
@@ -138,72 +144,138 @@ class SalesReportDataTable extends StatelessWidget {
         margin: EdgeInsets.zero,
         elevation: 1,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final availableWidth = constraints.maxWidth;
-            final columnWidth = availableWidth / columns.length;
+            final columnCount = columns.length;
 
-            return SizedBox(
-              width: availableWidth,
-              child: DataTable(
-                horizontalMargin: 4,
-                columnSpacing: 2,
-                headingRowHeight: 28,
-                dataRowMinHeight: 28,
-                dataRowMaxHeight: 28,
-                dividerThickness: 0.4,
-                headingRowColor: WidgetStatePropertyAll(
-                  Theme.of(context).colorScheme.primaryContainer,
-                ),
-                columns: columns.map((column) {
-                  return DataColumn(
-                    label: SizedBox(
-                      width: columnWidth - 8,
-                      child: DefaultTextStyle.merge(
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onPrimaryContainer,
-                        ),
-                        child: column.label,
-                      ),
-                    ),
-                  );
-                }).toList(),
-                rows: List.generate(rows.length, (index) {
-                  final originalRow = rows[index];
+            // GIVE FIRST COLUMN EXTRA WIDTH
+            final otherColumnWidth = columnCount > 1
+                ? (availableWidth - itemNameWidth) / (columnCount - 1)
+                : 0.0;
 
-                  return DataRow(
-                    color: WidgetStateProperty.resolveWith<Color?>((states) {
-                      if (index.isEven) {
-                        return Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerLow;
-                      }
-                      return null;
-                    }),
-                    cells: originalRow.cells.map((cell) {
-                      return DataCell(
-                        SizedBox(
-                          width: columnWidth - 8,
-                          child: DefaultTextStyle.merge(
-                            style: const TextStyle(fontSize: 9),
-                            child: cell.child,
+            final totalTableWidth = columnCount > 1
+                ? availableWidth
+                : availableWidth > itemNameWidth
+                ? availableWidth
+                : itemNameWidth;
+
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: totalTableWidth,
+                child: DataTable(
+                  horizontalMargin: 6,
+                  columnSpacing: 4,
+
+                  headingRowHeight: 38,
+                  dataRowMinHeight: 36,
+                  dataRowMaxHeight: 40,
+
+                  dividerThickness: 0.5,
+
+                  headingRowColor: const WidgetStatePropertyAll(headerColor),
+
+                  // HEADER ALIGNMENT
+                  columns: List.generate(columnCount, (index) {
+                    final currentWidth = columnCount == 1
+                        ? totalTableWidth
+                        : index == 0
+                        ? itemNameWidth
+                        : otherColumnWidth;
+
+                    final alignment = index == 0
+                        ? Alignment.centerLeft
+                        : index == columnCount - 1
+                        ? Alignment.centerRight
+                        : Alignment.center;
+
+                    final textAlignment = index == 0
+                        ? TextAlign.left
+                        : index == columnCount - 1
+                        ? TextAlign.right
+                        : TextAlign.center;
+
+                    return DataColumn(
+                      label: SizedBox(
+                        width: currentWidth - 10,
+                        child: DefaultTextStyle.merge(
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: headerTextColor,
+                          ),
+                          child: Align(
+                            alignment: alignment,
+                            child: Text(
+                              _getColumnText(columns[index]),
+                              textAlign: textAlignment,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
-                      );
-                    }).toList(),
-                  );
-                }),
+                      ),
+                    );
+                  }),
+
+                  // DATA ROW ALIGNMENT
+                  rows: List.generate(rows.length, (rowIndex) {
+                    final originalRow = rows[rowIndex];
+
+                    return DataRow(
+                      color: WidgetStateProperty.resolveWith<Color?>((states) {
+                        return rowIndex.isEven
+                            ? const Color(0xFFF5F1EF)
+                            : Colors.white;
+                      }),
+                      cells: List.generate(originalRow.cells.length, (index) {
+                        final currentWidth = columnCount == 1
+                            ? totalTableWidth
+                            : index == 0
+                            ? itemNameWidth
+                            : otherColumnWidth;
+
+                        final alignment = index == 0
+                            ? Alignment.centerLeft
+                            : index == originalRow.cells.length - 1
+                            ? Alignment.centerRight
+                            : Alignment.center;
+
+                        return DataCell(
+                          SizedBox(
+                            width: currentWidth - 10,
+                            child: Align(
+                              alignment: alignment,
+                              child: DefaultTextStyle.merge(
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF292524),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                child: originalRow.cells[index].child,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    );
+                  }),
+                ),
               ),
             );
           },
         ),
       ),
     );
+  }
+
+  String _getColumnText(DataColumn column) {
+    if (column.label is Text) {
+      return (column.label as Text).data ?? '';
+    }
+    return '';
   }
 }
 
@@ -235,7 +307,7 @@ class SalesMonthlyTable extends StatelessWidget {
   }
 }
 
-// SKU TABLE
+// SKU TABLE (WITHOUT SKU COLUMN)
 
 class SalesSkuTable extends StatelessWidget {
   final List<SalesSkuRow> rows;
@@ -251,7 +323,6 @@ class SalesSkuTable extends StatelessWidget {
   Widget build(BuildContext context) {
     return SalesReportDataTable(
       columns: [
-        const DataColumn(label: Text('SKU')),
         const DataColumn(label: Text('Item name')),
         DataColumn(label: Text(averageLabel)),
         const DataColumn(label: Text('Total pcs')),
@@ -259,9 +330,13 @@ class SalesSkuTable extends StatelessWidget {
       rows: rows.map((row) {
         return DataRow(
           cells: [
-            DataCell(Text(row.sku)),
             DataCell(
-              Text(row.itemName, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(
+                row.itemName,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+              ),
             ),
             DataCell(Text(formatSalesNumber(row.avgPcs))),
             DataCell(Text(formatSalesNumber(row.totalPcs))),
@@ -335,7 +410,7 @@ class SalesErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

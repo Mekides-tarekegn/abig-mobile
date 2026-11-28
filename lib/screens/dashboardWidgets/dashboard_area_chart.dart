@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class DashboardAreaChart extends StatelessWidget {
+class DashboardAreaChart extends StatefulWidget {
   final String title;
   final String subtitle;
   final List<double> values;
@@ -20,6 +20,13 @@ class DashboardAreaChart extends StatelessWidget {
     this.dataAsOf,
   });
 
+  @override
+  State<DashboardAreaChart> createState() => _DashboardAreaChartState();
+}
+
+class _DashboardAreaChartState extends State<DashboardAreaChart> {
+  int? selectedIndex;
+
   String _formatNumber(double value) {
     final number = value.round().toString();
     final buffer = StringBuffer();
@@ -37,18 +44,56 @@ class DashboardAreaChart extends StatelessWidget {
     return buffer.toString();
   }
 
+  void _selectPoint(Offset position, double width) {
+    final count = widget.values.length < widget.labels.length
+        ? widget.values.length
+        : widget.labels.length;
+
+    if (count == 0) return;
+
+    const left = 5.0;
+    const right = 5.0;
+
+    final chartWidth = width - left - right;
+
+    if (chartWidth <= 0) return;
+
+    final localX = (position.dx - left).clamp(0.0, chartWidth);
+
+    final index = count == 1
+        ? 0
+        : ((localX / chartWidth) * (count - 1)).round();
+
+    setState(() {
+      selectedIndex = index;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final count = values.length < labels.length ? values.length : labels.length;
+    final count = widget.values.length < widget.labels.length
+        ? widget.values.length
+        : widget.labels.length;
 
     final hasData =
         count > 0 &&
-        values.take(count).any((value) => value.isFinite && value >= 0);
+        widget.values.take(count).any((value) => value.isFinite && value >= 0);
 
-    final latestValue = hasData ? values.take(count).last : 0.0;
+    final yearlyTotal = hasData
+        ? widget.values
+              .take(count)
+              .fold<double>(
+                0.0,
+                (total, value) =>
+                    total + (value.isFinite && value >= 0 ? value : 0.0),
+              )
+        : 0.0;
+    if (selectedIndex != null && selectedIndex! >= count) {
+      selectedIndex = null;
+    }
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 3),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -58,40 +103,47 @@ class DashboardAreaChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            widget.title,
             style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF172033),
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
             ),
           ),
 
           const SizedBox(height: 4),
 
           Text(
-            subtitle,
-            style: const TextStyle(fontSize: 11, color: Colors.grey),
+            widget.subtitle,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Colors.black87,
+            ),
           ),
 
           const SizedBox(height: 12),
 
           Text(
-            _formatNumber(latestValue),
+            _formatNumber(yearlyTotal),
             style: const TextStyle(
-              fontSize: 23,
+              fontSize: 27,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF172033),
+              color: Colors.black,
             ),
           ),
 
           const SizedBox(height: 3),
 
-          Text(
-            'Latest monthly total (PCS)',
-            style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
+          const Text(
+            'Yearly Grand Total (PCS)',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
           ),
-
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
 
           if (!hasData)
             const SizedBox(
@@ -99,31 +151,58 @@ class DashboardAreaChart extends StatelessWidget {
               child: Center(
                 child: Text(
                   'No chart data available',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(
+                    color: Colors.black87,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             )
           else
             SizedBox(
-              height: 155,
+              height: 165,
               width: double.infinity,
-              child: CustomPaint(
-                painter: _SmoothAreaChartPainter(
-                  values: values.take(count).toList(),
-                  labels: labels.take(count).toList(),
-                  lineColor: lineColor,
-                  areaColor: areaColor,
-                ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (details) {
+                      _selectPoint(details.localPosition, constraints.maxWidth);
+                    },
+                    onHorizontalDragStart: (details) {
+                      _selectPoint(details.localPosition, constraints.maxWidth);
+                    },
+                    onHorizontalDragUpdate: (details) {
+                      _selectPoint(details.localPosition, constraints.maxWidth);
+                    },
+                    onTap: () {},
+                    child: CustomPaint(
+                      size: Size(constraints.maxWidth, 165),
+                      painter: _SmoothAreaChartPainter(
+                        values: widget.values.take(count).toList(),
+                        labels: widget.labels.take(count).toList(),
+                        lineColor: widget.lineColor,
+                        areaColor: widget.areaColor,
+                        selectedIndex: selectedIndex,
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
 
-          if (dataAsOf != null && dataAsOf!.isNotEmpty) ...[
+          if (widget.dataAsOf != null && widget.dataAsOf!.isNotEmpty) ...[
             const SizedBox(height: 7),
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                'Data as of $dataAsOf',
-                style: const TextStyle(fontSize: 9, color: Colors.grey),
+                'Data as of ${widget.dataAsOf}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
               ),
             ),
           ],
@@ -138,26 +217,26 @@ class _SmoothAreaChartPainter extends CustomPainter {
   final List<String> labels;
   final Color lineColor;
   final Color areaColor;
+  final int? selectedIndex;
 
   _SmoothAreaChartPainter({
     required this.values,
     required this.labels,
     required this.lineColor,
     required this.areaColor,
+    this.selectedIndex,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final count = values.length < labels.length ? values.length : labels.length;
 
-    if (count == 0 || size.width <= 0 || size.height <= 0) {
-      return;
-    }
+    if (count == 0 || size.width <= 0 || size.height <= 0) return;
 
     const left = 5.0;
     const right = 5.0;
     const top = 10.0;
-    const bottom = 27.0;
+    const bottom = 32.0;
 
     final chartWidth = size.width - left - right;
     final chartHeight = size.height - top - bottom;
@@ -169,27 +248,23 @@ class _SmoothAreaChartPainter extends CustomPainter {
     }).toList();
 
     final maxValue = chartValues.reduce((a, b) => a > b ? a : b);
-
     final safeMax = maxValue <= 0 ? 1.0 : maxValue;
 
     final points = <Offset>[];
 
-    // CREATE DATA POINTS
     for (int i = 0; i < count; i++) {
       final x = count == 1
           ? left + chartWidth / 2
-          : left + (chartWidth * i / (count - 1));
+          : left + chartWidth * i / (count - 1);
 
-      final normalized = chartValues[i] / safeMax;
-
-      final y = top + chartHeight * (1 - normalized);
+      final y = top + chartHeight * (1 - chartValues[i] / safeMax);
 
       points.add(Offset(x, y));
     }
 
-    // HORIZONTAL GRID LINES
+    // GRID LINES
     final gridPaint = Paint()
-      ..color = Colors.grey.withValues(alpha: 0.13)
+      ..color = Colors.grey.withValues(alpha: 0.18)
       ..strokeWidth = 1;
 
     for (int i = 0; i < 4; i++) {
@@ -202,10 +277,9 @@ class _SmoothAreaChartPainter extends CustomPainter {
       );
     }
 
-    // SMOOTH LINE
+    // AREA
     final linePath = _createSmoothPath(points);
 
-    // AREA UNDER THE LINE
     final areaPath = Path.from(linePath)
       ..lineTo(points.last.dx, top + chartHeight)
       ..lineTo(points.first.dx, top + chartHeight)
@@ -219,39 +293,146 @@ class _SmoothAreaChartPainter extends CustomPainter {
           areaColor.withValues(alpha: 0.25),
           areaColor.withValues(alpha: 0.04),
         ],
-      ).createShader(Rect.fromLTWH(left, top, chartWidth, chartHeight))
-      ..style = PaintingStyle.fill;
+      ).createShader(Rect.fromLTWH(left, top, chartWidth, chartHeight));
 
     canvas.drawPath(areaPath, areaPaint);
 
-    // DRAW LINE
+    // MAIN LINE
     final linePaint = Paint()
       ..color = lineColor
-      ..strokeWidth = 2.2
+      ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     canvas.drawPath(linePath, linePaint);
 
-    // LAST DATA POINT
-    final lastPoint = points.last;
+    // SELECTED DATA POINTER
+    if (selectedIndex != null &&
+        selectedIndex! >= 0 &&
+        selectedIndex! < points.length) {
+      final index = selectedIndex!;
+      final point = points[index];
 
-    canvas.drawCircle(lastPoint, 4, Paint()..color = Colors.white);
+      // VERTICAL INDICATOR
+      final pointerPaint = Paint()
+        ..color = lineColor.withValues(alpha: 0.65)
+        ..strokeWidth = 1.5;
 
-    canvas.drawCircle(lastPoint, 2.7, Paint()..color = lineColor);
+      canvas.drawLine(
+        Offset(point.dx, top),
+        Offset(point.dx, top + chartHeight),
+        pointerPaint,
+      );
 
-    // DISPLAY EVERY MONTH LABEL
-    _drawAllMonthLabels(
-      canvas: canvas,
-      points: points,
-      chartWidth: chartWidth,
-      count: count,
-      size: size,
-    );
+      // OUTER CIRCLE
+      canvas.drawCircle(
+        point,
+        8,
+        Paint()..color = lineColor.withValues(alpha: 0.20),
+      );
+
+      // WHITE CENTER
+      canvas.drawCircle(point, 5, Paint()..color = Colors.white);
+
+      // INNER CIRCLE
+      canvas.drawCircle(point, 3.5, Paint()..color = lineColor);
+
+      // TOOLTIP
+      _drawTooltip(
+        canvas: canvas,
+        size: size,
+        point: point,
+        value: chartValues[index],
+        label: _monthLabel(labels[index]),
+      );
+    } else {
+      // LAST DATA POINT
+      final lastPoint = points.last;
+
+      canvas.drawCircle(lastPoint, 4.5, Paint()..color = Colors.white);
+
+      canvas.drawCircle(lastPoint, 3, Paint()..color = lineColor);
+    }
+
+    // MONTH LABELS
+    _drawAllMonthLabels(canvas: canvas, points: points, size: size);
   }
 
-  // CREATE A SMOOTH CURVED LINE
+  void _drawTooltip({
+    required Canvas canvas,
+    required Size size,
+    required Offset point,
+    required double value,
+    required String label,
+  }) {
+    final valueText = _formatNumber(value);
+
+    final textPainter = TextPainter(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: '$label\n',
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          TextSpan(
+            text: valueText,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.center,
+    )..layout();
+
+    const padding = 9.0;
+    final tooltipWidth = textPainter.width + padding * 2;
+    final tooltipHeight = textPainter.height + padding * 2;
+
+    var tooltipX = point.dx - tooltipWidth / 2;
+    tooltipX = tooltipX.clamp(2.0, size.width - tooltipWidth - 2);
+
+    var tooltipY = point.dy - tooltipHeight - 12;
+
+    if (tooltipY < 2) {
+      tooltipY = point.dy + 12;
+    }
+
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(tooltipX, tooltipY, tooltipWidth, tooltipHeight),
+      const Radius.circular(7),
+    );
+
+    canvas.drawRRect(rect, Paint()..color = const Color(0xFF222831));
+
+    textPainter.paint(canvas, Offset(tooltipX + padding, tooltipY + padding));
+  }
+
+  String _formatNumber(double value) {
+    final number = value.round().toString();
+    final buffer = StringBuffer();
+
+    for (int i = 0; i < number.length; i++) {
+      buffer.write(number[i]);
+
+      final remaining = number.length - i - 1;
+
+      if (remaining > 0 && remaining % 3 == 0) {
+        buffer.write(',');
+      }
+    }
+
+    return buffer.toString();
+  }
+
   Path _createSmoothPath(List<Offset> points) {
     final path = Path()..moveTo(points.first.dx, points.first.dy);
 
@@ -277,21 +458,20 @@ class _SmoothAreaChartPainter extends CustomPainter {
     return path;
   }
 
-  // DRAW ALL MONTHS, NOT JUST FIRST / MIDDLE / LAST
   void _drawAllMonthLabels({
     required Canvas canvas,
     required List<Offset> points,
-    required double chartWidth,
-    required int count,
     required Size size,
   }) {
-    for (int i = 0; i < count; i++) {
-      final monthLabel = _monthLabel(labels[i]);
-
+    for (int i = 0; i < points.length; i++) {
       final textPainter = TextPainter(
         text: TextSpan(
-          text: monthLabel,
-          style: const TextStyle(fontSize: 8, color: Colors.grey),
+          text: _monthLabel(labels[i]),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+          ),
         ),
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
@@ -301,12 +481,11 @@ class _SmoothAreaChartPainter extends CustomPainter {
 
       final safeX = x.clamp(0.0, size.width - textPainter.width);
 
-      textPainter.paint(canvas, Offset(safeX, size.height - 16));
+      textPainter.paint(canvas, Offset(safeX, size.height - 23));
     }
   }
 
   String _monthLabel(String value) {
-    // API format: 2026-01
     if (value.length >= 7 && value[4] == '-') {
       final month = int.tryParse(value.substring(5, 7));
 
@@ -338,6 +517,7 @@ class _SmoothAreaChartPainter extends CustomPainter {
     return oldDelegate.values != values ||
         oldDelegate.labels != labels ||
         oldDelegate.lineColor != lineColor ||
-        oldDelegate.areaColor != areaColor;
+        oldDelegate.areaColor != areaColor ||
+        oldDelegate.selectedIndex != selectedIndex;
   }
 }
