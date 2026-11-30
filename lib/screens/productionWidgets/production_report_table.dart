@@ -10,6 +10,47 @@ class ProductionReportTable extends StatelessWidget {
     required this.rows,
   });
 
+  // MONTH NAMES
+  static const List<String> monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  // DATE FORMATTING (2026-11-4 -> 2026-Nov-4)
+  static String formatProductionDate(String value) {
+    final dateParts = value.trim().split('-');
+
+    if (dateParts.length < 2 || dateParts.length > 3) {
+      return value;
+    }
+
+    final year = dateParts[0];
+    final month = int.tryParse(dateParts[1]);
+
+    if (month == null || month < 1 || month > 12) {
+      return value;
+    }
+
+    final monthName = monthNames[month - 1].substring(0, 3);
+
+    if (dateParts.length == 2) {
+      return '$year-$monthName';
+    }
+
+    final day = dateParts[2];
+    return '$year-$monthName-$day';
+  }
+
   // SAME COLORS AS SALES TABLE
   static const Color headerColor = Color.fromARGB(255, 105, 104, 104);
   static const Color headerTextColor = Colors.white;
@@ -124,7 +165,7 @@ class ProductionReportTable extends StatelessWidget {
                     );
                   }),
 
-                  // DATA ROW ALIGNMENT
+                  // DATA ROW ALIGNMENT AND DATE FORMATTING
                   rows: List.generate(visibleRows.length, (rowIndex) {
                     final row = visibleRows[rowIndex];
 
@@ -141,6 +182,12 @@ class ProductionReportTable extends StatelessWidget {
                             ? itemNameWidth
                             : otherColumnWidth;
 
+                        final formattedValue =
+                            RegExp(r'^\d{4}-\d{1,2}(-\d{1,2})?$')
+                                .hasMatch(value.trim())
+                            ? formatProductionDate(value)
+                            : value;
+
                         return DataCell(
                           SizedBox(
                             width: currentWidth - 10,
@@ -151,7 +198,7 @@ class ProductionReportTable extends StatelessWidget {
                                   ? Alignment.centerRight
                                   : Alignment.center,
                               child: Text(
-                                value,
+                                formattedValue,
                                 maxLines: 1,
                                 softWrap: false,
                                 overflow: TextOverflow.visible,

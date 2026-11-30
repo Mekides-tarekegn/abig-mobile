@@ -28,6 +28,30 @@ String formatSalesNumber(num value) {
 }
 
 // REPORT INFORMATION
+// DATE FORMATTING (2026-11-4 -> 2026-Nov-4)
+String formatSalesDate(String value) {
+  final dateParts = value.trim().split('-');
+
+  if (dateParts.length < 2 || dateParts.length > 3) {
+    return value;
+  }
+
+  final year = dateParts[0];
+  final month = int.tryParse(dateParts[1]);
+
+  if (month == null || month < 1 || month > 12) {
+    return value;
+  }
+
+  final monthName = salesMonthNames[month - 1].substring(0, 3);
+
+  if (dateParts.length == 2) {
+    return '$year-$monthName';
+  }
+
+  final day = dateParts[2];
+  return '$year-$monthName-$day';
+}
 
 class SalesReportInfo extends StatelessWidget {
   final String title;
@@ -297,7 +321,7 @@ class SalesMonthlyTable extends StatelessWidget {
       rows: rows.map((row) {
         return DataRow(
           cells: [
-            DataCell(Text(row.month)),
+            DataCell(Text(formatSalesDate(row.month))),
             DataCell(Text(formatSalesNumber(row.totalPacks))),
             DataCell(Text(formatSalesNumber(row.totalPcs))),
           ],
@@ -373,6 +397,11 @@ class SalesDynamicTable extends StatelessWidget {
               Text(
                 value is num
                     ? formatSalesNumber(value)
+                    : value is String
+                    ? RegExp(r'^\d{4}-\d{1,2}(-\d{1,2})?$')
+                              .hasMatch(value.trim())
+                          ? formatSalesDate(value)
+                          : value
                     : value?.toString() ?? '-',
               ),
             );

@@ -37,10 +37,17 @@ class MobileReportApp extends ConsumerWidget {
         '/production-reports': (context) => const ProductionReportScreen(),
       },
 
+      // AUTHENTICATION SCREEN
       home: authState.when(
-        loading: () =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
-        error: (error, stackTrace) => const LoginScreen(),
+        loading: () {
+          // Keep the login screen visible during authentication.
+          return const LoginScreen();
+        },
+
+        error: (error, stackTrace) {
+          return const LoginScreen();
+        },
+
         data: (user) {
           if (user != null) {
             return const DashboardScreen();
