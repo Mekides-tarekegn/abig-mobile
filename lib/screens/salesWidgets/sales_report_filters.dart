@@ -203,13 +203,9 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
   Widget build(BuildContext context) {
     final currentYear = DateTime.now().year;
     final years = List.generate(10, (index) => currentYear - index);
-
     final maxMonth = _draftMaxMonth;
-
     final months = List.generate(maxMonth, (index) => index + 1);
-
     final fromMonths = List.generate(maxMonth, (index) => index + 1);
-
     final toMonths = List.generate(
       maxMonth - _monthFrom + 1,
       (index) => _monthFrom + index,

@@ -37,7 +37,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final lowerMessage = message.toLowerCase();
 
     if (lowerMessage.contains('401') ||
-        lowerMessage.contains('unauthorized') ||
         lowerMessage.contains('invalid credential') ||
         lowerMessage.contains('incorrect password') ||
         lowerMessage.contains('invalid password') ||
@@ -50,40 +49,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             lowerMessage.contains('not found') ||
             lowerMessage.contains('does not exist'))) {
       return 'The company code is incorrect or does not exist.';
-    }
-
-    if (lowerMessage.contains('403') || lowerMessage.contains('forbidden')) {
-      return 'You do not have permission to access this account.';
-    }
-
-    if (lowerMessage.contains('inactive') ||
-        lowerMessage.contains('disabled')) {
-      return 'Your account is inactive. Please contact your administrator.';
-    }
-
-    if (lowerMessage.contains('timeout') ||
-        lowerMessage.contains('timed out')) {
-      return 'The connection is taking too long. Please try again.';
-    }
-
-    if (lowerMessage.contains('socket') ||
-        lowerMessage.contains('connection refused') ||
-        lowerMessage.contains('failed host lookup') ||
-        lowerMessage.contains('network')) {
-      return 'Unable to connect to the server. Please check your internet connection.';
-    }
-
-    if (lowerMessage.contains('500') ||
-        lowerMessage.contains('502') ||
-        lowerMessage.contains('503') ||
-        lowerMessage.contains('server error') ||
-        lowerMessage.contains('internal server')) {
-      return 'The server is temporarily unavailable. Please try again later.';
-    }
-
-    if (lowerMessage.contains('too many requests') ||
-        lowerMessage.contains('429')) {
-      return 'Too many login attempts. Please wait a moment and try again.';
     }
 
     // Use a meaningful backend message if one exists.

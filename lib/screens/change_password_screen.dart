@@ -45,35 +45,12 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       return 'Your current password is incorrect. Please check and try again.';
     }
 
-    if (lowerMessage.contains('403') || lowerMessage.contains('forbidden')) {
-      return 'You do not have permission to change this password.';
-    }
-
     if (lowerMessage.contains('password') &&
         (lowerMessage.contains('weak') ||
             lowerMessage.contains('short') ||
             lowerMessage.contains('length') ||
             lowerMessage.contains('policy'))) {
       return 'Your new password does not meet the password requirements. Please choose a stronger password.';
-    }
-
-    if (lowerMessage.contains('timeout') ||
-        lowerMessage.contains('timed out')) {
-      return 'The connection is taking too long. Please try again.';
-    }
-
-    if (lowerMessage.contains('socket') ||
-        lowerMessage.contains('network') ||
-        lowerMessage.contains('connection refused') ||
-        lowerMessage.contains('failed host lookup')) {
-      return 'Unable to connect to the server. Please check your internet connection.';
-    }
-
-    if (lowerMessage.contains('500') ||
-        lowerMessage.contains('502') ||
-        lowerMessage.contains('503') ||
-        lowerMessage.contains('server error')) {
-      return 'The server is temporarily unavailable. Please try again later.';
     }
 
     final cleanMessage = message

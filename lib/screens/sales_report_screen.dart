@@ -1,6 +1,6 @@
 import 'package:abig/providers/auth_provider.dart';
 import 'package:abig/providers/sales_providers.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'change_password_screen.dart';
