@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/sales_report_model.dart';
 
@@ -446,11 +446,9 @@ class SalesErrorState extends StatelessWidget {
             const Icon(Icons.error_outline, color: Colors.red, size: 40),
             const SizedBox(height: 12),
             const Text(
-              'Unable to load sales report',
+              'Unable to load sales report for this date range',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 8),
-            Text(error.toString(), textAlign: TextAlign.center),
             const SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: onRetry,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_screen.dart';
 
@@ -237,14 +237,13 @@ class _DashboardDrawerState extends State<DashboardDrawer> {
                             leading: const Icon(
                               Icons.logout,
                               size: 18,
-                              color: Colors.redAccent,
+                              color: DashboardScreen.primaryColor,
                             ),
                             title: const Text(
                               'Logout',
                               maxLines: 1,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.redAccent,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),

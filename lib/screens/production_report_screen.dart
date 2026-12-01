@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/auth_provider.dart';
@@ -161,6 +161,33 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
     overlay.insert(_filterOverlay!);
   }
 
+  String get _filterDateRange {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    final startDate = DateTime(_year, _isYtd ? _monthFrom : _month, 1);
+
+    final endDate = DateTime(_year, (_isYtd ? _monthTo : _month) + 1, 0);
+
+    String formatDate(DateTime date) {
+      return '${date.day.toString().padLeft(2, '0')}-'
+          '${months[date.month - 1]}-${date.year}';
+    }
+
+    return '${formatDate(startDate)} to ${formatDate(endDate)}';
+  }
   // SIDEBAR NAVIGATION
 
   void _openDashboard() {
@@ -180,7 +207,6 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
   }
 
   void _openProductionReports() {
-    // Already on production reports; just close drawer
     Navigator.pop(context);
   }
 
@@ -211,13 +237,9 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
       // LEFT SIDEBAR
       drawer: DashboardDrawer(
         companyName: companyName,
-
         onDashboardTap: _openDashboard,
-
         onSalesReportsTap: _openSalesReports,
-
         onProductionReportsTap: _openProductionReports,
-
         onChangePasswordTap: () {
           Navigator.pop(context);
 
@@ -261,14 +283,43 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
 
-        // FILTER ICON
+        // FILTER ICON + DATE RANGE
         actions: [
           CompositedTransformTarget(
             link: _filterLayerLink,
-            child: IconButton(
-              tooltip: 'Report filters',
-              onPressed: _showFilters,
-              icon: const Icon(Icons.filter_list, size: 23),
+            child: SizedBox(
+              width: 125,
+              height: 40,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    top: -2,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 26,
+                      ),
+                      tooltip: 'Report filters',
+                      onPressed: _showFilters,
+                      icon: const Icon(Icons.filter_list, size: 23),
+                    ),
+                  ),
+
+                  Positioned(
+                    bottom: 0,
+                    child: Text(
+                      _filterDateRange,
+                      style: const TextStyle(
+                        fontSize: 7,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

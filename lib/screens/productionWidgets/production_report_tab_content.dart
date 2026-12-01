@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/production_report_providers.dart';
@@ -349,13 +349,9 @@ class ProductionReportTabContent extends ConsumerWidget {
             const SizedBox(height: 12),
 
             const Text(
-              'Failed to load production report',
+              'Failed to load production report for this date range',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-
-            const SizedBox(height: 8),
-
-            Text(error.toString(), textAlign: TextAlign.center),
 
             const SizedBox(height: 15),
 

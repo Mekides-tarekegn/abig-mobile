@@ -304,17 +304,8 @@ class _ChartErrorCard extends StatelessWidget {
           const SizedBox(height: 12),
 
           Text(
-            'Could not load chart data.',
+            'Could not load chart data for this date range.',
             style: TextStyle(color: Colors.red.shade700, fontSize: 12),
-          ),
-
-          const SizedBox(height: 5),
-
-          Text(
-            error,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.grey, fontSize: 10),
           ),
         ],
       ),
