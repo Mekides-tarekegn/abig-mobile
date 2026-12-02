@@ -1,16 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/api_service.dart';
+import 'api_service_provider.dart';
+
 import '../models/production_report_models.dart';
 import '../repositories/production_report_repository.dart';
-
-// ============================================
-// API SERVICE PROVIDER
-// ============================================
-
-final apiServiceProvider = Provider<ApiService>((ref) {
-  return ApiService();
-});
+import 'auth_provider.dart';
+import 'database_provider.dart';
+import '../core/sync/cache_key_builder.dart';
+import 'connectivity_provider.dart';
 
 // ============================================
 // REPOSITORY PROVIDER
@@ -19,11 +16,15 @@ final apiServiceProvider = Provider<ApiService>((ref) {
 final productionReportRepositoryProvider = Provider<ProductionReportRepository>(
   (ref) {
     final api = ref.watch(apiServiceProvider);
+    final database = ref.watch(appDatabaseProvider);
 
-    return ProductionReportRepository(api);
+    final authState = ref.watch(authProvider);
+    final user = authState.asData?.value;
+    final accountScope = CacheKeyBuilder.accountScope(user);
+
+    return ProductionReportRepository(api, database, accountScope);
   },
 );
-
 // ============================================
 // MTD FILTER
 // ============================================
@@ -78,6 +79,8 @@ class YtdReportFilter {
 
 final productionMtdProvider = FutureProvider.autoDispose
     .family<MtdProductionReport, MtdReportFilter>((ref, filter) async {
+      ref.watch(connectivityProvider);
+
       final repository = ref.watch(productionReportRepositoryProvider);
 
       return repository.getMtd(year: filter.year, month: filter.month);
@@ -89,6 +92,8 @@ final productionMtdProvider = FutureProvider.autoDispose
 
 final productionMtdBySkuProvider = FutureProvider.autoDispose
     .family<MtdProductionSkuReport, MtdReportFilter>((ref, filter) async {
+      ref.watch(connectivityProvider);
+
       final repository = ref.watch(productionReportRepositoryProvider);
 
       return repository.getMtdBySku(year: filter.year, month: filter.month);
@@ -100,6 +105,8 @@ final productionMtdBySkuProvider = FutureProvider.autoDispose
 
 final productionYtdProvider = FutureProvider.autoDispose
     .family<YtdProductionReport, YtdReportFilter>((ref, filter) async {
+      ref.watch(connectivityProvider);
+
       final repository = ref.watch(productionReportRepositoryProvider);
 
       return repository.getYtd(
@@ -115,6 +122,8 @@ final productionYtdProvider = FutureProvider.autoDispose
 
 final productionYtdBySkuProvider = FutureProvider.autoDispose
     .family<YtdProductionSkuReport, YtdReportFilter>((ref, filter) async {
+      ref.watch(connectivityProvider);
+
       final repository = ref.watch(productionReportRepositoryProvider);
 
       return repository.getYtdBySku(

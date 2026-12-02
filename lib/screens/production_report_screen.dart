@@ -1,3 +1,4 @@
+import 'package:abig/screens/dashboardWidgets/connection_status_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -293,8 +294,10 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
               child: Stack(
                 alignment: Alignment.center,
                 children: [
+                  // Filter button
                   Positioned(
                     top: -2,
+                    left: 30,
                     child: IconButton(
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
@@ -307,6 +310,14 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
                     ),
                   ),
 
+                  // Online / Offline icon beside filter
+                  const Positioned(
+                    top: -2,
+                    left: 70,
+                    child: ConnectionStatusIndicator(),
+                  ),
+
+                  // Date range below both icons
                   Positioned(
                     bottom: 0,
                     child: Text(

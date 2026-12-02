@@ -1,12 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/user_model.dart';
 import '../repositories/auth_repository.dart';
-import '../services/api_service.dart';
+import 'api_service_provider.dart';
 
-// Reuse your existing ApiService.
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return AuthRepository(ApiService());
+  return AuthRepository(ref.watch(apiServiceProvider));
 });
 
 final authProvider = AsyncNotifierProvider<AuthNotifier, UserModel?>(
@@ -20,15 +20,23 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
   Future<UserModel?> build() async {
     repository = ref.read(authRepositoryProvider);
 
+    if (!await repository.isLoggedIn()) {
+      return null;
+    }
+
     try {
-      if (await repository.isLoggedIn()) {
-        return await repository.getMe();
+      return await repository.getMe();
+    } on DioException catch (e) {
+      final statusCode = e.response?.statusCode;
+
+      if (statusCode == 401 || statusCode == 403) {
+        await repository.logout();
+        return null;
       }
 
-      return null;
-    } catch (e) {
-      await repository.logout();
-      return null;
+      return await repository.getCachedUser();
+    } catch (_) {
+      return await repository.getCachedUser();
     }
   }
 
@@ -58,14 +66,28 @@ class AuthNotifier extends AsyncNotifier<UserModel?> {
     state = const AsyncLoading();
 
     try {
-      if (await repository.isLoggedIn()) {
-        final loggedInUser = await repository.getMe();
-        state = AsyncData(loggedInUser);
-      } else {
+      if (!await repository.isLoggedIn()) {
         state = const AsyncData(null);
+        return;
+      }
+
+      try {
+        final user = await repository.getMe();
+        state = AsyncData(user);
+      } on DioException catch (e) {
+        final statusCode = e.response?.statusCode;
+
+        if (statusCode == 401 || statusCode == 403) {
+          await repository.logout();
+          state = const AsyncData(null);
+          return;
+        }
+
+        state = AsyncData(await repository.getCachedUser());
+      } catch (_) {
+        state = AsyncData(await repository.getCachedUser());
       }
     } catch (e, stackTrace) {
-      await repository.logout();
       state = AsyncError(e, stackTrace);
     }
   }

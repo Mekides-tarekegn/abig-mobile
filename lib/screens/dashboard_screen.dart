@@ -1,3 +1,4 @@
+import 'package:abig/screens/dashboardWidgets/connection_status_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -118,6 +119,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           'Home',
           style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
         ),
+        actions: [ConnectionStatusIndicator(), const SizedBox(width: 8)],
       ),
 
       body: SafeArea(

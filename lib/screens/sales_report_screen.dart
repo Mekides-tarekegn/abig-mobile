@@ -1,5 +1,6 @@
 import 'package:abig/providers/auth_provider.dart';
 import 'package:abig/providers/sales_providers.dart';
+import 'package:abig/screens/dashboardWidgets/connection_status_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -278,6 +279,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
         ),
 
         // FILTER ICON
+        // ONLINE/OFFLINE INDICATOR + FILTER ICON
         actions: [
           CompositedTransformTarget(
             link: _filterLayerLink,
@@ -299,6 +301,11 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
                       onPressed: _showFilters,
                       icon: const Icon(Icons.filter_list, size: 23),
                     ),
+                  ),
+                  const Positioned(
+                    top: -2,
+                    left: 70,
+                    child: ConnectionStatusIndicator(),
                   ),
 
                   Positioned(

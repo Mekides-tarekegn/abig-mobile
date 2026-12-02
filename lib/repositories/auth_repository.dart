@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_config.dart';
@@ -40,20 +42,52 @@ class AuthRepository {
     final userJson = data['user'];
 
     if (userJson is Map) {
-      return UserModel.fromJson(Map<String, dynamic>.from(userJson));
+      final user = UserModel.fromJson(Map<String, dynamic>.from(userJson));
+
+      await saveUserLocally(user);
+      return user;
     }
 
-    return await getMe();
+    return getMe();
   }
 
   Future<UserModel> getMe() async {
     final response = await api.get(AppConfig.me);
 
-    final data = response is Map && response['user'] is Map
-        ? Map<String, dynamic>.from(response['user'])
-        : Map<String, dynamic>.from(response);
+    if (response is! Map) {
+      throw Exception('Invalid user profile response');
+    }
 
-    return UserModel.fromJson(data);
+    final data = Map<String, dynamic>.from(response);
+
+    final user = UserModel.fromJson(data);
+
+    await saveUserLocally(user);
+
+    return user;
+  }
+
+  Future<void> saveUserLocally(UserModel user) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('cached_user', jsonEncode(user.toJson()));
+  }
+
+  Future<UserModel?> getCachedUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    final cachedUser = prefs.getString('cached_user');
+
+    if (cachedUser == null) return null;
+
+    try {
+      final decoded = jsonDecode(cachedUser);
+
+      if (decoded is! Map) return null;
+
+      return UserModel.fromJson(Map<String, dynamic>.from(decoded));
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> changePassword({
@@ -68,7 +102,9 @@ class AuthRepository {
 
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
+
     await prefs.remove('token');
+    await prefs.remove('cached_user');
   }
 
   Future<bool> isLoggedIn() async {
