@@ -10,12 +10,14 @@ class MtdSalesReport extends ConsumerWidget {
   final SalesMtdParams params;
   final int selectedMonth;
   final int selectedYear;
+  final VoidCallback onDateError;
 
   const MtdSalesReport({
     super.key,
     required this.params,
     required this.selectedMonth,
     required this.selectedYear,
+    required this.onDateError,
   });
 
   @override
@@ -25,10 +27,17 @@ class MtdSalesReport extends ConsumerWidget {
 
     return report.when(
       loading: () => const SalesLoadingState(),
-      error: (error, stack) => SalesErrorState(
-        error: error,
-        onRetry: () => ref.invalidate(provider),
-      ),
+
+      error: (error, stack) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            onDateError();
+          }
+        });
+
+        return const SalesLoadingState();
+      },
+
       data: (data) => SalesRefreshable(
         onRefresh: () async {
           ref.invalidate(provider);

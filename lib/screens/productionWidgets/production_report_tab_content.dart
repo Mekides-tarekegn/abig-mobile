@@ -13,6 +13,9 @@ class ProductionReportTabContent extends ConsumerWidget {
   final int monthFrom;
   final int monthTo;
 
+  final VoidCallback onDateError;
+  final bool automaticFallbackEnabled;
+
   const ProductionReportTabContent({
     super.key,
     required this.tabIndex,
@@ -20,6 +23,8 @@ class ProductionReportTabContent extends ConsumerWidget {
     required this.month,
     required this.monthFrom,
     required this.monthTo,
+    required this.onDateError,
+    required this.automaticFallbackEnabled,
   });
 
   // =========================================
@@ -30,16 +35,16 @@ class ProductionReportTabContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     switch (tabIndex) {
       case 0:
-        return _mtdReport(ref);
+        return _mtdReport(context, ref);
 
       case 1:
-        return _mtdSkuReport(ref);
+        return _mtdSkuReport(context, ref);
 
       case 2:
-        return _ytdReport(ref);
+        return _ytdReport(context, ref);
 
       case 3:
-        return _ytdSkuReport(ref);
+        return _ytdSkuReport(context, ref);
 
       default:
         return const Center(child: Text('Invalid report'));
@@ -47,10 +52,32 @@ class ProductionReportTabContent extends ConsumerWidget {
   }
 
   // =========================================
+  // AUTOMATIC FALLBACK
+  // =========================================
+
+  Widget _handleAutomaticFallback(
+    BuildContext context,
+    Object error,
+    VoidCallback onRetry,
+  ) {
+    if (!automaticFallbackEnabled) {
+      return _error(error, onRetry);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) {
+        onDateError();
+      }
+    });
+
+    return _loading();
+  }
+
+  // =========================================
   // 1. MTD DAILY REPORT
   // =========================================
 
-  Widget _mtdReport(WidgetRef ref) {
+  Widget _mtdReport(BuildContext context, WidgetRef ref) {
     final filter = MtdReportFilter(year: year, month: month);
 
     final provider = productionMtdProvider(filter);
@@ -59,8 +86,11 @@ class ProductionReportTabContent extends ConsumerWidget {
         .watch(provider)
         .when(
           loading: _loading,
-          error: (error, stack) =>
-              _error(error, () => ref.invalidate(provider)),
+          error: (error, stack) => _handleAutomaticFallback(
+            context,
+            error,
+            () => ref.invalidate(provider),
+          ),
           data: (report) {
             final totalPacks = report.rows.fold<int>(
               0,
@@ -111,7 +141,7 @@ class ProductionReportTabContent extends ConsumerWidget {
   // 2. MTD PRODUCTION BY SKU
   // =========================================
 
-  Widget _mtdSkuReport(WidgetRef ref) {
+  Widget _mtdSkuReport(BuildContext context, WidgetRef ref) {
     final filter = MtdReportFilter(year: year, month: month);
 
     final provider = productionMtdBySkuProvider(filter);
@@ -120,8 +150,11 @@ class ProductionReportTabContent extends ConsumerWidget {
         .watch(provider)
         .when(
           loading: _loading,
-          error: (error, stack) =>
-              _error(error, () => ref.invalidate(provider)),
+          error: (error, stack) => _handleAutomaticFallback(
+            context,
+            error,
+            () => ref.invalidate(provider),
+          ),
           data: (report) {
             final totalPcs = report.rows.fold<int>(
               0,
@@ -168,7 +201,7 @@ class ProductionReportTabContent extends ConsumerWidget {
   // 3. YTD MONTHLY REPORT
   // =========================================
 
-  Widget _ytdReport(WidgetRef ref) {
+  Widget _ytdReport(BuildContext context, WidgetRef ref) {
     final filter = YtdReportFilter(
       year: year,
       monthFrom: monthFrom,
@@ -181,8 +214,11 @@ class ProductionReportTabContent extends ConsumerWidget {
         .watch(provider)
         .when(
           loading: _loading,
-          error: (error, stack) =>
-              _error(error, () => ref.invalidate(provider)),
+          error: (error, stack) => _handleAutomaticFallback(
+            context,
+            error,
+            () => ref.invalidate(provider),
+          ),
           data: (report) {
             final totalPacks = report.rows.fold<int>(
               0,
@@ -233,7 +269,7 @@ class ProductionReportTabContent extends ConsumerWidget {
   // 4. YTD PRODUCTION BY SKU
   // =========================================
 
-  Widget _ytdSkuReport(WidgetRef ref) {
+  Widget _ytdSkuReport(BuildContext context, WidgetRef ref) {
     final filter = YtdReportFilter(
       year: year,
       monthFrom: monthFrom,
@@ -246,8 +282,11 @@ class ProductionReportTabContent extends ConsumerWidget {
         .watch(provider)
         .when(
           loading: _loading,
-          error: (error, stack) =>
-              _error(error, () => ref.invalidate(provider)),
+          error: (error, stack) => _handleAutomaticFallback(
+            context,
+            error,
+            () => ref.invalidate(provider),
+          ),
           data: (report) {
             final totalPcs = report.rows.fold<int>(
               0,
@@ -316,9 +355,7 @@ class ProductionReportTabContent extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(2),
         children: [
-          // DATA TABLE
           ProductionReportTable(columns: columns, rows: rows),
-          // SUMMARY FOOTER
           ReportSummary(items: summary),
         ],
       ),
@@ -345,16 +382,12 @@ class ProductionReportTabContent extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.error_outline, color: Colors.red, size: 45),
-
             const SizedBox(height: 12),
-
             const Text(
               'Failed to load production report for this date range',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-
             const SizedBox(height: 15),
-
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),

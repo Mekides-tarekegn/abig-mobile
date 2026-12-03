@@ -6,20 +6,20 @@ import '../../providers/sales_providers.dart';
 import 'sales_report_widgets.dart';
 import 'sales_report_summary.dart';
 
-// ============================================
 // YTD SALES REPORT
-// ============================================
 
 class YtdSalesReport extends ConsumerWidget {
   final SalesYtdParams params;
   final int monthFrom;
   final int monthTo;
+  final VoidCallback onDateError;
 
   const YtdSalesReport({
     super.key,
     required this.params,
     required this.monthFrom,
     required this.monthTo,
+    required this.onDateError,
   });
 
   @override
@@ -29,10 +29,17 @@ class YtdSalesReport extends ConsumerWidget {
 
     return report.when(
       loading: () => const SalesLoadingState(),
-      error: (error, stack) => SalesErrorState(
-        error: error,
-        onRetry: () => ref.invalidate(provider),
-      ),
+
+      error: (error, stack) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            onDateError();
+          }
+        });
+
+        return const SalesLoadingState();
+      },
+
       data: (data) => SalesRefreshable(
         onRefresh: () async {
           ref.invalidate(provider);
@@ -87,20 +94,20 @@ class YtdSalesReport extends ConsumerWidget {
   }
 }
 
-// ============================================
 // YTD BY SKU REPORT
-// ============================================
 
 class YtdSkuReport extends ConsumerWidget {
   final SalesYtdParams params;
   final int monthFrom;
   final int monthTo;
+  final VoidCallback onDateError;
 
   const YtdSkuReport({
     super.key,
     required this.params,
     required this.monthFrom,
     required this.monthTo,
+    required this.onDateError,
   });
 
   @override
@@ -110,10 +117,17 @@ class YtdSkuReport extends ConsumerWidget {
 
     return report.when(
       loading: () => const SalesLoadingState(),
-      error: (error, stack) => SalesErrorState(
-        error: error,
-        onRetry: () => ref.invalidate(provider),
-      ),
+
+      error: (error, stack) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            onDateError();
+          }
+        });
+
+        return const SalesLoadingState();
+      },
+
       data: (data) => SalesRefreshable(
         onRefresh: () async {
           ref.invalidate(provider);

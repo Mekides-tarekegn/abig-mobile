@@ -1,4 +1,3 @@
-import 'package:abig/screens/dashboardWidgets/connection_status_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,6 +27,15 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
   late int _monthTo;
 
   int _selectedTab = 0;
+
+  // AUTOMATIC DATE FALLBACK
+  int _fallbackAttempts = 0;
+  static const int _maxFallbackAttempts = 12;
+
+  bool _fallbackInProgress = false;
+
+  bool get _automaticFallbackEnabled =>
+      _fallbackAttempts < _maxFallbackAttempts;
 
   final LayerLink _filterLayerLink = LayerLink();
   OverlayEntry? _filterOverlay;
@@ -62,12 +70,67 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
     }
   }
 
+  // AUTOMATICALLY MOVE BACK ONE MONTH
+
+  void _goBackOneMonth(int tabIndex) {
+    if (!mounted ||
+        tabIndex != _selectedTab ||
+        _fallbackInProgress ||
+        !_automaticFallbackEnabled) {
+      return;
+    }
+
+    _fallbackInProgress = true;
+
+    setState(() {
+      _fallbackAttempts++;
+
+      if (_selectedTab < 2) {
+        // MTD: previous calendar month.
+        final previousMonth = DateTime(_year, _month - 1);
+
+        _year = previousMonth.year;
+        _month = previousMonth.month;
+      } else {
+        // YTD: move the ending month backward.
+        if (_monthTo > _monthFrom) {
+          _monthTo--;
+        } else if (_monthFrom > 1) {
+          _monthFrom--;
+          _monthTo = _monthFrom;
+        } else {
+          // Continue into the previous year.
+          _year--;
+          _monthFrom = 12;
+          _monthTo = 12;
+        }
+
+        _month = _monthTo;
+      }
+    });
+
+    _filterOverlay?.markNeedsBuild();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fallbackInProgress = false;
+    });
+  }
+
+  // RESET FALLBACK WHEN USER CHANGES FILTERS
+
+  void _resetFallbackAttempts() {
+    _fallbackAttempts = 0;
+    _fallbackInProgress = false;
+  }
+
   // CHANGE YEAR
 
   void _changeYear(int value) {
     final now = DateTime.now();
 
     setState(() {
+      _resetFallbackAttempts();
+
       _year = value;
 
       final maxMonth = value == now.year ? now.month : 12;
@@ -138,15 +201,24 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
                     onYearChanged: _changeYear,
 
                     onMonthChanged: (value) {
-                      setState(() => _month = value);
+                      setState(() {
+                        _resetFallbackAttempts();
+                        _month = value;
+                      });
                     },
 
                     onMonthFromChanged: (value) {
-                      setState(() => _monthFrom = value);
+                      setState(() {
+                        _resetFallbackAttempts();
+                        _monthFrom = value;
+                      });
                     },
 
                     onMonthToChanged: (value) {
-                      setState(() => _monthTo = value);
+                      setState(() {
+                        _resetFallbackAttempts();
+                        _monthTo = value;
+                      });
                     },
 
                     onApply: _closeFilters,
@@ -161,6 +233,8 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
 
     overlay.insert(_filterOverlay!);
   }
+
+  // DISPLAY FILTER DATE RANGE
 
   String get _filterDateRange {
     const months = [
@@ -189,21 +263,16 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
 
     return '${formatDate(startDate)} to ${formatDate(endDate)}';
   }
+
   // SIDEBAR NAVIGATION
 
   void _openDashboard() {
-    // Close drawer
     Navigator.pop(context);
-
-    // Return to the dashboard
     Navigator.popUntil(context, (route) => route.isFirst);
   }
 
   void _openSalesReports() {
-    // Close drawer
     Navigator.pop(context);
-
-    // Open sales reports
     Navigator.pushNamed(context, '/sales-reports');
   }
 
@@ -235,7 +304,6 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
 
-      // LEFT SIDEBAR
       drawer: DashboardDrawer(
         companyName: companyName,
         onDashboardTap: _openDashboard,
@@ -249,7 +317,6 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
             MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
           );
         },
-
         onLogoutTap: () async {
           Navigator.pop(context);
 
@@ -257,15 +324,13 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
         },
       ),
 
-      // TOP APP BAR
       appBar: AppBar(
-        toolbarHeight: 40,
+        toolbarHeight: 50,
         automaticallyImplyLeading: false,
         backgroundColor: const Color.fromARGB(255, 12, 105, 4),
         foregroundColor: Colors.white,
         elevation: 0,
 
-        // THREE-LINE MENU ICON
         leadingWidth: 48,
         leading: Builder(
           builder: (context) {
@@ -284,7 +349,6 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
 
-        // FILTER ICON + DATE RANGE
         actions: [
           CompositedTransformTarget(
             link: _filterLayerLink,
@@ -294,7 +358,6 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Filter button
                   Positioned(
                     top: -2,
                     left: 30,
@@ -310,14 +373,6 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
                     ),
                   ),
 
-                  // Online / Offline icon beside filter
-                  const Positioned(
-                    top: -2,
-                    left: 70,
-                    child: ConnectionStatusIndicator(),
-                  ),
-
-                  // Date range below both icons
                   Positioned(
                     bottom: 0,
                     child: Text(
@@ -335,7 +390,6 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
           ),
         ],
 
-        // REPORT TABS
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(42),
           child: Container(
@@ -382,6 +436,8 @@ class _ProductionReportScreenState extends ConsumerState<ProductionReportScreen>
             month: _month,
             monthFrom: _monthFrom,
             monthTo: _monthTo,
+            onDateError: () => _goBackOneMonth(index),
+            automaticFallbackEnabled: _automaticFallbackEnabled,
           ),
         ),
       ),

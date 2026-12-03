@@ -1,7 +1,7 @@
 import 'package:abig/providers/auth_provider.dart';
 import 'package:abig/providers/sales_providers.dart';
-import 'package:abig/screens/dashboardWidgets/connection_status_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'change_password_screen.dart';
@@ -33,6 +33,10 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
   int monthFrom = 1;
   int monthTo = DateTime.now().month;
 
+  // Prevent unlimited fallback attempts.
+  int _fallbackAttempts = 0;
+  static const int _maxFallbackAttempts = 12;
+
   int get maxMonth {
     return selectedYear == DateTime.now().year ? DateTime.now().month : 12;
   }
@@ -61,10 +65,65 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
     if (selectedTab != _tabController.index) {
       setState(() {
         selectedTab = _tabController.index;
+        _fallbackAttempts = 0;
       });
 
       _filterOverlay?.markNeedsBuild();
     }
+  }
+
+  // AUTOMATIC DATE FALLBACK
+
+  void _goBackOneMonth() {
+    if (!mounted || _fallbackAttempts >= _maxFallbackAttempts) {
+      return;
+    }
+
+    bool changed = false;
+
+    setState(() {
+      if (selectedTab < 2) {
+        // MTD: previous calendar month.
+        final previous = DateTime(selectedYear, selectedMonth - 1);
+
+        selectedYear = previous.year;
+        selectedMonth = previous.month;
+
+        changed = true;
+      } else {
+        // YTD: move ending month backward.
+        if (monthTo > monthFrom) {
+          monthTo--;
+          changed = true;
+        } else if (monthFrom > 1) {
+          monthFrom--;
+          monthTo = monthFrom;
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        _fallbackAttempts++;
+      }
+    });
+
+    if (changed) {
+      _filterOverlay?.markNeedsBuild();
+    }
+  }
+
+  // Reset fallback when user manually applies a filter.
+  void _applyFilters(int year, int month, int from, int to) {
+    setState(() {
+      selectedYear = year;
+      selectedMonth = month;
+      monthFrom = from;
+      monthTo = to;
+
+      _fallbackAttempts = 0;
+    });
+
+    _closeFilters();
   }
 
   @override
@@ -103,8 +162,6 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
 
         return Stack(
           children: [
-            // TAP OUTSIDE TO CLOSE
-
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -113,7 +170,6 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
               ),
             ),
 
-            // FILTER POPUP
             CompositedTransformFollower(
               link: _filterLayerLink,
               showWhenUnlinked: false,
@@ -134,16 +190,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
                     monthFrom: monthFrom,
                     monthTo: monthTo,
                     maxMonth: maxMonth,
-                    onApply: (year, month, from, to) {
-                      setState(() {
-                        selectedYear = year;
-                        selectedMonth = month;
-                        monthFrom = from;
-                        monthTo = to;
-                      });
-
-                      _closeFilters();
-                    },
+                    onApply: _applyFilters,
                   ),
                 ),
               ),
@@ -155,6 +202,8 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
 
     overlay.insert(_filterOverlay!);
   }
+
+  // FILTER DATE RANGE
 
   String get filterDateRange {
     final startDate = DateTime(
@@ -191,26 +240,20 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
 
     return '${formatDate(startDate)} to ${formatDate(endDate)}';
   }
+
   // SIDEBAR NAVIGATION
 
   void _openDashboard() {
-    // Close drawer
     Navigator.pop(context);
-
-    // Return to the dashboard
     Navigator.popUntil(context, (route) => route.isFirst);
   }
 
   void _openSalesReports() {
-    // Already on Sales Reports; close drawer only
     Navigator.pop(context);
   }
 
   void _openProductionReports() {
-    // Close drawer
     Navigator.pop(context);
-
-    // Navigate to Production Reports
     Navigator.pushNamed(context, '/production-reports');
   }
 
@@ -226,14 +269,10 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
 
-      // LEFT SIDEBAR
       drawer: DashboardDrawer(
         companyName: companyName,
-
         onDashboardTap: _openDashboard,
-
         onSalesReportsTap: _openSalesReports,
-
         onProductionReportsTap: _openProductionReports,
 
         onChangePasswordTap: () {
@@ -247,20 +286,25 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
 
         onLogoutTap: () async {
           Navigator.pop(context);
-
           await ref.read(authProvider.notifier).logout();
         },
       ),
 
-      // TOP APP BAR
       appBar: AppBar(
-        toolbarHeight: 40,
+        toolbarHeight: 50,
         automaticallyImplyLeading: false,
         backgroundColor: const Color.fromARGB(255, 12, 105, 4),
         foregroundColor: Colors.white,
         elevation: 0,
 
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Color(0xFF3E2723),
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+
         leadingWidth: 48,
+
         leading: Builder(
           builder: (context) {
             return IconButton(
@@ -278,8 +322,6 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
 
-        // FILTER ICON
-        // ONLINE/OFFLINE INDICATOR + FILTER ICON
         actions: [
           CompositedTransformTarget(
             link: _filterLayerLink,
@@ -302,11 +344,6 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
                       icon: const Icon(Icons.filter_list, size: 23),
                     ),
                   ),
-                  const Positioned(
-                    top: -2,
-                    left: 70,
-                    child: ConnectionStatusIndicator(),
-                  ),
 
                   Positioned(
                     bottom: 0,
@@ -325,7 +362,6 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
           ),
         ],
 
-        // REPORT TABS
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(42),
           child: Container(
@@ -361,7 +397,6 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
         ),
       ),
 
-      // REPORT CONTENT
       body: TabBarView(
         controller: _tabController,
         children: [
@@ -369,20 +404,27 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
             params: mtdParams,
             selectedMonth: selectedMonth,
             selectedYear: selectedYear,
+            onDateError: _goBackOneMonth,
           ),
 
-          MtdSkuReport(params: mtdParams, selectedMonth: selectedMonth),
+          MtdSkuReport(
+            params: mtdParams,
+            selectedMonth: selectedMonth,
+            onDateError: _goBackOneMonth,
+          ),
 
           YtdSalesReport(
             params: ytdParams,
             monthFrom: monthFrom,
             monthTo: monthTo,
+            onDateError: _goBackOneMonth,
           ),
 
           YtdSkuReport(
             params: ytdParams,
             monthFrom: monthFrom,
             monthTo: monthTo,
+            onDateError: _goBackOneMonth,
           ),
         ],
       ),

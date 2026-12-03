@@ -56,22 +56,24 @@ class _DashboardDrawerState extends State<DashboardDrawer> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                minLeadingWidth: 0,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 5),
+                minLeadingWidth: 25,
+
+                leading: const Icon(
+                  Icons.home_outlined,
+                  size: 20,
+                  color: Color(0xFF1755A5),
+                ),
+
                 title: const Text(
                   'Home',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
+
                 selected: true,
-                selectedTileColor: const Color(0xFFEAF1FB),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
                 onTap: widget.onDashboardTap,
               ),
             ),
-
-            const SizedBox(height: 8),
 
             // COMPANIES SECTION
             const Padding(

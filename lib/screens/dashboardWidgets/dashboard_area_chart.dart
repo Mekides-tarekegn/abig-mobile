@@ -8,6 +8,7 @@ class DashboardAreaChart extends StatefulWidget {
   final Color lineColor;
   final Color areaColor;
   final String? dataAsOf;
+  final double height;
 
   const DashboardAreaChart({
     super.key,
@@ -17,6 +18,7 @@ class DashboardAreaChart extends StatefulWidget {
     required this.labels,
     required this.lineColor,
     required this.areaColor,
+    required this.height,
     this.dataAsOf,
   });
 
@@ -93,6 +95,8 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
     }
 
     return Container(
+      height: widget.height,
+      width: double.infinity,
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 3),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -146,8 +150,7 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
           const SizedBox(height: 6),
 
           if (!hasData)
-            const SizedBox(
-              height: 155,
+            const Expanded(
               child: Center(
                 child: Text(
                   'No chart data available',
@@ -160,38 +163,52 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
               ),
             )
           else
-            SizedBox(
-              height: 165,
-              width: double.infinity,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: (details) {
-                      _selectPoint(details.localPosition, constraints.maxWidth);
-                    },
-                    onHorizontalDragStart: (details) {
-                      _selectPoint(details.localPosition, constraints.maxWidth);
-                    },
-                    onHorizontalDragUpdate: (details) {
-                      _selectPoint(details.localPosition, constraints.maxWidth);
-                    },
-                    onTap: () {},
-                    child: CustomPaint(
-                      size: Size(constraints.maxWidth, 165),
-                      painter: _SmoothAreaChartPainter(
-                        values: widget.values.take(count).toList(),
-                        labels: widget.labels.take(count).toList(),
-                        lineColor: widget.lineColor,
-                        areaColor: widget.areaColor,
-                        selectedIndex: selectedIndex,
+            Expanded(
+              child: SizedBox(
+                width: double.infinity,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+
+                      onTapDown: (details) {
+                        _selectPoint(
+                          details.localPosition,
+                          constraints.maxWidth,
+                        );
+                      },
+
+                      onHorizontalDragStart: (details) {
+                        _selectPoint(
+                          details.localPosition,
+                          constraints.maxWidth,
+                        );
+                      },
+
+                      onHorizontalDragUpdate: (details) {
+                        _selectPoint(
+                          details.localPosition,
+                          constraints.maxWidth,
+                        );
+                      },
+
+                      onTap: () {},
+
+                      child: CustomPaint(
+                        size: Size(constraints.maxWidth, constraints.maxHeight),
+                        painter: _SmoothAreaChartPainter(
+                          values: widget.values.take(count).toList(),
+                          labels: widget.labels.take(count).toList(),
+                          lineColor: widget.lineColor,
+                          areaColor: widget.areaColor,
+                          selectedIndex: selectedIndex,
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-
           if (widget.dataAsOf != null && widget.dataAsOf!.isNotEmpty) ...[
             const SizedBox(height: 7),
             Align(

@@ -96,7 +96,7 @@ class ProductionReportRepository {
     final cacheKey = _accountScope == null
         ? null
         : CacheKeyBuilder.build(
-            accountScope: _accountScope!,
+            accountScope: _accountScope,
             module: 'production',
             report: report,
             filters: filters,

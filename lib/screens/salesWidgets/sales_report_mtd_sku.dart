@@ -9,11 +9,13 @@ import 'sales_report_summary.dart';
 class MtdSkuReport extends ConsumerWidget {
   final SalesMtdParams params;
   final int selectedMonth;
+  final VoidCallback onDateError;
 
   const MtdSkuReport({
     super.key,
     required this.params,
     required this.selectedMonth,
+    required this.onDateError,
   });
 
   @override
@@ -23,10 +25,17 @@ class MtdSkuReport extends ConsumerWidget {
 
     return report.when(
       loading: () => const SalesLoadingState(),
-      error: (error, stack) => SalesErrorState(
-        error: error,
-        onRetry: () => ref.invalidate(provider),
-      ),
+
+      error: (error, stack) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            onDateError();
+          }
+        });
+
+        return const SalesLoadingState();
+      },
+
       data: (data) => SalesRefreshable(
         onRefresh: () async {
           ref.invalidate(provider);
