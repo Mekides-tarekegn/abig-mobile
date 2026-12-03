@@ -201,6 +201,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         backgroundColor: const Color.fromARGB(255, 12, 105, 4),
         foregroundColor: Colors.white,
         elevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.0, 0.35, 0.35, 1.0], // Increased from 0.2 to 0.35
+              colors: [
+                Color.fromARGB(255, 62, 39, 35),
+                Color.fromARGB(255, 62, 39, 35),
+                Color.fromARGB(255, 12, 105, 4),
+                Color.fromARGB(255, 12, 105, 4),
+              ],
+            ),
+          ),
+        ),
+
         title: const Text(
           'Home',
           style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),

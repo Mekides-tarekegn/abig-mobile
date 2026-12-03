@@ -296,6 +296,26 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen>
         backgroundColor: const Color.fromARGB(255, 12, 105, 4),
         foregroundColor: Colors.white,
         elevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.0, 0.2, 0.2, 1.0], // Duplicate 0.2 creates a sharp line
+              colors: [
+                Color.fromARGB(255, 62, 39, 35), // Dark brown (0% to 20%)
+                Color.fromARGB(
+                  255,
+                  62,
+                  39,
+                  35,
+                ), // Dark brown ends sharply at 20%
+                Color.fromARGB(255, 12, 105, 4), // Green starts sharply at 20%
+                Color.fromARGB(255, 12, 105, 4), // Green (20% to 100%)
+              ],
+            ),
+          ),
+        ),
 
         systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarColor: Color(0xFF3E2723),
