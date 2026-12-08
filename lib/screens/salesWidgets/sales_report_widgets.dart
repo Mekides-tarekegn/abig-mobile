@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../models/sales_report_model.dart';
 
+// =========================================================
 // MONTH NAMES
+// =========================================================
 
 const List<String> salesMonthNames = [
   'January',
@@ -19,7 +21,9 @@ const List<String> salesMonthNames = [
   'December',
 ];
 
+// =========================================================
 // NUMBER FORMATTING
+// =========================================================
 
 String formatSalesNumber(num value) {
   return value
@@ -27,8 +31,14 @@ String formatSalesNumber(num value) {
       .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => ',');
 }
 
-// REPORT INFORMATION
-// DATE FORMATTING (2026-11-4 -> 2026-Nov-4)
+double _parseSalesNumber(String value) {
+  return double.tryParse(value.replaceAll(',', '').trim()) ?? 0;
+}
+
+// =========================================================
+// DATE FORMATTING
+// =========================================================
+
 String formatSalesDate(String value) {
   final dateParts = value.trim().split('-');
 
@@ -49,9 +59,33 @@ String formatSalesDate(String value) {
     return '$year-$monthName';
   }
 
-  final day = dateParts[2];
-  return '$year-$monthName-$day';
+  return '$year-$monthName-${dateParts[2]}';
 }
+
+// =========================================================
+// SUMMARY HELPERS
+// =========================================================
+
+const Color salesSummaryColor = Color.fromARGB(255, 5, 75, 5);
+
+DataCell _salesSummaryCell(String value) {
+  return DataCell(
+    Text(
+      value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.bold,
+        color: Colors.white,
+      ),
+    ),
+  );
+}
+
+// =========================================================
+// REPORT INFORMATION
+// =========================================================
 
 class SalesReportInfo extends StatelessWidget {
   final String title;
@@ -75,14 +109,16 @@ class SalesReportInfo extends StatelessWidget {
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
-        Text(subtitle, style: TextStyle(color: Colors.grey.shade700)),
+        Text(subtitle, style: TextStyle(color: Colors.white)),
         if (date != null) ...[],
       ],
     );
   }
 }
 
+// =========================================================
 // SECTION TITLE
+// =========================================================
 
 class SalesSectionTitle extends StatelessWidget {
   final String title;
@@ -98,7 +134,9 @@ class SalesSectionTitle extends StatelessWidget {
   }
 }
 
+// =========================================================
 // SUMMARY CARD
+// =========================================================
 
 class SalesStatCard extends StatelessWidget {
   final String title;
@@ -138,22 +176,26 @@ class SalesStatCard extends StatelessWidget {
   }
 }
 
+// =========================================================
 // REUSABLE DATA TABLE
+// =========================================================
 
 class SalesReportDataTable extends StatelessWidget {
   final List<DataColumn> columns;
   final List<DataRow> rows;
+  final DataRow? summaryRow;
 
   const SalesReportDataTable({
     super.key,
     required this.columns,
     required this.rows,
+    this.summaryRow,
   });
 
   static const Color headerColor = Color.fromARGB(255, 105, 104, 104);
-  static const Color headerTextColor = Colors.white;
 
-  // ITEM NAME COLUMN WIDTH
+  static const Color headerTextColor = Colors.white70;
+
   static const double itemNameWidth = 180;
 
   @override
@@ -174,7 +216,6 @@ class SalesReportDataTable extends StatelessWidget {
             final availableWidth = constraints.maxWidth;
             final columnCount = columns.length;
 
-            // GIVE FIRST COLUMN EXTRA WIDTH
             final otherColumnWidth = columnCount > 1
                 ? (availableWidth - itemNameWidth) / (columnCount - 1)
                 : 0.0;
@@ -192,16 +233,13 @@ class SalesReportDataTable extends StatelessWidget {
                 child: DataTable(
                   horizontalMargin: 6,
                   columnSpacing: 4,
-
                   headingRowHeight: 38,
                   dataRowMinHeight: 36,
                   dataRowMaxHeight: 40,
-
                   dividerThickness: 0.5,
-
                   headingRowColor: const WidgetStatePropertyAll(headerColor),
 
-                  // HEADER ALIGNMENT
+                  // HEADER
                   columns: List.generate(columnCount, (index) {
                     final currentWidth = columnCount == 1
                         ? totalTableWidth
@@ -244,48 +282,79 @@ class SalesReportDataTable extends StatelessWidget {
                     );
                   }),
 
-                  // DATA ROW ALIGNMENT
-                  rows: List.generate(rows.length, (rowIndex) {
-                    final originalRow = rows[rowIndex];
+                  // DATA ROWS + FINAL SUMMARY ROW
+                  rows: [
+                    ...List.generate(rows.length, (rowIndex) {
+                      final originalRow = rows[rowIndex];
 
-                    return DataRow(
-                      color: WidgetStateProperty.resolveWith<Color?>((states) {
-                        return rowIndex.isEven
-                            ? const Color(0xFFF5F1EF)
-                            : Colors.white;
-                      }),
-                      cells: List.generate(originalRow.cells.length, (index) {
-                        final currentWidth = columnCount == 1
-                            ? totalTableWidth
-                            : index == 0
-                            ? itemNameWidth
-                            : otherColumnWidth;
+                      return DataRow(
+                        color: WidgetStatePropertyAll(
+                          rowIndex.isEven
+                              ? const Color(0xFFF5F1EF)
+                              : Colors.white,
+                        ),
+                        cells: List.generate(originalRow.cells.length, (index) {
+                          final currentWidth = columnCount == 1
+                              ? totalTableWidth
+                              : index == 0
+                              ? itemNameWidth
+                              : otherColumnWidth;
 
-                        final alignment = index == 0
-                            ? Alignment.centerLeft
-                            : index == originalRow.cells.length - 1
-                            ? Alignment.centerRight
-                            : Alignment.center;
+                          final alignment = index == 0
+                              ? Alignment.centerLeft
+                              : index == originalRow.cells.length - 1
+                              ? Alignment.centerRight
+                              : Alignment.center;
 
-                        return DataCell(
-                          SizedBox(
-                            width: currentWidth - 10,
-                            child: Align(
-                              alignment: alignment,
-                              child: DefaultTextStyle.merge(
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF292524),
-                                  fontWeight: FontWeight.w500,
+                          return DataCell(
+                            SizedBox(
+                              width: currentWidth - 10,
+                              child: Align(
+                                alignment: alignment,
+                                child: DefaultTextStyle.merge(
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF292524),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  child: originalRow.cells[index].child,
                                 ),
-                                child: originalRow.cells[index].child,
                               ),
                             ),
-                          ),
-                        );
-                      }),
-                    );
-                  }),
+                          );
+                        }),
+                      );
+                    }),
+
+                    // GREEN SUMMARY ROW
+                    if (summaryRow != null)
+                      DataRow(
+                        color: const WidgetStatePropertyAll(salesSummaryColor),
+                        cells: List.generate(summaryRow!.cells.length, (index) {
+                          final currentWidth = columnCount == 1
+                              ? totalTableWidth
+                              : index == 0
+                              ? itemNameWidth
+                              : otherColumnWidth;
+
+                          final alignment = index == 0
+                              ? Alignment.centerLeft
+                              : index == summaryRow!.cells.length - 1
+                              ? Alignment.centerRight
+                              : Alignment.center;
+
+                          return DataCell(
+                            SizedBox(
+                              width: currentWidth - 10,
+                              child: Align(
+                                alignment: alignment,
+                                child: summaryRow!.cells[index].child,
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                  ],
                 ),
               ),
             );
@@ -303,7 +372,9 @@ class SalesReportDataTable extends StatelessWidget {
   }
 }
 
+// =========================================================
 // MONTHLY TABLE
+// =========================================================
 
 class SalesMonthlyTable extends StatelessWidget {
   final List<SalesYtdRow> rows;
@@ -312,6 +383,10 @@ class SalesMonthlyTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final totalPacks = rows.fold<double>(0, (sum, row) => sum + row.totalPacks);
+
+    final totalPcs = rows.fold<double>(0, (sum, row) => sum + row.totalPcs);
+
     return SalesReportDataTable(
       columns: const [
         DataColumn(label: Text('Month')),
@@ -327,11 +402,20 @@ class SalesMonthlyTable extends StatelessWidget {
           ],
         );
       }).toList(),
+      summaryRow: DataRow(
+        cells: [
+          _salesSummaryCell('TOTAL'),
+          _salesSummaryCell(formatSalesNumber(totalPacks)),
+          _salesSummaryCell(formatSalesNumber(totalPcs)),
+        ],
+      ),
     );
   }
 }
 
-// SKU TABLE (WITHOUT SKU COLUMN)
+// =========================================================
+// SKU TABLE - WITHOUT SKU COLUMN
+// =========================================================
 
 class SalesSkuTable extends StatelessWidget {
   final List<SalesSkuRow> rows;
@@ -345,6 +429,8 @@ class SalesSkuTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final totalPcs = rows.fold<double>(0, (sum, row) => sum + row.totalPcs);
+
     return SalesReportDataTable(
       columns: [
         const DataColumn(label: Text('Item name')),
@@ -367,11 +453,20 @@ class SalesSkuTable extends StatelessWidget {
           ],
         );
       }).toList(),
+      summaryRow: DataRow(
+        cells: [
+          _salesSummaryCell('TOTAL'),
+          _salesSummaryCell(''),
+          _salesSummaryCell(formatSalesNumber(totalPcs)),
+        ],
+      ),
     );
   }
 }
 
+// =========================================================
 // DYNAMIC MTD TABLE
+// =========================================================
 
 class SalesDynamicTable extends StatelessWidget {
   final List<Map<String, dynamic>> rows;
@@ -380,9 +475,29 @@ class SalesDynamicTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) return const SalesEmptyState();
+    if (rows.isEmpty) {
+      return const SalesEmptyState();
+    }
 
     final columns = rows.first.keys.toList();
+
+    final summaryCells = columns.map((key) {
+      final normalizedKey = key.toLowerCase().replaceAll('_', '');
+
+      if (key == columns.first) {
+        return 'TOTAL';
+      }
+
+      if (!normalizedKey.contains('total')) {
+        return '';
+      }
+
+      final total = rows.fold<double>(0, (sum, row) {
+        return sum + _parseSalesNumber(row[key]?.toString() ?? '');
+      });
+
+      return formatSalesNumber(total);
+    }).toList();
 
     return SalesReportDataTable(
       columns: columns.map((key) {
@@ -408,11 +523,14 @@ class SalesDynamicTable extends StatelessWidget {
           }).toList(),
         );
       }).toList(),
+      summaryRow: DataRow(cells: summaryCells.map(_salesSummaryCell).toList()),
     );
   }
 }
 
+// =========================================================
 // LOADING STATE
+// =========================================================
 
 class SalesLoadingState extends StatelessWidget {
   const SalesLoadingState({super.key});
@@ -423,7 +541,9 @@ class SalesLoadingState extends StatelessWidget {
   }
 }
 
+// =========================================================
 // ERROR STATE
+// =========================================================
 
 class SalesErrorState extends StatelessWidget {
   final Object error;
@@ -462,7 +582,9 @@ class SalesErrorState extends StatelessWidget {
   }
 }
 
+// =========================================================
 // EMPTY STATE
+// =========================================================
 
 class SalesEmptyState extends StatelessWidget {
   const SalesEmptyState({super.key});
@@ -474,7 +596,7 @@ class SalesEmptyState extends StatelessWidget {
       child: Center(
         child: Column(
           children: [
-            Icon(Icons.inbox_outlined, size: 40, color: Colors.grey),
+            Icon(Icons.inbox_outlined, size: 40, color: Colors.white),
             SizedBox(height: 10),
             Text('No sales records found'),
           ],
@@ -484,7 +606,9 @@ class SalesEmptyState extends StatelessWidget {
   }
 }
 
+// =========================================================
 // PULL TO REFRESH
+// =========================================================
 
 class SalesRefreshable extends StatelessWidget {
   final Widget child;

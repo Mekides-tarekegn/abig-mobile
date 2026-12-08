@@ -233,7 +233,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 12),
 
                   // CURRENT PASSWORD
                   TextField(
@@ -401,9 +401,19 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     height: 48,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: primary,
+                        backgroundColor: const Color.fromARGB(
+                          255,
+                          28,
+                          163,
+                          236,
+                        ),
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: primary,
+                        disabledBackgroundColor: const Color.fromARGB(
+                          255,
+                          28,
+                          163,
+                          236,
+                        ),
                         disabledForegroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(

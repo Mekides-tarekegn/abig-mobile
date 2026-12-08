@@ -95,12 +95,12 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
           onTap: () => _toggleField(field),
           borderRadius: BorderRadius.circular(5),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             decoration: BoxDecoration(
               border: Border.all(
                 color: isOpen
                     ? Theme.of(context).colorScheme.primary
-                    : Colors.grey.shade400,
+                    : Colors.white,
               ),
               borderRadius: BorderRadius.circular(5),
             ),
@@ -112,10 +112,7 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
                     children: [
                       Text(
                         label,
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: Colors.grey.shade600,
-                        ),
+                        style: TextStyle(fontSize: 9, color: Colors.white),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -145,7 +142,7 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
             constraints: const BoxConstraints(maxHeight: 130),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: Colors.white),
               borderRadius: BorderRadius.circular(5),
             ),
             child: ListView.builder(
@@ -165,8 +162,8 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 5,
+                      horizontal: 4,
+                      vertical: 4,
                     ),
                     child: Row(
                       children: [
@@ -212,7 +209,7 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
     );
 
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -281,17 +278,14 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
             ),
           ],
 
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
 
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: _apply,
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),

@@ -1,3 +1,4 @@
+import 'package:abig/screens/dashboardWidgets/asku_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,8 +7,9 @@ import '../../providers/sales_providers.dart';
 import '../../providers/production_report_providers.dart';
 
 import 'change_password_screen.dart';
-import 'dashboardWidgets/dashboard_area_chart.dart';
-import 'dashboard_drawer.dart';
+import 'dashboard_fallback.dart';
+import 'dashboard_filter_dialogs.dart';
+import 'dashboard_report_sections.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -19,157 +21,425 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  int _selectedYear = DateTime.now().year;
+  final DateTime _now = DateTime.now();
+  final DashboardFallbackTracker _fallback = DashboardFallbackTracker();
 
-  int _salesYear = DateTime.now().year;
-  int _salesMonthTo = DateTime.now().month;
+  // Sales filters
+  late int _salesMtdYear = _now.year;
+  late int _salesMtdMonth = _now.month;
 
-  int _productionYear = DateTime.now().year;
-  int _productionMonthTo = DateTime.now().month;
+  late int _salesMtdSkuYear = _now.year;
+  late int _salesMtdSkuMonth = _now.month;
 
-  static const int _maxFallbackAttempts = 12;
+  late int _salesYtdYear = _now.year;
+  late int _salesYtdMonthFrom = 1;
+  late int _salesYtdMonthTo = _now.month;
 
-  int _salesFallbackAttempts = 0;
-  int _productionFallbackAttempts = 0;
+  late int _salesYtdSkuYear = _now.year;
+  late int _salesYtdSkuMonthFrom = 1;
+  late int _salesYtdSkuMonthTo = _now.month;
 
-  bool _salesFallbackInProgress = false;
-  bool _productionFallbackInProgress = false;
+  // Production filters
+  late int _productionMtdYear = _now.year;
+  late int _productionMtdMonth = _now.month;
 
-  List<int> get _availableYears {
-    final currentYear = DateTime.now().year;
-    return List.generate(10, (index) => currentYear - index);
+  late int _productionMtdSkuYear = _now.year;
+  late int _productionMtdSkuMonth = _now.month;
+
+  late int _productionYtdYear = _now.year;
+  late int _productionYtdMonthFrom = 1;
+  late int _productionYtdMonthTo = _now.month;
+
+  late int _productionYtdSkuYear = _now.year;
+  late int _productionYtdSkuMonthFrom = 1;
+  late int _productionYtdSkuMonthTo = _now.month;
+
+  int _maxMonthForYear(int year) {
+    return year == _now.year ? _now.month : 12;
   }
 
-  // ============================================
-  // AUTOMATIC SALES FALLBACK
-  // ============================================
+  void _resetFallback(String key) {
+    _fallback.reset(key);
+  }
 
-  void _fallbackSales() {
-    if (!mounted ||
-        _salesFallbackInProgress ||
-        _salesFallbackAttempts >= _maxFallbackAttempts) {
-      return;
-    }
+  // =========================================================
+  // SALES FILTERS
+  // =========================================================
 
-    _salesFallbackInProgress = true;
+  void _showSalesMtdFilter(LayerLink anchorLink) {
+    DashboardFilterDialogs.showSalesMtd(
+      context: context,
+      anchorLink: anchorLink,
+      year: _salesMtdYear,
+      month: _salesMtdMonth,
+      maxMonth: _maxMonthForYear(_salesMtdYear),
+      onApply: (values) {
+        setState(() {
+          _salesMtdYear = values[0];
+          _salesMtdMonth = values[1];
+          _resetFallback('salesMtd');
+        });
+      },
+    );
+  }
+
+  void _showSalesMtdSkuFilter(LayerLink anchorLink) {
+    DashboardFilterDialogs.showSalesMtdSku(
+      context: context,
+      anchorLink: anchorLink,
+      year: _salesMtdSkuYear,
+      month: _salesMtdSkuMonth,
+      maxMonth: _maxMonthForYear(_salesMtdSkuYear),
+      onApply: (values) {
+        setState(() {
+          _salesMtdSkuYear = values[0];
+          _salesMtdSkuMonth = values[1];
+          _resetFallback('salesMtdSku');
+        });
+      },
+    );
+  }
+
+  void _showSalesYtdFilter(LayerLink anchorLink) {
+    DashboardFilterDialogs.showSalesYtd(
+      context: context,
+      anchorLink: anchorLink,
+      year: _salesYtdYear,
+      monthFrom: _salesYtdMonthFrom,
+      monthTo: _salesYtdMonthTo,
+      maxMonth: _maxMonthForYear(_salesYtdYear),
+      onApply: (values) {
+        setState(() {
+          _salesYtdYear = values[0];
+          _salesYtdMonthFrom = values[1];
+          _salesYtdMonthTo = values[2];
+          _resetFallback('salesYtd');
+        });
+      },
+    );
+  }
+
+  void _showSalesYtdSkuFilter(LayerLink anchorLink) {
+    DashboardFilterDialogs.showSalesYtdSku(
+      context: context,
+      anchorLink: anchorLink,
+      year: _salesYtdSkuYear,
+      monthFrom: _salesYtdSkuMonthFrom,
+      monthTo: _salesYtdSkuMonthTo,
+      maxMonth: _maxMonthForYear(_salesYtdSkuYear),
+      onApply: (values) {
+        setState(() {
+          _salesYtdSkuYear = values[0];
+          _salesYtdSkuMonthFrom = values[1];
+          _salesYtdSkuMonthTo = values[2];
+          _resetFallback('salesYtdSku');
+        });
+      },
+    );
+  }
+
+  // =========================================================
+  // PRODUCTION FILTERS
+  // =========================================================
+
+  void _showProductionMtdFilter(LayerLink anchorLink) {
+    DashboardFilterDialogs.showProductionMtd(
+      context: context,
+      anchorLink: anchorLink,
+      title: 'Production MTD Filter',
+      year: _productionMtdYear,
+      month: _productionMtdMonth,
+      onYearChanged: (value) {
+        setState(() => _productionMtdYear = value);
+      },
+      onMonthChanged: (value) {
+        setState(() => _productionMtdMonth = value);
+      },
+      onApply: () {
+        setState(() => _resetFallback('productionMtd'));
+      },
+    );
+  }
+
+  void _showProductionMtdSkuFilter(LayerLink anchorLink) {
+    DashboardFilterDialogs.showProductionMtd(
+      context: context,
+      anchorLink: anchorLink,
+      title: 'Production MTD by SKU Filter',
+      year: _productionMtdSkuYear,
+      month: _productionMtdSkuMonth,
+      onYearChanged: (value) {
+        setState(() => _productionMtdSkuYear = value);
+      },
+      onMonthChanged: (value) {
+        setState(() => _productionMtdSkuMonth = value);
+      },
+      onApply: () {
+        setState(() => _resetFallback('productionMtdSku'));
+      },
+    );
+  }
+
+  void _showProductionYtdFilter(LayerLink anchorLink) {
+    DashboardFilterDialogs.showProductionYtd(
+      context: context,
+      anchorLink: anchorLink,
+      title: 'Production YTD Filter',
+      year: _productionYtdYear,
+      monthFrom: _productionYtdMonthFrom,
+      monthTo: _productionYtdMonthTo,
+      onYearChanged: (value) {
+        setState(() => _productionYtdYear = value);
+      },
+      onMonthFromChanged: (value) {
+        setState(() => _productionYtdMonthFrom = value);
+      },
+      onMonthToChanged: (value) {
+        setState(() => _productionYtdMonthTo = value);
+      },
+      onApply: () {
+        setState(() => _resetFallback('productionYtd'));
+      },
+    );
+  }
+
+  void _showProductionYtdSkuFilter(LayerLink anchorLink) {
+    DashboardFilterDialogs.showProductionYtd(
+      context: context,
+      anchorLink: anchorLink,
+      title: 'Production YTD by SKU Filter',
+      year: _productionYtdSkuYear,
+      monthFrom: _productionYtdSkuMonthFrom,
+      monthTo: _productionYtdSkuMonthTo,
+      onYearChanged: (value) {
+        setState(() => _productionYtdSkuYear = value);
+      },
+      onMonthFromChanged: (value) {
+        setState(() => _productionYtdSkuMonthFrom = value);
+      },
+      onMonthToChanged: (value) {
+        setState(() => _productionYtdSkuMonthTo = value);
+      },
+      onApply: () {
+        setState(() => _resetFallback('productionYtdSku'));
+      },
+    );
+  }
+
+  // =========================================================
+  // FALLBACK DATE UPDATES
+  // =========================================================
+
+  void _onFallbackDate(String key, int year, int month) {
+    if (!mounted) return;
 
     setState(() {
-      _salesFallbackAttempts++;
-
-      final previousMonth = DateTime(_salesYear, _salesMonthTo - 1);
-
-      _salesYear = previousMonth.year;
-      _salesMonthTo = previousMonth.month;
-    });
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _salesFallbackInProgress = false;
+      switch (key) {
+        case 'salesMtd':
+          _salesMtdYear = year;
+          _salesMtdMonth = month;
+          break;
+        case 'salesMtdSku':
+          _salesMtdSkuYear = year;
+          _salesMtdSkuMonth = month;
+          break;
+        case 'salesYtd':
+          _salesYtdYear = year;
+          _salesYtdMonthTo = month;
+          break;
+        case 'salesYtdSku':
+          _salesYtdSkuYear = year;
+          _salesYtdSkuMonthTo = month;
+          break;
+        case 'productionMtd':
+          _productionMtdYear = year;
+          _productionMtdMonth = month;
+          break;
+        case 'productionMtdSku':
+          _productionMtdSkuYear = year;
+          _productionMtdSkuMonth = month;
+          break;
+        case 'productionYtd':
+          _productionYtdYear = year;
+          _productionYtdMonthTo = month;
+          break;
+        case 'productionYtdSku':
+          _productionYtdSkuYear = year;
+          _productionYtdSkuMonthTo = month;
+          break;
       }
     });
   }
 
-  // ============================================
-  // AUTOMATIC PRODUCTION FALLBACK
-  // ============================================
+  // =========================================================
+  // RETRY ACTIONS
+  // =========================================================
 
-  void _fallbackProduction() {
-    if (!mounted ||
-        _productionFallbackInProgress ||
-        _productionFallbackAttempts >= _maxFallbackAttempts) {
-      return;
-    }
-
-    _productionFallbackInProgress = true;
-
-    setState(() {
-      _productionFallbackAttempts++;
-
-      final previousMonth = DateTime(_productionYear, _productionMonthTo - 1);
-
-      _productionYear = previousMonth.year;
-      _productionMonthTo = previousMonth.month;
-    });
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _productionFallbackInProgress = false;
-      }
-    });
+  void _retrySalesMtd() {
+    _resetFallback('salesMtd');
+    ref.invalidate(
+      salesMtdProvider(
+        SalesMtdParams(year: _salesMtdYear, month: _salesMtdMonth),
+      ),
+    );
   }
 
-  // ============================================
-  // MANUAL YEAR CHANGE
-  // ============================================
-
-  void _changeYear(int year) {
-    final now = DateTime.now();
-    final month = year == now.year ? now.month : 12;
-
-    setState(() {
-      _selectedYear = year;
-
-      _salesYear = year;
-      _salesMonthTo = month;
-      _salesFallbackAttempts = 0;
-      _salesFallbackInProgress = false;
-
-      _productionYear = year;
-      _productionMonthTo = month;
-      _productionFallbackAttempts = 0;
-      _productionFallbackInProgress = false;
-    });
+  void _retrySalesMtdSku() {
+    _resetFallback('salesMtdSku');
+    ref.invalidate(
+      salesMtdSkuProvider(
+        SalesMtdParams(year: _salesMtdSkuYear, month: _salesMtdSkuMonth),
+      ),
+    );
   }
 
-  // ============================================
-  // NAVIGATION
-  // ============================================
-
-  void _openDashboard() {
-    Navigator.pop(context);
+  void _retrySalesYtd() {
+    _resetFallback('salesYtd');
+    ref.invalidate(
+      salesYtdProvider(
+        SalesYtdParams(
+          year: _salesYtdYear,
+          monthFrom: _salesYtdMonthFrom,
+          monthTo: _salesYtdMonthTo,
+        ),
+      ),
+    );
   }
 
-  void _openSalesReports() {
-    Navigator.pop(context);
-    Navigator.pushNamed(context, '/sales-reports');
+  void _retrySalesYtdSku() {
+    _resetFallback('salesYtdSku');
+    ref.invalidate(
+      salesYtdSkuProvider(
+        SalesYtdParams(
+          year: _salesYtdSkuYear,
+          monthFrom: _salesYtdSkuMonthFrom,
+          monthTo: _salesYtdSkuMonthTo,
+        ),
+      ),
+    );
   }
 
-  void _openProductionReports() {
-    Navigator.pop(context);
-    Navigator.pushNamed(context, '/production-reports');
+  void _retryProductionMtd() {
+    _resetFallback('productionMtd');
+    ref.invalidate(
+      productionMtdProvider(
+        MtdReportFilter(year: _productionMtdYear, month: _productionMtdMonth),
+      ),
+    );
   }
+
+  void _retryProductionMtdSku() {
+    _resetFallback('productionMtdSku');
+    ref.invalidate(
+      productionMtdBySkuProvider(
+        MtdReportFilter(
+          year: _productionMtdSkuYear,
+          month: _productionMtdSkuMonth,
+        ),
+      ),
+    );
+  }
+
+  void _retryProductionYtd() {
+    _resetFallback('productionYtd');
+    ref.invalidate(
+      productionYtdProvider(
+        YtdReportFilter(
+          year: _productionYtdYear,
+          monthFrom: _productionYtdMonthFrom,
+          monthTo: _productionYtdMonthTo,
+        ),
+      ),
+    );
+  }
+
+  void _retryProductionYtdSku() {
+    _resetFallback('productionYtdSku');
+    ref.invalidate(
+      productionYtdBySkuProvider(
+        YtdReportFilter(
+          year: _productionYtdSkuYear,
+          monthFrom: _productionYtdSkuMonthFrom,
+          monthTo: _productionYtdSkuMonthTo,
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // BUILD
+  // =========================================================
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authProvider);
-    final user = authState.value;
-
-    final companyName = user?.companyCode ?? 'ASKU';
-
     final screenHeight = MediaQuery.sizeOf(context).height;
-
     final chartHeight = (screenHeight * 0.42).clamp(280.0, 360.0).toDouble();
 
-    // ============================================
-    // SALES DATA
-    // ============================================
-
-    final salesAsync = ref.watch(
-      salesYtdProvider(
-        SalesYtdParams(year: _salesYear, monthFrom: 1, monthTo: _salesMonthTo),
+    // Sales providers
+    final salesMtdAsync = ref.watch(
+      salesMtdProvider(
+        SalesMtdParams(year: _salesMtdYear, month: _salesMtdMonth),
       ),
     );
 
-    // ============================================
-    // PRODUCTION DATA
-    // ============================================
+    final salesMtdSkuAsync = ref.watch(
+      salesMtdSkuProvider(
+        SalesMtdParams(year: _salesMtdSkuYear, month: _salesMtdSkuMonth),
+      ),
+    );
 
-    final productionAsync = ref.watch(
+    final salesYtdAsync = ref.watch(
+      salesYtdProvider(
+        SalesYtdParams(
+          year: _salesYtdYear,
+          monthFrom: _salesYtdMonthFrom,
+          monthTo: _salesYtdMonthTo,
+        ),
+      ),
+    );
+
+    final salesYtdSkuAsync = ref.watch(
+      salesYtdSkuProvider(
+        SalesYtdParams(
+          year: _salesYtdSkuYear,
+          monthFrom: _salesYtdSkuMonthFrom,
+          monthTo: _salesYtdSkuMonthTo,
+        ),
+      ),
+    );
+
+    // Production providers
+    final productionMtdAsync = ref.watch(
+      productionMtdProvider(
+        MtdReportFilter(year: _productionMtdYear, month: _productionMtdMonth),
+      ),
+    );
+
+    final productionMtdSkuAsync = ref.watch(
+      productionMtdBySkuProvider(
+        MtdReportFilter(
+          year: _productionMtdSkuYear,
+          month: _productionMtdSkuMonth,
+        ),
+      ),
+    );
+
+    final productionYtdAsync = ref.watch(
       productionYtdProvider(
         YtdReportFilter(
-          year: _productionYear,
-          monthFrom: 1,
-          monthTo: _productionMonthTo,
+          year: _productionYtdYear,
+          monthFrom: _productionYtdMonthFrom,
+          monthTo: _productionYtdMonthTo,
+        ),
+      ),
+    );
+
+    final productionYtdSkuAsync = ref.watch(
+      productionYtdBySkuProvider(
+        YtdReportFilter(
+          year: _productionYtdSkuYear,
+          monthFrom: _productionYtdSkuMonthFrom,
+          monthTo: _productionYtdSkuMonthTo,
         ),
       ),
     );
@@ -177,331 +447,226 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
 
-      drawer: DashboardDrawer(
-        companyName: companyName,
-        onDashboardTap: _openDashboard,
-        onSalesReportsTap: _openSalesReports,
-        onProductionReportsTap: _openProductionReports,
-        onChangePasswordTap: () {
-          Navigator.pop(context);
-
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
-          );
-        },
-        onLogoutTap: () async {
-          Navigator.pop(context);
-          await ref.read(authProvider.notifier).logout();
-        },
-      ),
-
-      appBar: AppBar(
-        toolbarHeight: 50,
-        backgroundColor: const Color.fromARGB(255, 12, 105, 4),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: [0.0, 0.35, 0.35, 1.0], // Increased from 0.2 to 0.35
-              colors: [
-                Color.fromARGB(255, 62, 39, 35),
-                Color.fromARGB(255, 62, 39, 35),
-                Color.fromARGB(255, 12, 105, 4),
-                Color.fromARGB(255, 12, 105, 4),
-              ],
-            ),
-          ),
-        ),
-
-        title: const Text(
-          'Home',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-        ),
-      ),
-
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // COMPANY AND YEAR FILTER
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        companyName,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: DashboardScreen.primaryColor,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ASKU Header Banner
+            Stack(
+              children: [
+                const AskuHeader(),
+
+                // Keep the existing profile menu functional
+                Positioned(
+                  right: 4,
+                  top: 4,
+                  child: PopupMenuButton<String>(
+                    tooltip: 'Profile options',
+                    position: PopupMenuPosition.under,
+                    color: const Color.fromARGB(255, 255, 252, 252),
+                    surfaceTintColor: const Color.fromARGB(255, 252, 248, 248),
+                    elevation: 5,
+
+                    constraints: const BoxConstraints(
+                      minWidth: 195,
+                      maxWidth: 205,
+                    ),
+
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+
+                    menuPadding: const EdgeInsets.all(5),
+
+                    onSelected: (value) async {
+                      if (value == 'change_password') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ChangePasswordScreen(),
+                          ),
+                        );
+                      } else if (value == 'logout') {
+                        await ref.read(authProvider.notifier).logout();
+                      }
+                    },
+
+                    itemBuilder: (context) => [
+                      PopupMenuItem<String>(
+                        enabled: false,
+                        padding: EdgeInsets.zero,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFAFCFA),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: const Color(0xFFD5E2D7),
+                              width: 1,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              InkWell(
+                                borderRadius: BorderRadius.circular(6),
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const ChangePasswordScreen(),
+                                    ),
+                                  );
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 6,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.lock_outline_rounded,
+                                        size: 18,
+                                        color: Color(0xFF245B35),
+                                      ),
+                                      SizedBox(width: 10),
+                                      Text(
+                                        'Change Password',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                          color: Color(0xFF292F36),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              Divider(
+                                height: 1,
+                                thickness: 0.8,
+                                color: const Color(0xFFDCE5DD),
+                              ),
+
+                              InkWell(
+                                borderRadius: BorderRadius.circular(6),
+                                onTap: () async {
+                                  Navigator.pop(context);
+                                  await ref
+                                      .read(authProvider.notifier)
+                                      .logout();
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 6,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.logout_rounded,
+                                        size: 18,
+                                        color: Color(0xFF245B35),
+                                      ),
+                                      SizedBox(width: 10),
+                                      Text(
+                                        'Logout',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                          color: Color(0xFF292F36),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const Text(
-                        'Sales & Production Overview',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
                       ),
                     ],
+
+                    child: const SizedBox(width: 65, height: 43),
                   ),
-
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<int>(
-                        value: _selectedYear,
-                        isDense: true,
-                        icon: const Icon(Icons.keyboard_arrow_down, size: 18),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.black87,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        items: _availableYears.map((year) {
-                          return DropdownMenuItem<int>(
-                            value: year,
-                            child: Text('$year'),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            _changeYear(value);
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 5),
-
-              // ============================================
-              // SALES CHART
-              // ============================================
-              salesAsync.when(
-                loading: () =>
-                    _ChartLoadingCard(title: 'Sales', height: chartHeight),
-
-                error: (error, stack) {
-                  if (_salesFallbackAttempts < _maxFallbackAttempts) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      _fallbackSales();
-                    });
-
-                    return _ChartLoadingCard(
-                      title: 'Sales',
-                      height: chartHeight,
-                    );
-                  }
-
-                  return _ChartErrorCard(
-                    title: 'Sales',
-                    height: chartHeight,
-                    onRetry: () {
-                      setState(() {
-                        _salesFallbackAttempts = 0;
-                      });
-
-                      ref.invalidate(
-                        salesYtdProvider(
-                          SalesYtdParams(
-                            year: _salesYear,
-                            monthFrom: 1,
-                            monthTo: _salesMonthTo,
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-
-                data: (report) {
-                  final rows = report.rows;
-
-                  return DashboardAreaChart(
-                    title: 'Sales',
-                    subtitle: 'Monthly sales performance',
-                    values: rows.map((row) => row.totalPcs).toList(),
-                    labels: rows.map((row) => row.month).toList(),
-                    lineColor: const Color(0xFF008577),
-                    areaColor: const Color(0xFF008577),
-                    dataAsOf: report.dataAsOf,
-                    height: chartHeight,
-                  );
-                },
-              ),
-
-              const SizedBox(height: 5),
-
-              // ============================================
-              // PRODUCTION CHART
-              // ============================================
-              productionAsync.when(
-                loading: () =>
-                    _ChartLoadingCard(title: 'Production', height: chartHeight),
-
-                error: (error, stack) {
-                  if (_productionFallbackAttempts < _maxFallbackAttempts) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      _fallbackProduction();
-                    });
-
-                    return _ChartLoadingCard(
-                      title: 'Production',
-                      height: chartHeight,
-                    );
-                  }
-
-                  return _ChartErrorCard(
-                    title: 'Production',
-                    height: chartHeight,
-                    onRetry: () {
-                      setState(() {
-                        _productionFallbackAttempts = 0;
-                      });
-
-                      ref.invalidate(
-                        productionYtdProvider(
-                          YtdReportFilter(
-                            year: _productionYear,
-                            monthFrom: 1,
-                            monthTo: _productionMonthTo,
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-
-                data: (report) {
-                  final rows = report.rows;
-
-                  return DashboardAreaChart(
-                    title: 'Production',
-                    subtitle: 'Monthly production performance',
-                    values: rows.map((row) => row.totalPcs.toDouble()).toList(),
-                    labels: rows.map((row) => row.month).toList(),
-                    lineColor: const Color(0xFF2878C7),
-                    areaColor: const Color(0xFF2878C7),
-                    dataAsOf: report.dataAsOf,
-                    height: chartHeight,
-                  );
-                },
-              ),
-
-              const SizedBox(height: 20),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================
-// CHART LOADING CARD
-// ============================================
-
-class _ChartLoadingCard extends StatelessWidget {
-  final String title;
-  final double height;
-
-  const _ChartLoadingCard({required this.title, required this.height});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFFE0E6EF)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-          ),
-          const Spacer(),
-          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-          const Spacer(),
-        ],
-      ),
-    );
-  }
-}
-
-// ============================================
-// CHART ERROR CARD
-// ============================================
-
-class _ChartErrorCard extends StatelessWidget {
-  final String title;
-  final double height;
-  final VoidCallback onRetry;
-
-  const _ChartErrorCard({
-    required this.title,
-    required this.height,
-    required this.onRetry,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: Colors.red.shade100),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Could not load chart data for this date range.',
-            style: TextStyle(color: Colors.red.shade700, fontSize: 12),
-          ),
-          const Spacer(),
-          const Center(
-            child: Icon(Icons.cloud_off_outlined, size: 30, color: Colors.grey),
-          ),
-          const Spacer(),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('Retry'),
+                ),
+              ],
             ),
-          ),
-        ],
+
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+                child: DashboardReportSections(
+                  fallback: _fallback,
+                  chartHeight: chartHeight,
+
+                  salesMtdAsync: salesMtdAsync,
+                  salesMtdSkuAsync: salesMtdSkuAsync,
+                  salesYtdAsync: salesYtdAsync,
+                  salesYtdSkuAsync: salesYtdSkuAsync,
+
+                  productionMtdAsync: productionMtdAsync,
+                  productionMtdSkuAsync: productionMtdSkuAsync,
+                  productionYtdAsync: productionYtdAsync,
+                  productionYtdSkuAsync: productionYtdSkuAsync,
+
+                  salesMtdYear: _salesMtdYear,
+                  salesMtdMonth: _salesMtdMonth,
+                  salesMtdSkuYear: _salesMtdSkuYear,
+                  salesMtdSkuMonth: _salesMtdSkuMonth,
+
+                  salesYtdYear: _salesYtdYear,
+                  salesYtdMonthFrom: _salesYtdMonthFrom,
+                  salesYtdMonthTo: _salesYtdMonthTo,
+                  salesYtdSkuYear: _salesYtdSkuYear,
+                  salesYtdSkuMonthFrom: _salesYtdSkuMonthFrom,
+                  salesYtdSkuMonthTo: _salesYtdSkuMonthTo,
+
+                  productionMtdYear: _productionMtdYear,
+                  productionMtdMonth: _productionMtdMonth,
+                  productionMtdSkuYear: _productionMtdSkuYear,
+                  productionMtdSkuMonth: _productionMtdSkuMonth,
+
+                  productionYtdYear: _productionYtdYear,
+                  productionYtdMonthFrom: _productionYtdMonthFrom,
+                  productionYtdMonthTo: _productionYtdMonthTo,
+                  productionYtdSkuYear: _productionYtdSkuYear,
+                  productionYtdSkuMonthFrom: _productionYtdSkuMonthFrom,
+                  productionYtdSkuMonthTo: _productionYtdSkuMonthTo,
+
+                  onSalesMtdFilter: _showSalesMtdFilter,
+                  onSalesMtdSkuFilter: _showSalesMtdSkuFilter,
+                  onSalesYtdFilter: _showSalesYtdFilter,
+                  onSalesYtdSkuFilter: _showSalesYtdSkuFilter,
+
+                  onProductionMtdFilter: _showProductionMtdFilter,
+                  onProductionMtdSkuFilter: _showProductionMtdSkuFilter,
+                  onProductionYtdFilter: _showProductionYtdFilter,
+                  onProductionYtdSkuFilter: _showProductionYtdSkuFilter,
+
+                  onFallbackDate: _onFallbackDate,
+
+                  onRetrySalesMtd: _retrySalesMtd,
+                  onRetrySalesMtdSku: _retrySalesMtdSku,
+                  onRetrySalesYtd: _retrySalesYtd,
+                  onRetrySalesYtdSku: _retrySalesYtdSku,
+
+                  onRetryProductionMtd: _retryProductionMtd,
+                  onRetryProductionMtdSku: _retryProductionMtdSku,
+                  onRetryProductionYtd: _retryProductionYtd,
+                  onRetryProductionYtdSku: _retryProductionYtdSku,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

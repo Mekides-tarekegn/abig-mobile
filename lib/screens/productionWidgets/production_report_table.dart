@@ -10,7 +10,6 @@ class ProductionReportTable extends StatelessWidget {
     required this.rows,
   });
 
-  // MONTH NAMES
   static const List<String> monthNames = [
     'January',
     'February',
@@ -26,7 +25,15 @@ class ProductionReportTable extends StatelessWidget {
     'December',
   ];
 
-  // DATE FORMATTING (2026-11-4 -> 2026-Nov-4)
+  static const Color headerColor = Color.fromARGB(255, 105, 104, 104);
+  static const Color headerTextColor = Colors.white;
+  static const Color evenRowColor = Color(0xFFF5F1EF);
+  static const Color oddRowColor = Colors.white; // Color(0xFFEFE9E5);
+  static const Color cellTextColor = Color(0xFF292524);
+  static const Color summaryColor = Color.fromARGB(255, 5, 75, 5);
+
+  static const double itemNameWidth = 180;
+
   static String formatProductionDate(String value) {
     final dateParts = value.trim().split('-');
 
@@ -47,23 +54,27 @@ class ProductionReportTable extends StatelessWidget {
       return '$year-$monthName';
     }
 
-    final day = dateParts[2];
-    return '$year-$monthName-$day';
+    return '$year-$monthName-${dateParts[2]}';
   }
 
-  // SAME COLORS AS SALES TABLE
-  static const Color headerColor = Color.fromARGB(255, 105, 104, 104);
-  static const Color headerTextColor = Colors.white;
-  static const Color evenRowColor = Color(0xFFF5F1EF);
-  static const Color oddRowColor = Colors.white;
-  static const Color cellTextColor = Color(0xFF292524);
+  static String _formatNumber(double value) {
+    return value
+        .toStringAsFixed(0)
+        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => ',');
+  }
 
-  // ITEM NAME COLUMN WIDTH
-  static const double itemNameWidth = 180;
+  static double _parseNumber(String value) {
+    return double.tryParse(value.replaceAll(',', '').trim()) ?? 0;
+  }
+
+  bool _isTotalColumn(String column) {
+    final name = column.toLowerCase().replaceAll(' ', '');
+
+    return name.contains('total');
+  }
 
   @override
   Widget build(BuildContext context) {
-    // REMOVE SKU COLUMN
     final skuIndex = columns.indexWhere(
       (column) => column.trim().toLowerCase() == 'sku',
     );
@@ -88,6 +99,22 @@ class ProductionReportTable extends StatelessWidget {
       return const ProductionEmptyState();
     }
 
+    // BUILD THE FINAL SUMMARY ROW
+    final summaryCells = List.generate(visibleColumns.length, (index) {
+      if (index == 0) return 'TOTAL';
+
+      if (!_isTotalColumn(visibleColumns[index])) {
+        return '';
+      }
+
+      final total = visibleRows.fold<double>(0, (sum, row) {
+        if (index >= row.length) return sum;
+        return sum + _parseNumber(row[index]);
+      });
+
+      return _formatNumber(total);
+    });
+
     return SizedBox(
       width: double.infinity,
       child: Card(
@@ -100,7 +127,6 @@ class ProductionReportTable extends StatelessWidget {
             final availableWidth = constraints.maxWidth;
             final columnCount = visibleColumns.length;
 
-            // GIVE ITEM NAME EXTRA WIDTH
             final otherColumnWidth = columnCount > 1
                 ? (availableWidth - itemNameWidth) / (columnCount - 1)
                 : 0.0;
@@ -118,17 +144,12 @@ class ProductionReportTable extends StatelessWidget {
                 child: DataTable(
                   horizontalMargin: 6,
                   columnSpacing: 4,
-
-                  // SAME HEIGHTS AS SALES TABLE
                   headingRowHeight: 38,
                   dataRowMinHeight: 36,
                   dataRowMaxHeight: 40,
-
                   dividerThickness: 0.5,
-
                   headingRowColor: const WidgetStatePropertyAll(headerColor),
 
-                  // HEADER ALIGNMENT
                   columns: List.generate(columnCount, (index) {
                     final currentWidth = columnCount == 1
                         ? totalTableWidth
@@ -165,28 +186,71 @@ class ProductionReportTable extends StatelessWidget {
                     );
                   }),
 
-                  // DATA ROW ALIGNMENT AND DATE FORMATTING
-                  rows: List.generate(visibleRows.length, (rowIndex) {
-                    final row = visibleRows[rowIndex];
+                  rows: [
+                    // NORMAL DATA ROWS
+                    ...List.generate(visibleRows.length, (rowIndex) {
+                      final row = visibleRows[rowIndex];
 
-                    return DataRow(
-                      color: WidgetStateProperty.resolveWith<Color?>((states) {
-                        return rowIndex.isEven ? evenRowColor : oddRowColor;
-                      }),
+                      return DataRow(
+                        color: WidgetStatePropertyAll(
+                          rowIndex.isEven ? evenRowColor : oddRowColor,
+                        ),
+                        cells: List.generate(columnCount, (index) {
+                          final value = index < row.length ? row[index] : '';
+
+                          final currentWidth = columnCount == 1
+                              ? totalTableWidth
+                              : index == 0
+                              ? itemNameWidth
+                              : otherColumnWidth;
+
+                          final formattedValue =
+                              RegExp(r'^\d{4}-\d{1,2}(-\d{1,2})?$')
+                                  .hasMatch(value.trim())
+                              ? formatProductionDate(value)
+                              : value;
+
+                          return DataCell(
+                            SizedBox(
+                              width: currentWidth - 10,
+                              child: Align(
+                                alignment: index == 0
+                                    ? Alignment.centerLeft
+                                    : index == columnCount - 1
+                                    ? Alignment.centerRight
+                                    : Alignment.center,
+                                child: Text(
+                                  formattedValue,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.visible,
+                                  textAlign: index == 0
+                                      ? TextAlign.left
+                                      : index == columnCount - 1
+                                      ? TextAlign.right
+                                      : TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: cellTextColor,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      );
+                    }),
+
+                    // FINAL GREEN SUMMARY ROW
+                    DataRow(
+                      color: const WidgetStatePropertyAll(summaryColor),
                       cells: List.generate(columnCount, (index) {
-                        final value = index < row.length ? row[index] : '';
-
                         final currentWidth = columnCount == 1
                             ? totalTableWidth
                             : index == 0
                             ? itemNameWidth
                             : otherColumnWidth;
-
-                        final formattedValue =
-                            RegExp(r'^\d{4}-\d{1,2}(-\d{1,2})?$')
-                                .hasMatch(value.trim())
-                            ? formatProductionDate(value)
-                            : value;
 
                         return DataCell(
                           SizedBox(
@@ -198,10 +262,7 @@ class ProductionReportTable extends StatelessWidget {
                                   ? Alignment.centerRight
                                   : Alignment.center,
                               child: Text(
-                                formattedValue,
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.visible,
+                                summaryCells[index],
                                 textAlign: index == 0
                                     ? TextAlign.left
                                     : index == columnCount - 1
@@ -209,16 +270,16 @@ class ProductionReportTable extends StatelessWidget {
                                     : TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 12,
-                                  color: cellTextColor,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),
                           ),
                         );
                       }),
-                    );
-                  }),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -228,8 +289,6 @@ class ProductionReportTable extends StatelessWidget {
     );
   }
 }
-
-// EMPTY STATE
 
 class ProductionEmptyState extends StatelessWidget {
   const ProductionEmptyState({super.key});
@@ -241,7 +300,7 @@ class ProductionEmptyState extends StatelessWidget {
       child: Center(
         child: Column(
           children: [
-            Icon(Icons.inventory_2_outlined, size: 40, color: Colors.grey),
+            Icon(Icons.inventory_2_outlined, size: 40, color: Colors.white),
             SizedBox(height: 10),
             Text('No production records found'),
           ],

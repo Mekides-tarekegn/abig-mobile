@@ -5,8 +5,6 @@ import 'providers/auth_provider.dart';
 
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/sales_report_screen.dart';
-import 'screens/production_report_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,11 +29,7 @@ class MobileReportApp extends ConsumerWidget {
         scaffoldBackgroundColor: const Color(0xFFF4F6FA),
       ),
 
-      routes: {
-        '/dashboard': (context) => const DashboardScreen(),
-        '/sales-reports': (context) => const SalesReportScreen(),
-        '/production-reports': (context) => const ProductionReportScreen(),
-      },
+      routes: {'/dashboard': (context) => const DashboardScreen()},
 
       // AUTHENTICATION SCREEN
       home: authState.when(

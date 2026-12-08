@@ -119,12 +119,12 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
           onTap: () => _toggleField(field),
           borderRadius: BorderRadius.circular(5),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             decoration: BoxDecoration(
               border: Border.all(
                 color: isOpen
                     ? Theme.of(context).colorScheme.primary
-                    : Colors.grey.shade400,
+                    : Colors.white,
               ),
               borderRadius: BorderRadius.circular(5),
             ),
@@ -136,10 +136,7 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
                     children: [
                       Text(
                         label,
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: Colors.grey.shade600,
-                        ),
+                        style: TextStyle(fontSize: 9, color: Colors.white),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -168,7 +165,7 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
             constraints: const BoxConstraints(maxHeight: 130),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: Colors.white),
               borderRadius: BorderRadius.circular(5),
             ),
             child: ListView.builder(
@@ -186,8 +183,8 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 5,
+                      horizontal: 4,
+                      vertical: 4,
                     ),
                     child: Row(
                       children: [
@@ -236,7 +233,7 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
     );
 
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -298,16 +295,16 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
             ),
           ],
 
-          const SizedBox(height: 9),
+          const SizedBox(height: 4),
 
           Align(
             alignment: Alignment.centerRight,
             child: SizedBox(
-              height: 28,
+              height: 15,
               child: ElevatedButton(
                 onPressed: _applyFilters,
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   elevation: 0,

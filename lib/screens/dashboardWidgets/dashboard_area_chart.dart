@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
 class DashboardAreaChart extends StatefulWidget {
-  final String title;
-  final String subtitle;
   final List<double> values;
   final List<String> labels;
   final Color lineColor;
@@ -12,8 +10,7 @@ class DashboardAreaChart extends StatefulWidget {
 
   const DashboardAreaChart({
     super.key,
-    required this.title,
-    required this.subtitle,
+
     required this.values,
     required this.labels,
     required this.lineColor,
@@ -107,33 +104,11 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
-            ),
-          ),
-
-          const SizedBox(height: 4),
-
-          Text(
-            widget.subtitle,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: Colors.black87,
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          Text(
             _formatNumber(yearlyTotal),
             style: const TextStyle(
-              fontSize: 27,
+              fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.black,
+              color: Color(0xFF292524),
             ),
           ),
 
@@ -143,8 +118,8 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
             'Yearly Grand Total (PCS)',
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF292524),
             ),
           ),
           const SizedBox(height: 6),
@@ -155,7 +130,7 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
                 child: Text(
                   'No chart data available',
                   style: TextStyle(
-                    color: Colors.black87,
+                    color: Color(0xFF292524),
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -209,20 +184,6 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
                 ),
               ),
             ),
-          if (widget.dataAsOf != null && widget.dataAsOf!.isNotEmpty) ...[
-            const SizedBox(height: 7),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                'Data as of ${widget.dataAsOf}',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -350,7 +311,7 @@ class _SmoothAreaChartPainter extends CustomPainter {
       );
 
       // WHITE CENTER
-      canvas.drawCircle(point, 5, Paint()..color = Colors.white);
+      canvas.drawCircle(point, 5, Paint()..color = Colors.grey.shade50);
 
       // INNER CIRCLE
       canvas.drawCircle(point, 3.5, Paint()..color = lineColor);
@@ -485,9 +446,9 @@ class _SmoothAreaChartPainter extends CustomPainter {
         text: TextSpan(
           text: _monthLabel(labels[i]),
           style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
+            fontSize: 10,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF292524),
           ),
         ),
         textDirection: TextDirection.ltr,
