@@ -29,6 +29,7 @@ class DashboardReportCard extends StatefulWidget {
   final Widget chart;
   final Widget details;
   final Widget? filter;
+  final double bottomMargin;
 
   const DashboardReportCard({
     super.key,
@@ -38,6 +39,7 @@ class DashboardReportCard extends StatefulWidget {
     required this.chart,
     required this.details,
     this.filter,
+    this.bottomMargin = 14,
   });
 
   @override
@@ -50,7 +52,7 @@ class _DashboardReportCardState extends State<DashboardReportCard> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
+      margin: EdgeInsets.only(bottom: widget.bottomMargin),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),

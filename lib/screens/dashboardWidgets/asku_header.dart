@@ -7,30 +7,23 @@ class AskuHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final headerHeight = (constraints.maxWidth * 0.130).clamp(55.0, 60.0);
+        final headerHeight = (constraints.maxWidth * 0.14).clamp(64.0, 70.0);
 
         return Container(
           width: double.infinity,
           height: headerHeight,
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(2),
-              bottomRight: Radius.circular(2),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(
+              bottom: BorderSide(color: Color(0xFF4C9B48), width: 2),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.10),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
           ),
-          clipBehavior: Clip.antiAlias,
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.only(left: 12, top: 4, bottom: 6),
           child: Image.asset(
-            'assets/logos/asku_header_banner1.png',
-            width: double.infinity,
-            height: headerHeight,
-            fit: BoxFit.fill,
+            'assets/logos/asku-logo.png',
+            height: headerHeight - 10,
+            fit: BoxFit.contain,
           ),
         );
       },

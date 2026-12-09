@@ -74,10 +74,10 @@ DataCell _salesSummaryCell(String value) {
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.bold,
-        color: Colors.white,
+        color: value == 'TOTAL' ? const Color(0xFF292524) : salesSummaryColor,
       ),
     ),
   );
@@ -192,9 +192,9 @@ class SalesReportDataTable extends StatelessWidget {
     this.summaryRow,
   });
 
-  static const Color headerColor = Color.fromARGB(255, 105, 104, 104);
+  static const Color headerColor = Color(0xFFE6E6E6);
 
-  static const Color headerTextColor = Colors.white70;
+  static const Color headerTextColor = Color(0xFF292524);
 
   static const double itemNameWidth = 180;
 
@@ -288,11 +288,7 @@ class SalesReportDataTable extends StatelessWidget {
                       final originalRow = rows[rowIndex];
 
                       return DataRow(
-                        color: WidgetStatePropertyAll(
-                          rowIndex.isEven
-                              ? const Color(0xFFF5F1EF)
-                              : Colors.white,
-                        ),
+                        color: const WidgetStatePropertyAll(Colors.white),
                         cells: List.generate(originalRow.cells.length, (index) {
                           final currentWidth = columnCount == 1
                               ? totalTableWidth
@@ -326,10 +322,9 @@ class SalesReportDataTable extends StatelessWidget {
                       );
                     }),
 
-                    // GREEN SUMMARY ROW
                     if (summaryRow != null)
                       DataRow(
-                        color: const WidgetStatePropertyAll(salesSummaryColor),
+                        color: const WidgetStatePropertyAll(headerColor),
                         cells: List.generate(summaryRow!.cells.length, (index) {
                           final currentWidth = columnCount == 1
                               ? totalTableWidth

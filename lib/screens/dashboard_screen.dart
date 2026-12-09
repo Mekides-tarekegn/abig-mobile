@@ -451,15 +451,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ASKU Header Banner
+            // ASKU Header
             Stack(
               children: [
                 const AskuHeader(),
 
                 // Keep the existing profile menu functional
                 Positioned(
-                  right: 4,
-                  top: 4,
+                  right: 10,
+                  top: 10,
                   child: PopupMenuButton<String>(
                     tooltip: 'Profile options',
                     position: PopupMenuPosition.under,
@@ -594,7 +594,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ),
                     ],
 
-                    child: const SizedBox(width: 65, height: 43),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEEF4FB),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFD6E4F5)),
+                      ),
+                      child: const Icon(
+                        Icons.person_outline_rounded,
+                        size: 23,
+                        color: Color(0xFF1755A5),
+                      ),
+                    ),
                   ),
                 ),
               ],

@@ -326,21 +326,25 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
     required String subtitle,
     required AsyncValue<dynamic> async,
     required List<dynamic> Function(dynamic report) getRows,
-    required Widget Function(dynamic report, Widget filter) buildCard,
+    required Widget Function(dynamic report, Widget filter, double bottomMargin)
+    buildCard,
     required ValueChanged<LayerLink> onFilter,
     required VoidCallback onRetry,
     required int year,
     required int month,
     required int monthFrom,
     required bool isYtd,
+    bool isLast = false,
   }) {
     final filter = DashboardFilterIcon(onTap: onFilter);
+    final bottomMargin = isLast ? 4.0 : 14.0;
 
     return async.when(
       loading: () => DashboardReportCard(
         title: title,
         subtitle: subtitle,
         filter: filter,
+        bottomMargin: bottomMargin,
         chart: const DashboardEmptyState(isLoading: true),
         details: const DashboardEmptyState(
           message: 'Report details are loading.',
@@ -366,6 +370,7 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
           title: title,
           subtitle: subtitle,
           filter: filter,
+          bottomMargin: bottomMargin,
           chart: DashboardEmptyState(
             message: exhausted
                 ? 'No data found in the previous 12 periods.'
@@ -402,6 +407,7 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
             title: title,
             subtitle: subtitle,
             filter: filter,
+            bottomMargin: bottomMargin,
             chart: DashboardEmptyState(
               message: exhausted
                   ? 'No data found in the previous 12 periods.'
@@ -419,7 +425,7 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
 
         widget.fallback.reset(key);
 
-        return buildCard(report, filter);
+        return buildCard(report, filter, bottomMargin);
       },
     );
   }
@@ -436,7 +442,7 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
         _reportCard(
           key: 'salesMtd',
           title: 'MTD Overall',
-          subtitle: 'Sales pieces by week',
+          subtitle: 'Sales pieces by day',
           async: widget.salesMtdAsync,
           getRows: (r) => r.rows,
           onFilter: widget.onSalesMtdFilter,
@@ -445,9 +451,10 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
           month: widget.salesMtdMonth,
           monthFrom: 1,
           isYtd: false,
-          buildCard: (r, filter) => DashboardReportCard(
+          buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD Overall',
-            subtitle: 'Sales pieces by week',
+            subtitle: 'Sales pieces by day',
+            bottomMargin: bottomMargin,
             dateRange: _mtdDateRange(
               dateFrom: r.dateFrom,
               dateTo: r.dateTo,
@@ -474,9 +481,10 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
           month: widget.salesMtdSkuMonth,
           monthFrom: 1,
           isYtd: false,
-          buildCard: (r, filter) => DashboardReportCard(
+          buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
             subtitle: 'Products ranked by total pieces',
+            bottomMargin: bottomMargin,
             dateRange: _mtdDateRange(
               dateFrom: r.dateFrom,
               dateTo: r.dateTo,
@@ -503,12 +511,13 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
           month: widget.salesYtdMonthTo,
           monthFrom: widget.salesYtdMonthFrom,
           isYtd: true,
-          buildCard: (r, filter) {
+          buildCard: (r, filter, bottomMargin) {
             final points = salesYtdPoints(r.rows);
 
             return DashboardReportCard(
               title: 'YTD Overall',
               subtitle: 'Monthly sales performance',
+              bottomMargin: bottomMargin,
               dateRange: _ytdDateRange(
                 year: r.year,
                 monthFrom: r.monthFrom,
@@ -542,9 +551,11 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
           month: widget.salesYtdSkuMonthTo,
           monthFrom: widget.salesYtdSkuMonthFrom,
           isYtd: true,
-          buildCard: (r, filter) => DashboardReportCard(
+          isLast: true,
+          buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'YTD by SKU',
             subtitle: 'Products ranked by total pieces',
+            bottomMargin: bottomMargin,
             dateRange: _ytdDateRange(
               year: r.year,
               monthFrom: r.monthFrom,
@@ -572,7 +583,7 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
         _reportCard(
           key: 'productionMtd',
           title: 'MTD Overall',
-          subtitle: 'Production pieces by week',
+          subtitle: 'Production pieces by day',
           async: widget.productionMtdAsync,
           getRows: (r) => r.rows,
           onFilter: widget.onProductionMtdFilter,
@@ -581,9 +592,10 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
           month: widget.productionMtdMonth,
           monthFrom: 1,
           isYtd: false,
-          buildCard: (r, filter) => DashboardReportCard(
+          buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD Overall',
-            subtitle: 'Production pieces by week',
+            subtitle: 'Production pieces by day',
+            bottomMargin: bottomMargin,
             dateRange: _mtdDateRange(
               dateFrom: r.dateFrom,
               dateTo: r.dateTo,
@@ -623,9 +635,10 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
           month: widget.productionMtdSkuMonth,
           monthFrom: 1,
           isYtd: false,
-          buildCard: (r, filter) => DashboardReportCard(
+          buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
             subtitle: 'Products ranked by total pieces',
+            bottomMargin: bottomMargin,
             dateRange: _mtdDateRange(
               dateFrom: r.dateFrom,
               dateTo: r.dateTo,
@@ -664,12 +677,13 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
           month: widget.productionYtdMonthTo,
           monthFrom: widget.productionYtdMonthFrom,
           isYtd: true,
-          buildCard: (r, filter) {
+          buildCard: (r, filter, bottomMargin) {
             final points = productionYtdPoints(r.rows);
 
             return DashboardReportCard(
               title: 'YTD Overall',
               subtitle: 'Monthly production performance',
+              bottomMargin: bottomMargin,
               dateRange: _ytdDateRange(
                 year: r.year,
                 monthFrom: r.monthFrom,
@@ -714,9 +728,11 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
           month: widget.productionYtdSkuMonthTo,
           monthFrom: widget.productionYtdSkuMonthFrom,
           isYtd: true,
-          buildCard: (r, filter) => DashboardReportCard(
+          isLast: true,
+          buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'YTD by SKU',
             subtitle: 'Products ranked by total pieces',
+            bottomMargin: bottomMargin,
             dateRange: _ytdDateRange(
               year: r.year,
               monthFrom: r.monthFrom,
@@ -761,8 +777,6 @@ class _DashboardReportSectionsState extends State<DashboardReportSections> {
         _overviewTabs(),
 
         if (_selectedOverview == 0) _salesOverview() else _productionOverview(),
-
-        const SizedBox(height: 15),
       ],
     );
   }

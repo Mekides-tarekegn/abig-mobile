@@ -175,13 +175,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F6EF),
+      backgroundColor: const Color(0xFFF2F3F5),
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFE8F2E5), Color(0xFFF7F9F6)],
+            colors: [Color(0xFFF2F3F5), Color(0xFFF8F9FA)],
           ),
         ),
         child: SafeArea(
@@ -350,19 +350,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: ElevatedButton(
                           onPressed: isLoggingIn ? null : handleLogin,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color.fromARGB(
-                              255,
-                              28,
-                              163,
-                              236,
-                            ),
+                            backgroundColor: Color(0xFF1755A5),
                             foregroundColor: Colors.white,
-                            disabledBackgroundColor: const Color.fromARGB(
-                              255,
-                              28,
-                              163,
-                              236,
-                            ),
+                            disabledBackgroundColor: Color(0xFF1755A5),
                             disabledForegroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(

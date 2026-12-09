@@ -25,10 +25,8 @@ class ProductionReportTable extends StatelessWidget {
     'December',
   ];
 
-  static const Color headerColor = Color.fromARGB(255, 105, 104, 104);
-  static const Color headerTextColor = Colors.white;
-  static const Color evenRowColor = Color(0xFFF5F1EF);
-  static const Color oddRowColor = Colors.white; // Color(0xFFEFE9E5);
+  static const Color headerColor = Color(0xFFE6E6E6);
+  static const Color headerTextColor = Color(0xFF292524);
   static const Color cellTextColor = Color(0xFF292524);
   static const Color summaryColor = Color.fromARGB(255, 5, 75, 5);
 
@@ -192,9 +190,7 @@ class ProductionReportTable extends StatelessWidget {
                       final row = visibleRows[rowIndex];
 
                       return DataRow(
-                        color: WidgetStatePropertyAll(
-                          rowIndex.isEven ? evenRowColor : oddRowColor,
-                        ),
+                        color: const WidgetStatePropertyAll(Colors.white),
                         cells: List.generate(columnCount, (index) {
                           final value = index < row.length ? row[index] : '';
 
@@ -242,9 +238,8 @@ class ProductionReportTable extends StatelessWidget {
                       );
                     }),
 
-                    // FINAL GREEN SUMMARY ROW
                     DataRow(
-                      color: const WidgetStatePropertyAll(summaryColor),
+                      color: const WidgetStatePropertyAll(headerColor),
                       cells: List.generate(columnCount, (index) {
                         final currentWidth = columnCount == 1
                             ? totalTableWidth
@@ -268,11 +263,17 @@ class ProductionReportTable extends StatelessWidget {
                                     : index == columnCount - 1
                                     ? TextAlign.right
                                     : TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                                style:
+                                    const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ).copyWith(
+                                      color:
+                                          index > 0 &&
+                                              summaryCells[index].isNotEmpty
+                                          ? summaryColor
+                                          : cellTextColor,
+                                    ),
                               ),
                             ),
                           ),

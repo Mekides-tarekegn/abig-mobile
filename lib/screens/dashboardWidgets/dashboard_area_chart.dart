@@ -352,7 +352,7 @@ class _SmoothAreaChartPainter extends CustomPainter {
           TextSpan(
             text: '$label\n',
             style: const TextStyle(
-              color: Colors.white70,
+              color: Color.fromARGB(255, 119, 119, 119),
               fontSize: 11,
               fontWeight: FontWeight.w500,
             ),
@@ -360,7 +360,7 @@ class _SmoothAreaChartPainter extends CustomPainter {
           TextSpan(
             text: valueText,
             style: const TextStyle(
-              color: Colors.white,
+              color: Color(0xFF292524),
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -389,7 +389,7 @@ class _SmoothAreaChartPainter extends CustomPainter {
       const Radius.circular(7),
     );
 
-    canvas.drawRRect(rect, Paint()..color = const Color(0xFF222831));
+    canvas.drawRRect(rect, Paint()..color = const Color(0xFFF5F1EF));
 
     textPainter.paint(canvas, Offset(tooltipX + padding, tooltipY + padding));
   }

@@ -124,7 +124,7 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
               border: Border.all(
                 color: isOpen
                     ? Theme.of(context).colorScheme.primary
-                    : Colors.white,
+                    : Colors.grey,
               ),
               borderRadius: BorderRadius.circular(5),
             ),
@@ -136,7 +136,7 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
                     children: [
                       Text(
                         label,
-                        style: TextStyle(fontSize: 9, color: Colors.white),
+                        style: TextStyle(fontSize: 9, color: Colors.grey),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -165,7 +165,7 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
             constraints: const BoxConstraints(maxHeight: 130),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              border: Border.all(color: Colors.white),
+              border: Border.all(color: Colors.grey),
               borderRadius: BorderRadius.circular(5),
             ),
             child: ListView.builder(

@@ -401,19 +401,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     height: 48,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(
-                          255,
-                          28,
-                          163,
-                          236,
-                        ),
+                        backgroundColor: primary,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: const Color.fromARGB(
-                          255,
-                          28,
-                          163,
-                          236,
-                        ),
+                        disabledBackgroundColor: primary,
                         disabledForegroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
