@@ -48,7 +48,7 @@ class MtdSkuReport extends ConsumerWidget {
 
   Widget _buildReport(SalesMtdSkuModel data) {
     final totalPcs = data.rows.fold<double>(
-      0,
+      0.0,
       (sum, row) => sum + row.totalPcs,
     );
 

@@ -5,7 +5,7 @@ import 'dashboardWidgets/dashboard_report_card.dart';
 const Color dashboardGreen = Color.fromARGB(255, 5, 75, 5);
 
 class DashboardFilterIcon extends StatefulWidget {
-  final ValueChanged<LayerLink> onTap;
+  final void Function(LayerLink, Rect) onTap;
 
   const DashboardFilterIcon({super.key, required this.onTap});
 
@@ -25,7 +25,15 @@ class _DashboardFilterIconState extends State<DashboardFilterIcon> {
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
-          onTap: () => widget.onTap(_layerLink),
+          onTap: () {
+            final renderObject = context.findRenderObject();
+            if (renderObject is! RenderBox) {
+              throw StateError('Dashboard filter icon is not laid out.');
+            }
+
+            final topLeft = renderObject.localToGlobal(Offset.zero);
+            widget.onTap(_layerLink, topLeft & renderObject.size);
+          },
           child: const Padding(
             padding: EdgeInsets.all(8),
             child: Icon(

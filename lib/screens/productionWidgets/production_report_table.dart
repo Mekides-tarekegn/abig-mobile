@@ -105,7 +105,7 @@ class ProductionReportTable extends StatelessWidget {
         return '';
       }
 
-      final total = visibleRows.fold<double>(0, (sum, row) {
+      final total = visibleRows.fold<double>(0.0, (sum, row) {
         if (index >= row.length) return sum;
         return sum + _parseNumber(row[index]);
       });

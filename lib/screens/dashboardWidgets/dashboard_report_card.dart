@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+part 'dashboard_report_charts.dart';
+part 'dashboard_report_tables.dart';
 
 const Color _dashboardGreen = Color.fromARGB(255, 5, 75, 5);
 const Color _dashboardText = Color(0xFF292524);
@@ -9,6 +11,179 @@ class DashboardReportPoint {
   final double value;
 
   const DashboardReportPoint({required this.label, required this.value});
+}
+
+class DashboardMonthlyComparisonPoint {
+  final String monthKey;
+  final String monthLabel;
+  final String axisLabel;
+  final double salesValue;
+  final double productionValue;
+
+  const DashboardMonthlyComparisonPoint({
+    required this.monthKey,
+    required this.monthLabel,
+    required this.axisLabel,
+    required this.salesValue,
+    required this.productionValue,
+  });
+}
+
+class DashboardExpandablePeriodTable extends StatelessWidget {
+  final List<String> columns;
+  final List<List<String>> rows;
+  final List<String> summary;
+
+  const DashboardExpandablePeriodTable({
+    super.key,
+    required this.columns,
+    required this.rows,
+    required this.summary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (columns.isEmpty || rows.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return SizedBox(
+      width: double.infinity,
+      child: Card(
+        margin: EdgeInsets.zero,
+        elevation: 1,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final availableWidth = constraints.maxWidth;
+            final columnCount = columns.length;
+            final firstColumnWidth = columnCount == 1
+                ? availableWidth
+                : availableWidth < 240
+                ? availableWidth * 0.55
+                : 180.0;
+            final otherColumnWidth = columnCount > 1
+                ? (availableWidth - firstColumnWidth) / (columnCount - 1)
+                : 0.0;
+            final tableWidth = columnCount == 1 && availableWidth < 180
+                ? 180.0
+                : availableWidth;
+
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: tableWidth,
+                child: Column(
+                  children: [
+                    _periodRow(
+                      columns,
+                      firstColumnWidth,
+                      otherColumnWidth,
+                      tableWidth,
+                      isHeader: true,
+                    ),
+                    ...List.generate(rows.length, (rowIndex) {
+                      return _periodRow(
+                        rows[rowIndex],
+                        firstColumnWidth,
+                        otherColumnWidth,
+                        tableWidth,
+                      );
+                    }),
+                    if (summary.isNotEmpty)
+                      _periodRow(
+                        summary,
+                        firstColumnWidth,
+                        otherColumnWidth,
+                        tableWidth,
+                        isSummary: true,
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _periodRow(
+    List<String> values,
+    double firstColumnWidth,
+    double otherColumnWidth,
+    double tableWidth, {
+    bool isHeader = false,
+    bool isSummary = false,
+  }) {
+    final backgroundColor = isHeader || isSummary
+        ? const Color(0xFFE6E6E6)
+        : Colors.transparent;
+
+    return Container(
+      width: tableWidth,
+      constraints: BoxConstraints(minHeight: isHeader || isSummary ? 38 : 40),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        border: Border(
+          bottom: BorderSide(
+            color: isSummary ? Colors.transparent : const Color(0xFFE8E8E8),
+            width: 0.5,
+          ),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: List.generate(columns.length, (index) {
+          final width = columns.length == 1
+              ? tableWidth
+              : index == 0
+              ? firstColumnWidth
+              : otherColumnWidth;
+          final value = index < values.length ? values[index] : '';
+          final isFirst = index == 0;
+          final isLast = index == columns.length - 1;
+          final textColor = isHeader || isSummary
+              ? isSummary && index > 0 && value.isNotEmpty
+                    ? _dashboardGreen
+                    : const Color(0xFF292524)
+              : _dashboardText;
+
+          return SizedBox(
+            width: width,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Align(
+                alignment: isFirst
+                    ? Alignment.centerLeft
+                    : isLast
+                    ? Alignment.centerRight
+                    : Alignment.center,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: isFirst
+                      ? TextAlign.left
+                      : isLast
+                      ? TextAlign.right
+                      : TextAlign.center,
+                  style: TextStyle(
+                    fontSize: isHeader ? 11 : 12,
+                    fontWeight: isHeader || isSummary
+                        ? FontWeight.bold
+                        : FontWeight.w500,
+                    color: textColor,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
 }
 
 class DashboardSkuPoint {
@@ -170,324 +345,6 @@ class _DashboardReportCardState extends State<DashboardReportCard> {
                     ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================
-// WEEKLY MTD BAR CHART
-// ============================================
-
-class DashboardWeeklyBarChart extends StatelessWidget {
-  final List<DashboardReportPoint> points;
-  final double height;
-
-  const DashboardWeeklyBarChart({
-    super.key,
-    required this.points,
-    this.height = 190,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final maxValue = points.fold<double>(
-      0,
-      (previous, point) => point.value > previous ? point.value : previous,
-    );
-
-    return SizedBox(
-      height: height,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: points.map((point) {
-          final ratio = maxValue <= 0 ? 0.0 : point.value / maxValue;
-
-          return Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    _formatNumber(point.value),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: _dashboardMuted,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: FractionallySizedBox(
-                        heightFactor: ratio.clamp(0.0, 1.0),
-                        child: Container(
-                          width: 25,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF4C9B48),
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(5),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    point.label,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: _dashboardText,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-// ============================================
-// SKU HORIZONTAL BAR CHART
-// ============================================
-
-class DashboardSkuBarChart extends StatelessWidget {
-  final List<DashboardSkuPoint> points;
-  final int limit;
-
-  const DashboardSkuBarChart({super.key, required this.points, this.limit = 8});
-
-  @override
-  Widget build(BuildContext context) {
-    final sorted = [...points]
-      ..sort((a, b) => b.totalPcs.compareTo(a.totalPcs));
-
-    final visible = sorted.take(limit).toList();
-
-    final maxValue = visible.fold<double>(
-      0,
-      (previous, point) =>
-          point.totalPcs > previous ? point.totalPcs : previous,
-    );
-
-    if (visible.isEmpty) {
-      return const _DashboardEmpty();
-    }
-
-    return Column(
-      children: visible.map((point) {
-        final ratio = maxValue <= 0 ? 0.0 : point.totalPcs / maxValue;
-
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      point.itemName.isEmpty ? 'Unnamed item' : point.itemName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: _dashboardText,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    _formatNumber(point.totalPcs),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: _dashboardText,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 5),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: LinearProgressIndicator(
-                  value: ratio.clamp(0.0, 1.0),
-                  minHeight: 8,
-                  backgroundColor: const Color(0xFFEDF0ED),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF4C9B48),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-// ============================================
-// GENERAL DETAILS TABLE
-// ============================================
-
-class DashboardDetailsTable extends StatelessWidget {
-  final List<DashboardReportPoint> rows;
-  final String firstColumn;
-  final String valueColumn;
-
-  const DashboardDetailsTable({
-    super.key,
-    required this.rows,
-    this.firstColumn = 'Period',
-    this.valueColumn = 'Total pcs',
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (rows.isEmpty) {
-      return const _DashboardEmpty();
-    }
-
-    return Table(
-      columnWidths: const {0: FlexColumnWidth(2.2), 1: FlexColumnWidth(1)},
-      border: TableBorder.all(color: const Color(0xFFE8E8E8), width: 0.5),
-      children: [
-        TableRow(
-          decoration: const BoxDecoration(color: Color(0xFF696868)),
-          children: [
-            _cell(firstColumn, header: true),
-            _cell(valueColumn, header: true, right: true),
-          ],
-        ),
-        ...rows.asMap().entries.map((entry) {
-          final index = entry.key;
-          final row = entry.value;
-
-          return TableRow(
-            decoration: BoxDecoration(
-              color: index.isEven ? const Color(0xFFF5F1EF) : Colors.white,
-            ),
-            children: [
-              _cell(row.label),
-              _cell(_formatNumber(row.value), right: true),
-            ],
-          );
-        }),
-        TableRow(
-          decoration: const BoxDecoration(color: _dashboardGreen),
-          children: [
-            _cell('TOTAL', header: true),
-            _cell(
-              _formatNumber(
-                rows.fold<double>(0, (sum, row) => sum + row.value),
-              ),
-              header: true,
-              right: true,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _cell(String value, {bool header = false, bool right = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
-      child: Text(
-        value,
-        textAlign: right ? TextAlign.right : TextAlign.left,
-        style: TextStyle(
-          fontSize: 11,
-          color: header ? Colors.white : _dashboardText,
-          fontWeight: header ? FontWeight.bold : FontWeight.w500,
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================
-// SKU DETAILS TABLE
-// ============================================
-
-class DashboardSkuDetailsTable extends StatelessWidget {
-  final List<DashboardSkuPoint> rows;
-
-  const DashboardSkuDetailsTable({super.key, required this.rows});
-
-  @override
-  Widget build(BuildContext context) {
-    if (rows.isEmpty) {
-      return const _DashboardEmpty();
-    }
-
-    final sorted = [...rows]..sort((a, b) => b.totalPcs.compareTo(a.totalPcs));
-
-    return Table(
-      columnWidths: const {0: FlexColumnWidth(2.3), 1: FlexColumnWidth(1)},
-      border: TableBorder.all(color: const Color(0xFFE8E8E8), width: 0.5),
-      children: [
-        TableRow(
-          decoration: const BoxDecoration(color: Color(0xFF696868)),
-          children: [
-            _cell('Item name', header: true),
-            _cell('Total pcs', header: true, right: true),
-          ],
-        ),
-        ...sorted.asMap().entries.map((entry) {
-          final index = entry.key;
-          final row = entry.value;
-
-          return TableRow(
-            decoration: BoxDecoration(
-              color: index.isEven ? const Color(0xFFF5F1EF) : Colors.white,
-            ),
-            children: [
-              _cell(row.itemName),
-              _cell(_formatNumber(row.totalPcs), right: true),
-            ],
-          );
-        }),
-        TableRow(
-          decoration: const BoxDecoration(color: _dashboardGreen),
-          children: [
-            _cell('TOTAL', header: true),
-            _cell(
-              _formatNumber(
-                rows.fold<double>(0, (sum, row) => sum + row.totalPcs),
-              ),
-              header: true,
-              right: true,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _cell(String value, {bool header = false, bool right = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
-      child: Text(
-        value,
-        textAlign: right ? TextAlign.right : TextAlign.left,
-        style: TextStyle(
-          fontSize: 11,
-          color: header ? Colors.white : _dashboardText,
-          fontWeight: header ? FontWeight.bold : FontWeight.w500,
         ),
       ),
     );

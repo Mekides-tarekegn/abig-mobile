@@ -7,6 +7,7 @@ class DashboardFilterDialogs {
   static void showSalesMtd({
     required BuildContext context,
     required LayerLink anchorLink,
+    required Rect anchorRect,
     required int year,
     required int month,
     required int maxMonth,
@@ -15,6 +16,7 @@ class DashboardFilterDialogs {
     _show(
       context,
       anchorLink,
+      anchorRect,
       'Sales MTD Filter',
       (dismiss) => SalesReportFilters(
         selectedTab: 0,
@@ -34,6 +36,7 @@ class DashboardFilterDialogs {
   static void showSalesMtdSku({
     required BuildContext context,
     required LayerLink anchorLink,
+    required Rect anchorRect,
     required int year,
     required int month,
     required int maxMonth,
@@ -42,6 +45,7 @@ class DashboardFilterDialogs {
     _show(
       context,
       anchorLink,
+      anchorRect,
       'Sales MTD by SKU Filter',
       (dismiss) => SalesReportFilters(
         selectedTab: 0,
@@ -61,6 +65,7 @@ class DashboardFilterDialogs {
   static void showSalesYtd({
     required BuildContext context,
     required LayerLink anchorLink,
+    required Rect anchorRect,
     required int year,
     required int monthFrom,
     required int monthTo,
@@ -70,6 +75,7 @@ class DashboardFilterDialogs {
     _show(
       context,
       anchorLink,
+      anchorRect,
       'Sales YTD Filter',
       (dismiss) => SalesReportFilters(
         selectedTab: 2,
@@ -89,6 +95,7 @@ class DashboardFilterDialogs {
   static void showSalesYtdSku({
     required BuildContext context,
     required LayerLink anchorLink,
+    required Rect anchorRect,
     required int year,
     required int monthFrom,
     required int monthTo,
@@ -98,6 +105,7 @@ class DashboardFilterDialogs {
     _show(
       context,
       anchorLink,
+      anchorRect,
       'Sales YTD by SKU Filter',
       (dismiss) => SalesReportFilters(
         selectedTab: 2,
@@ -117,6 +125,7 @@ class DashboardFilterDialogs {
   static void showProductionMtd({
     required BuildContext context,
     required LayerLink anchorLink,
+    required Rect anchorRect,
     required String title,
     required int year,
     required int month,
@@ -127,6 +136,7 @@ class DashboardFilterDialogs {
     _show(
       context,
       anchorLink,
+      anchorRect,
       title,
       (dismiss) => ProductionReportFilters(
         year: year,
@@ -149,6 +159,7 @@ class DashboardFilterDialogs {
   static void showProductionYtd({
     required BuildContext context,
     required LayerLink anchorLink,
+    required Rect anchorRect,
     required String title,
     required int year,
     required int monthFrom,
@@ -161,6 +172,7 @@ class DashboardFilterDialogs {
     _show(
       context,
       anchorLink,
+      anchorRect,
       title,
       (dismiss) => ProductionReportFilters(
         year: year,
@@ -183,10 +195,30 @@ class DashboardFilterDialogs {
   static void _show(
     BuildContext context,
     LayerLink anchorLink,
+    Rect anchorRect,
     String title,
     Widget Function(VoidCallback dismiss) buildFilter,
   ) {
     final overlay = Overlay.of(context);
+    final mediaQuery = MediaQuery.of(context);
+    const edgePadding = 8.0;
+    const preferredPopupHeight = 220.0;
+    final availableAbove =
+        (anchorRect.top - mediaQuery.padding.top - 2 * edgePadding)
+            .clamp(0.0, mediaQuery.size.height)
+            .toDouble();
+    final availableBelow =
+        (mediaQuery.size.height -
+                mediaQuery.padding.bottom -
+                edgePadding -
+                anchorRect.bottom -
+                edgePadding)
+            .clamp(0.0, mediaQuery.size.height)
+            .toDouble();
+    final showAbove =
+        availableBelow < preferredPopupHeight &&
+        availableAbove > availableBelow;
+    final maxPopupHeight = showAbove ? availableAbove : availableBelow;
     late OverlayEntry entry;
     var dismissed = false;
 
@@ -210,30 +242,39 @@ class DashboardFilterDialogs {
             CompositedTransformFollower(
               link: anchorLink,
               showWhenUnlinked: false,
-              targetAnchor: Alignment.bottomRight,
-              followerAnchor: Alignment.topRight,
-              offset: const Offset(0, 8),
+              targetAnchor: showAbove
+                  ? Alignment.topRight
+                  : Alignment.bottomRight,
+              followerAnchor: showAbove
+                  ? Alignment.bottomRight
+                  : Alignment.topRight,
+              offset: Offset(0, showAbove ? -edgePadding : edgePadding),
               child: Material(
                 elevation: 8,
                 borderRadius: BorderRadius.circular(8),
                 color: Theme.of(overlayContext).colorScheme.surface,
-                child: SizedBox(
-                  width: 220,
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                          ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxPopupHeight),
+                  child: SingleChildScrollView(
+                    child: SizedBox(
+                      width: 220,
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              title,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Divider(height: 12),
+                            buildFilter(dismiss),
+                          ],
                         ),
-                        const Divider(height: 12),
-                        buildFilter(dismiss),
-                      ],
+                      ),
                     ),
                   ),
                 ),

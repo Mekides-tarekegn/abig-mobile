@@ -52,12 +52,12 @@ class YtdSalesReport extends ConsumerWidget {
 
   Widget _buildReport(SalesYtdModel data) {
     final totalPcs = data.rows.fold<double>(
-      0,
+      0.0,
       (sum, row) => sum + row.totalPcs,
     );
 
     final totalPacks = data.rows.fold<double>(
-      0,
+      0.0,
       (sum, row) => sum + row.totalPacks,
     );
 
@@ -141,7 +141,7 @@ class YtdSkuReport extends ConsumerWidget {
   Widget _buildReport(dynamic data) {
     final rows = data.rows as List<SalesSkuRow>;
 
-    final totalPcs = rows.fold<double>(0, (sum, row) => sum + row.totalPcs);
+    final totalPcs = rows.fold<double>(0.0, (sum, row) => sum + row.totalPcs);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),

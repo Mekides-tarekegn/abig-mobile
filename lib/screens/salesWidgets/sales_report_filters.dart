@@ -139,13 +139,14 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
         if (isOpen) ...[
           const SizedBox(height: 3),
           Container(
-            constraints: const BoxConstraints(maxHeight: 130),
+            constraints: const BoxConstraints(maxHeight: 100),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               border: Border.all(color: Colors.grey),
               borderRadius: BorderRadius.circular(5),
             ),
             child: ListView.builder(
+              primary: false,
               shrinkWrap: true,
               padding: EdgeInsets.zero,
               itemCount: options.length,

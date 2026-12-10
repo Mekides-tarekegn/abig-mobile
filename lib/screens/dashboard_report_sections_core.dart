@@ -1,0 +1,303 @@
+part of 'dashboard_report_sections.dart';
+
+mixin _DashboardReportSectionsTabs on State<DashboardReportSections> {
+  int _selectedOverview = 0;
+
+  Widget _overviewTab({
+    required String title,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: selected
+                  ? const Color.fromARGB(255, 12, 105, 4)
+                  : Colors.transparent,
+              width: 4,
+            ),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 17,
+              color: selected
+                  ? const Color.fromARGB(255, 12, 105, 4)
+                  : Colors.black54,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                color: selected
+                    ? const Color.fromARGB(255, 12, 105, 4)
+                    : Colors.black54,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _overviewTabs() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFFE0E0E0), width: 1)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _overviewTab(
+              title: 'Sales',
+              icon: Icons.trending_up,
+              selected: _selectedOverview == 0,
+              onTap: () {
+                setState(() => _selectedOverview = 0);
+              },
+            ),
+            const SizedBox(width: 8),
+            _overviewTab(
+              title: 'Production',
+              icon: Icons.factory_outlined,
+              selected: _selectedOverview == 1,
+              onTap: () {
+                setState(() => _selectedOverview = 1);
+              },
+            ),
+            const SizedBox(width: 8),
+            _overviewTab(
+              title: 'Performance',
+              icon: Icons.bar_chart_rounded,
+              selected: _selectedOverview == 2,
+              onTap: () {
+                setState(() => _selectedOverview = 2);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
+  String? _mtdDateRange({
+    required String? dateFrom,
+    required String? dateTo,
+    required int year,
+    required int month,
+    String? dataAsOf,
+  }) {
+    final from = dateFrom?.trim();
+    final to = dateTo?.trim();
+    if (from != null && from.isNotEmpty && to != null && to.isNotEmpty) {
+      return '${this._formatDateValue(from)} – ${this._formatDateValue(to)}';
+    }
+
+    if (year <= 0 || month < 1 || month > 12) return null;
+
+    final start = DateTime(year, month, 1);
+    var end = DateTime(year, month + 1, 0);
+    final asOf = DateTime.tryParse(dataAsOf?.trim() ?? '');
+    if (asOf != null && !asOf.isBefore(start) && asOf.isBefore(end)) {
+      end = asOf;
+    }
+    return '${this._formatDate(start)} – ${this._formatDate(end)}';
+  }
+
+  String? _ytdDateRange({
+    required int year,
+    required int monthFrom,
+    required int monthTo,
+    required String? dataAsOf,
+  }) {
+    if (year <= 0 || monthFrom < 1 || monthTo > 12 || monthFrom > monthTo) {
+      return null;
+    }
+
+    final start = DateTime(year, monthFrom, 1);
+    var end = DateTime(year, monthTo + 1, 0);
+    final asOf = DateTime.tryParse(dataAsOf?.trim() ?? '');
+    if (asOf != null && !asOf.isBefore(start) && asOf.isBefore(end)) {
+      end = asOf;
+    }
+    return '${this._formatDate(start)} – ${this._formatDate(end)}';
+  }
+
+  String _formatDateValue(String value) {
+    final date = DateTime.tryParse(value);
+    return date == null ? value : this._formatDate(date);
+  }
+
+  String _formatDate(DateTime date) {
+    return '${_DashboardReportSectionsState._monthLabels[date.month - 1]} ${date.day}, ${date.year}';
+  }
+
+  // --------------------------------------------------
+  // AUTOMATIC FALLBACK
+  // --------------------------------------------------
+
+  void _scheduleFallback({
+    required String key,
+    required int year,
+    required int month,
+    required int monthFrom,
+    required bool isYtd,
+  }) {
+    if (!widget.fallback.begin(key)) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        widget.fallback.finish(key);
+        return;
+      }
+
+      final nextDate = widget.fallback.previousDate(
+        key: key,
+        year: year,
+        month: month,
+        isYtd: isYtd,
+        monthFrom: monthFrom,
+      );
+
+      if (nextDate != null) {
+        widget.onFallbackDate(key, nextDate.year, nextDate.month);
+      }
+
+      widget.fallback.finish(key);
+    });
+  }
+
+  // --------------------------------------------------
+  // COMMON REPORT CARD
+  // --------------------------------------------------
+
+  Widget _reportCard({
+    required String key,
+    required String title,
+    required String subtitle,
+    required AsyncValue<dynamic> async,
+    required List<dynamic> Function(dynamic report) getRows,
+    required Widget Function(dynamic report, Widget filter, double bottomMargin)
+    buildCard,
+    required void Function(LayerLink, Rect) onFilter,
+    required VoidCallback onRetry,
+    required int year,
+    required int month,
+    required int monthFrom,
+    required bool isYtd,
+    bool isLast = false,
+  }) {
+    final filter = DashboardFilterIcon(onTap: onFilter);
+    final bottomMargin = isLast ? 4.0 : 14.0;
+
+    return async.when(
+      loading: () => DashboardReportCard(
+        title: title,
+        subtitle: subtitle,
+        filter: filter,
+        bottomMargin: bottomMargin,
+        chart: const DashboardEmptyState(isLoading: true),
+        details: const DashboardEmptyState(
+          message: 'Report details are loading.',
+          isLoading: true,
+        ),
+      ),
+      error: (error, stack) {
+        final exhausted =
+            widget.fallback.attempts(key) >=
+            DashboardFallbackTracker.maxAttempts;
+
+        if (!exhausted) {
+          this._scheduleFallback(
+            key: key,
+            year: year,
+            month: month,
+            monthFrom: monthFrom,
+            isYtd: isYtd,
+          );
+        }
+
+        return DashboardReportCard(
+          title: title,
+          subtitle: subtitle,
+          filter: filter,
+          bottomMargin: bottomMargin,
+          chart: DashboardEmptyState(
+            message: exhausted
+                ? 'No data found in the previous 12 periods.'
+                : 'Searching previous periods for available data...',
+            onRetry: exhausted ? onRetry : null,
+          ),
+          details: DashboardEmptyState(
+            message: exhausted
+                ? 'No report details are available.'
+                : 'Searching previous periods for report details...',
+            onRetry: exhausted ? onRetry : null,
+          ),
+        );
+      },
+      data: (report) {
+        final rows = getRows(report);
+
+        if (rows.isEmpty) {
+          final exhausted =
+              widget.fallback.attempts(key) >=
+              DashboardFallbackTracker.maxAttempts;
+
+          if (!exhausted) {
+            this._scheduleFallback(
+              key: key,
+              year: year,
+              month: month,
+              monthFrom: monthFrom,
+              isYtd: isYtd,
+            );
+          }
+
+          return DashboardReportCard(
+            title: title,
+            subtitle: subtitle,
+            filter: filter,
+            bottomMargin: bottomMargin,
+            chart: DashboardEmptyState(
+              message: exhausted
+                  ? 'No data found in the previous 12 periods.'
+                  : 'No data for this period. Checking previous periods...',
+              onRetry: exhausted ? onRetry : null,
+            ),
+            details: DashboardEmptyState(
+              message: exhausted
+                  ? 'No report details are available.'
+                  : 'Checking previous periods...',
+              onRetry: exhausted ? onRetry : null,
+            ),
+          );
+        }
+
+        widget.fallback.reset(key);
+
+        return buildCard(report, filter, bottomMargin);
+      },
+    );
+  }
+
+  // --------------------------------------------------
+  // SALES OVERVIEW
+  // --------------------------------------------------
+}

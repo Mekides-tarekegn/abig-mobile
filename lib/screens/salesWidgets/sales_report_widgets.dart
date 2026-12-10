@@ -378,9 +378,12 @@ class SalesMonthlyTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalPacks = rows.fold<double>(0, (sum, row) => sum + row.totalPacks);
+    final totalPacks = rows.fold<double>(
+      0.0,
+      (sum, row) => sum + row.totalPacks,
+    );
 
-    final totalPcs = rows.fold<double>(0, (sum, row) => sum + row.totalPcs);
+    final totalPcs = rows.fold<double>(0.0, (sum, row) => sum + row.totalPcs);
 
     return SalesReportDataTable(
       columns: const [
@@ -424,7 +427,7 @@ class SalesSkuTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalPcs = rows.fold<double>(0, (sum, row) => sum + row.totalPcs);
+    final totalPcs = rows.fold<double>(0.0, (sum, row) => sum + row.totalPcs);
 
     return SalesReportDataTable(
       columns: [
@@ -487,7 +490,7 @@ class SalesDynamicTable extends StatelessWidget {
         return '';
       }
 
-      final total = rows.fold<double>(0, (sum, row) {
+      final total = rows.fold<double>(0.0, (sum, row) {
         return sum + _parseSalesNumber(row[key]?.toString() ?? '');
       });
 
