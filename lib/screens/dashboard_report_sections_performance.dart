@@ -12,9 +12,12 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
       onRetry: onRetry,
     );
 
+    final filter = DashboardFilterIcon(onTap: widget.onPerformanceFilter);
+
     return DashboardReportCard(
       title: 'Monthly Performance',
       subtitle: 'Sales vs. production by month',
+      filter: filter,
       chart: emptyState,
       details: emptyState,
       bottomMargin: 4,
@@ -22,23 +25,23 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
   }
 
   Widget _performanceOverview() {
-    return widget.salesYtdAsync.when(
+    return widget.performanceSalesYtdAsync.when(
       loading: () => this._performancePlaceholder(
         message: 'Loading monthly performance...',
         isLoading: true,
       ),
-      error: (error, stack) => this._performancePlaceholder(
+      error: (error, stack) => this._performanceFallback(
         message: 'Unable to load monthly sales data.',
-        onRetry: widget.onRetrySalesYtd,
+        onRetry: widget.onRetryPerformanceSalesYtd,
       ),
-      data: (salesReport) => widget.productionYtdAsync.when(
+      data: (salesReport) => widget.performanceProductionYtdAsync.when(
         loading: () => this._performancePlaceholder(
           message: 'Loading monthly performance...',
           isLoading: true,
         ),
-        error: (error, stack) => this._performancePlaceholder(
+        error: (error, stack) => this._performanceFallback(
           message: 'Unable to load monthly production data.',
-          onRetry: widget.onRetryProductionYtd,
+          onRetry: widget.onRetryPerformanceProductionYtd,
         ),
         data: (productionReport) {
           final points = this._monthlyComparisonPoints(
@@ -46,14 +49,25 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
             productionReport.rows,
           );
           if (points.isEmpty) {
-            return this._performancePlaceholder(
-              message: 'No monthly sales and production data is available.',
+            return this._performanceFallback(
+              message: 'No data found for this range.',
+              onRetry: () {
+                widget.onRetryPerformanceSalesYtd();
+                widget.onRetryPerformanceProductionYtd();
+              },
             );
           }
 
           return DashboardReportCard(
             title: 'Monthly Performance',
             subtitle: 'Sales vs. production by month',
+            dateRange: this._ytdDateRange(
+              year: salesReport.year,
+              monthFrom: salesReport.monthFrom,
+              monthTo: salesReport.monthTo,
+              dataAsOf: salesReport.dataAsOf,
+            ),
+            filter: DashboardFilterIcon(onTap: widget.onPerformanceFilter),
             chart: DashboardMonthlyComparisonChart(points: points),
             details: DashboardMonthlyComparisonTable(points: points),
             bottomMargin: 4,
@@ -63,12 +77,36 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
     );
   }
 
+  Widget _performanceFallback({
+    required String message,
+    required VoidCallback onRetry,
+  }) {
+    final exhausted =
+        widget.fallback.attempts('performanceYtd') >=
+        DashboardFallbackTracker.maxAttempts;
+
+    if (!exhausted) {
+      this._scheduleFallback(
+        key: 'performanceYtd',
+        year: widget.performanceYtdYear,
+        month: widget.performanceYtdMonthTo,
+        monthFrom: widget.performanceYtdMonthFrom,
+        isYtd: true,
+      );
+    }
+
+    return this._performancePlaceholder(
+      message: exhausted
+          ? message
+          : 'No data for this range. Checking previous periods...',
+      onRetry: exhausted ? onRetry : null,
+    );
+  }
+
   List<DashboardMonthlyComparisonPoint> _monthlyComparisonPoints(
     List<dynamic> salesRows,
     List<dynamic> productionRows,
   ) {
-    if (salesRows.isEmpty || productionRows.isEmpty) return [];
-
     final salesByMonth = <String, double>{};
     for (final row in salesRows) {
       final month = this._normalizeMonthKey(row.month?.toString() ?? '');

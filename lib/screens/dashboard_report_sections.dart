@@ -23,10 +23,12 @@ class DashboardReportSections extends StatefulWidget {
     required this.salesMtdSkuAsync,
     required this.salesYtdAsync,
     required this.salesYtdSkuAsync,
+    required this.performanceSalesYtdAsync,
     required this.productionMtdAsync,
     required this.productionMtdSkuAsync,
     required this.productionYtdAsync,
     required this.productionYtdSkuAsync,
+    required this.performanceProductionYtdAsync,
     required this.salesMtdYear,
     required this.salesMtdMonth,
     required this.salesMtdSkuYear,
@@ -47,6 +49,9 @@ class DashboardReportSections extends StatefulWidget {
     required this.productionYtdSkuYear,
     required this.productionYtdSkuMonthFrom,
     required this.productionYtdSkuMonthTo,
+    required this.performanceYtdYear,
+    required this.performanceYtdMonthFrom,
+    required this.performanceYtdMonthTo,
     required this.onSalesMtdFilter,
     required this.onSalesMtdSkuFilter,
     required this.onSalesYtdFilter,
@@ -55,6 +60,7 @@ class DashboardReportSections extends StatefulWidget {
     required this.onProductionMtdSkuFilter,
     required this.onProductionYtdFilter,
     required this.onProductionYtdSkuFilter,
+    required this.onPerformanceFilter,
     required this.onFallbackDate,
     required this.onRetrySalesMtd,
     required this.onRetrySalesMtdSku,
@@ -64,14 +70,16 @@ class DashboardReportSections extends StatefulWidget {
     required this.onRetryProductionMtdSku,
     required this.onRetryProductionYtd,
     required this.onRetryProductionYtdSku,
+    required this.onRetryPerformanceSalesYtd,
+    required this.onRetryPerformanceProductionYtd,
     // Optional legacy arguments accepted for existing callers. The expandable
     // SKU-breakdown feature has been removed and these values are unused.
-    AsyncValue<dynamic>? salesMtdOverallSkuAsync,
-    AsyncValue<dynamic>? salesYtdOverallSkuAsync,
-    AsyncValue<dynamic>? productionMtdOverallSkuAsync,
-    AsyncValue<dynamic>? productionYtdOverallSkuAsync,
-    void Function(int year, int month)? onSalesYtdDetailMonthSelected,
-    void Function(int year, int month)? onProductionYtdDetailMonthSelected,
+    this.salesMtdOverallSkuAsync,
+    this.salesYtdOverallSkuAsync,
+    this.productionMtdOverallSkuAsync,
+    this.productionYtdOverallSkuAsync,
+    this.onSalesYtdDetailMonthSelected,
+    this.onProductionYtdDetailMonthSelected,
     VoidCallback? onRetrySalesMtdOverallSkuDetails,
     VoidCallback? onRetrySalesYtdOverallSkuDetails,
     VoidCallback? onRetryProductionMtdOverallSkuDetails,
@@ -85,11 +93,18 @@ class DashboardReportSections extends StatefulWidget {
   final AsyncValue<dynamic> salesMtdSkuAsync;
   final AsyncValue<dynamic> salesYtdAsync;
   final AsyncValue<dynamic> salesYtdSkuAsync;
+  final AsyncValue<dynamic> performanceSalesYtdAsync;
 
   final AsyncValue<dynamic> productionMtdAsync;
   final AsyncValue<dynamic> productionMtdSkuAsync;
   final AsyncValue<dynamic> productionYtdAsync;
   final AsyncValue<dynamic> productionYtdSkuAsync;
+  final AsyncValue<dynamic> performanceProductionYtdAsync;
+
+  final AsyncValue<dynamic>? salesYtdOverallSkuAsync;
+  final AsyncValue<dynamic>? productionYtdOverallSkuAsync;
+  final AsyncValue<dynamic>? salesMtdOverallSkuAsync;
+  final AsyncValue<dynamic>? productionMtdOverallSkuAsync;
 
   final int salesMtdYear;
   final int salesMtdMonth;
@@ -117,6 +132,10 @@ class DashboardReportSections extends StatefulWidget {
   final int productionYtdSkuMonthFrom;
   final int productionYtdSkuMonthTo;
 
+  final int performanceYtdYear;
+  final int performanceYtdMonthFrom;
+  final int performanceYtdMonthTo;
+
   final void Function(LayerLink, Rect) onSalesMtdFilter;
   final void Function(LayerLink, Rect) onSalesMtdSkuFilter;
   final void Function(LayerLink, Rect) onSalesYtdFilter;
@@ -126,6 +145,7 @@ class DashboardReportSections extends StatefulWidget {
   final void Function(LayerLink, Rect) onProductionMtdSkuFilter;
   final void Function(LayerLink, Rect) onProductionYtdFilter;
   final void Function(LayerLink, Rect) onProductionYtdSkuFilter;
+  final void Function(LayerLink, Rect) onPerformanceFilter;
 
   final void Function(String key, int year, int month) onFallbackDate;
 
@@ -138,6 +158,11 @@ class DashboardReportSections extends StatefulWidget {
   final VoidCallback onRetryProductionMtdSku;
   final VoidCallback onRetryProductionYtd;
   final VoidCallback onRetryProductionYtdSku;
+  final VoidCallback onRetryPerformanceSalesYtd;
+  final VoidCallback onRetryPerformanceProductionYtd;
+
+  final void Function(int year, int month)? onSalesYtdDetailMonthSelected;
+  final void Function(int year, int month)? onProductionYtdDetailMonthSelected;
 
   @override
   State<DashboardReportSections> createState() =>

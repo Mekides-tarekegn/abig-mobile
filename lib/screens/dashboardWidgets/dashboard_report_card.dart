@@ -52,6 +52,7 @@ class DashboardExpandablePeriodTable extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 1,
+        color: Colors.white,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
         child: LayoutBuilder(
@@ -119,7 +120,7 @@ class DashboardExpandablePeriodTable extends StatelessWidget {
   }) {
     final backgroundColor = isHeader || isSummary
         ? const Color(0xFFE6E6E6)
-        : Colors.transparent;
+        : Colors.white;
 
     return Container(
       width: tableWidth,

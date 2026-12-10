@@ -122,6 +122,36 @@ class DashboardFilterDialogs {
     );
   }
 
+  static void showPerformanceYtd({
+    required BuildContext context,
+    required LayerLink anchorLink,
+    required Rect anchorRect,
+    required int year,
+    required int monthFrom,
+    required int monthTo,
+    required int maxMonth,
+    required ValueChanged<List<int>> onApply,
+  }) {
+    _show(
+      context,
+      anchorLink,
+      anchorRect,
+      'Performance Filter',
+      (dismiss) => SalesReportFilters(
+        selectedTab: 2,
+        selectedYear: year,
+        selectedMonth: monthTo,
+        monthFrom: monthFrom,
+        monthTo: monthTo,
+        maxMonth: maxMonth,
+        onApply: (selectedYear, _, selectedMonthFrom, selectedMonthTo) {
+          onApply([selectedYear, selectedMonthFrom, selectedMonthTo]);
+          dismiss();
+        },
+      ),
+    );
+  }
+
   static void showProductionMtd({
     required BuildContext context,
     required LayerLink anchorLink,

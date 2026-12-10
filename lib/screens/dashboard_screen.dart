@@ -58,6 +58,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       ),
     );
 
+    final performanceSalesYtdAsync = ref.watch(
+      salesYtdProvider(
+        SalesYtdParams(
+          year: _performanceYtdYear,
+          monthFrom: _performanceYtdMonthFrom,
+          monthTo: _performanceYtdMonthTo,
+        ),
+      ),
+    );
+
     final salesYtdSkuAsync = ref.watch(
       salesYtdSkuProvider(
         SalesYtdParams(
@@ -106,6 +116,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           year: _productionYtdYear,
           monthFrom: _productionYtdMonthFrom,
           monthTo: _productionYtdMonthTo,
+        ),
+      ),
+    );
+
+    final performanceProductionYtdAsync = ref.watch(
+      productionYtdProvider(
+        YtdReportFilter(
+          year: _performanceYtdYear,
+          monthFrom: _performanceYtdMonthFrom,
+          monthTo: _performanceYtdMonthTo,
         ),
       ),
     );
@@ -323,11 +343,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       salesMtdSkuAsync: salesMtdSkuAsync,
                       salesYtdAsync: salesYtdAsync,
                       salesYtdSkuAsync: salesYtdSkuAsync,
+                      performanceSalesYtdAsync: performanceSalesYtdAsync,
 
                       productionMtdAsync: productionMtdAsync,
                       productionMtdSkuAsync: productionMtdSkuAsync,
                       productionYtdAsync: productionYtdAsync,
                       productionYtdSkuAsync: productionYtdSkuAsync,
+                      performanceProductionYtdAsync:
+                          performanceProductionYtdAsync,
 
                       salesMtdOverallSkuAsync: salesMtdOverallSkuAsync,
                       salesYtdOverallSkuAsync: salesYtdOverallSkuAsync,
@@ -359,6 +382,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       productionYtdSkuYear: _productionYtdSkuYear,
                       productionYtdSkuMonthFrom: _productionYtdSkuMonthFrom,
                       productionYtdSkuMonthTo: _productionYtdSkuMonthTo,
+                      performanceYtdYear: _performanceYtdYear,
+                      performanceYtdMonthFrom: _performanceYtdMonthFrom,
+                      performanceYtdMonthTo: _performanceYtdMonthTo,
 
                       onSalesMtdFilter: _showSalesMtdFilter,
                       onSalesMtdSkuFilter: _showSalesMtdSkuFilter,
@@ -369,6 +395,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       onProductionMtdSkuFilter: _showProductionMtdSkuFilter,
                       onProductionYtdFilter: _showProductionYtdFilter,
                       onProductionYtdSkuFilter: _showProductionYtdSkuFilter,
+                      onPerformanceFilter: _showPerformanceYtdFilter,
 
                       onFallbackDate: _onFallbackDate,
 
@@ -381,6 +408,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       onRetryProductionMtdSku: _retryProductionMtdSku,
                       onRetryProductionYtd: _retryProductionYtd,
                       onRetryProductionYtdSku: _retryProductionYtdSku,
+                      onRetryPerformanceSalesYtd: _retryPerformanceSalesYtd,
+                      onRetryPerformanceProductionYtd:
+                          _retryPerformanceProductionYtd,
 
                       onSalesYtdDetailMonthSelected:
                           _onSalesYtdDetailMonthSelected,

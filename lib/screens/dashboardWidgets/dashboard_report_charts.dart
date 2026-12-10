@@ -343,51 +343,18 @@ class DashboardMonthlyComparisonTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Table(
-      columnWidths: const {
-        0: FlexColumnWidth(1.2),
-        1: FlexColumnWidth(1),
-        2: FlexColumnWidth(1),
-      },
-      border: TableBorder.all(color: const Color(0xFFE8E8E8), width: 0.5),
-      children: [
-        TableRow(
-          decoration: const BoxDecoration(color: Color(0xFFE6E6E6)),
-          children: [
-            _cell('Month', header: true),
-            _cell('Sales pcs', header: true, right: true),
-            _cell('Produced pcs', header: true, right: true),
-          ],
-        ),
-        ...points.asMap().entries.map((entry) {
-          final point = entry.value;
-          return TableRow(
-            decoration: BoxDecoration(
-              color: entry.key.isEven ? const Color(0xFFF1F1F1) : Colors.white,
-            ),
-            children: [
-              _cell(point.monthLabel),
-              _cell(_formatNumber(point.salesValue), right: true),
-              _cell(_formatNumber(point.productionValue), right: true),
+    return DashboardExpandablePeriodTable(
+      columns: const ['Month', 'Sales pcs', 'Produced pcs'],
+      rows: points
+          .map(
+            (point) => [
+              point.monthLabel,
+              _formatNumber(point.salesValue),
+              _formatNumber(point.productionValue),
             ],
-          );
-        }),
-      ],
-    );
-  }
-
-  Widget _cell(String value, {bool header = false, bool right = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-      child: Text(
-        value,
-        textAlign: right ? TextAlign.right : TextAlign.left,
-        style: TextStyle(
-          fontSize: 10,
-          color: _dashboardText,
-          fontWeight: header ? FontWeight.bold : FontWeight.w500,
-        ),
-      ),
+          )
+          .toList(),
+      summary: const [],
     );
   }
 }

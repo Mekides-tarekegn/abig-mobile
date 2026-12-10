@@ -38,6 +38,10 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
   late int _productionYtdDetailYear = _now.year;
   late int _productionYtdDetailMonth = _now.month;
 
+  late int _performanceYtdYear = _now.year;
+  late int _performanceYtdMonthFrom = 1;
+  late int _performanceYtdMonthTo = _now.month;
+
   int _maxMonthForYear(int year) {
     return year == _now.year ? _now.month : 12;
   }
@@ -144,6 +148,26 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
           _salesYtdSkuMonthFrom = values[1];
           _salesYtdSkuMonthTo = values[2];
           _resetFallback('salesYtdSku');
+        });
+      },
+    );
+  }
+
+  void _showPerformanceYtdFilter(LayerLink anchorLink, Rect anchorRect) {
+    DashboardFilterDialogs.showPerformanceYtd(
+      context: context,
+      anchorLink: anchorLink,
+      anchorRect: anchorRect,
+      year: _performanceYtdYear,
+      monthFrom: _performanceYtdMonthFrom,
+      monthTo: _performanceYtdMonthTo,
+      maxMonth: _maxMonthForYear(_performanceYtdYear),
+      onApply: (values) {
+        setState(() {
+          _performanceYtdYear = values[0];
+          _performanceYtdMonthFrom = values[1];
+          _performanceYtdMonthTo = values[2];
+          _resetFallback('performanceYtd');
         });
       },
     );
@@ -282,6 +306,10 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
           _productionYtdSkuYear = year;
           _productionYtdSkuMonthTo = month;
           break;
+        case 'performanceYtd':
+          _performanceYtdYear = year;
+          _performanceYtdMonthTo = month;
+          break;
       }
     });
   }
@@ -416,6 +444,32 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
           year: _productionYtdSkuYear,
           monthFrom: _productionYtdSkuMonthFrom,
           monthTo: _productionYtdSkuMonthTo,
+        ),
+      ),
+    );
+  }
+
+  void _retryPerformanceSalesYtd() {
+    _resetFallback('performanceYtd');
+    ref.invalidate(
+      salesYtdProvider(
+        SalesYtdParams(
+          year: _performanceYtdYear,
+          monthFrom: _performanceYtdMonthFrom,
+          monthTo: _performanceYtdMonthTo,
+        ),
+      ),
+    );
+  }
+
+  void _retryPerformanceProductionYtd() {
+    _resetFallback('performanceYtd');
+    ref.invalidate(
+      productionYtdProvider(
+        YtdReportFilter(
+          year: _performanceYtdYear,
+          monthFrom: _performanceYtdMonthFrom,
+          monthTo: _performanceYtdMonthTo,
         ),
       ),
     );
