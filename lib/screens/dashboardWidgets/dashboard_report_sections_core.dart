@@ -106,7 +106,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
     final from = dateFrom?.trim();
     final to = dateTo?.trim();
     if (from != null && from.isNotEmpty && to != null && to.isNotEmpty) {
-      return '${this._formatDateValue(from)} – ${this._formatDateValue(to)}';
+      return '${_formatDateValue(from)} – ${_formatDateValue(to)}';
     }
 
     if (year <= 0 || month < 1 || month > 12) return null;
@@ -117,7 +117,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
     if (asOf != null && !asOf.isBefore(start) && asOf.isBefore(end)) {
       end = asOf;
     }
-    return '${this._formatDate(start)} – ${this._formatDate(end)}';
+    return '${_formatDate(start)} – ${_formatDate(end)}';
   }
 
   String? _ytdDateRange({
@@ -136,12 +136,12 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
     if (asOf != null && !asOf.isBefore(start) && asOf.isBefore(end)) {
       end = asOf;
     }
-    return '${this._formatDate(start)} – ${this._formatDate(end)}';
+    return '${_formatDate(start)} – ${_formatDate(end)}';
   }
 
   String _formatDateValue(String value) {
     final date = DateTime.tryParse(value);
-    return date == null ? value : this._formatDate(date);
+    return date == null ? value : _formatDate(date);
   }
 
   String _formatDate(DateTime date) {
@@ -224,7 +224,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
             DashboardFallbackTracker.maxAttempts;
 
         if (!exhausted) {
-          this._scheduleFallback(
+          _scheduleFallback(
             key: key,
             year: year,
             month: month,
@@ -261,7 +261,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
               DashboardFallbackTracker.maxAttempts;
 
           if (!exhausted) {
-            this._scheduleFallback(
+            _scheduleFallback(
               key: key,
               year: year,
               month: month,

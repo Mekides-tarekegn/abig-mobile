@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'salesWidgets/sales_report_filters.dart';
-import 'productionWidgets/production_report_filters.dart';
+import '../salesWidgets/sales_report_filters.dart';
+import '../productionWidgets/production_report_filters.dart';
 
 class DashboardFilterDialogs {
   static void showSalesMtd({

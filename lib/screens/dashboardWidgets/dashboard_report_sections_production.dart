@@ -93,7 +93,13 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
             filter: filter,
             chart: DashboardSkuBarChart(points: productionSkuPoints(r.rows)),
             details: ProductionReportTable(
-              columns: const ['SKU', 'Item Name', 'Avg. Pcs/Day', 'Total Pcs'],
+              columns: const [
+                'SKU',
+                'Item Name',
+                'Avg. Pcs/Day',
+                'Total Pcs',
+                'Total Packs',
+              ],
               rows: r.rows
                   .map<List<String>>(
                     (row) => <String>[
@@ -101,6 +107,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
                       row.itemName.toString(),
                       row.avgPcs.toString(),
                       row.totalPcs.toString(),
+                      formatDashboardPacks(row.itemName, row.totalPcs),
                     ],
                   )
                   .toList(),
@@ -203,6 +210,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
                 'Item Name',
                 'Avg. Pcs/Month',
                 'Total Pcs',
+                'Total Packs',
               ],
               rows: r.rows
                   .map<List<String>>(
@@ -211,6 +219,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
                       row.itemName.toString(),
                       row.avgPcs.toString(),
                       row.totalPcs.toString(),
+                      formatDashboardPacks(row.itemName, row.totalPcs),
                     ],
                   )
                   .toList(),

@@ -356,7 +356,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             disabledForegroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(4),
                             ),
                           ),
                           child: isLoggingIn

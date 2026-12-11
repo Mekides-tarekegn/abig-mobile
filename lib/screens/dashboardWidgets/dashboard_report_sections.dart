@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'dashboardWidgets/dashboard_area_chart.dart';
-import 'dashboardWidgets/dashboard_report_card.dart';
+import 'dashboard_area_chart.dart';
+import 'dashboard_report_card.dart';
+import 'dashboard_pack_calculator.dart';
 
-import 'salesWidgets/sales_report_widgets.dart';
-import 'productionWidgets/production_report_table.dart';
+import '../salesWidgets/sales_report_widgets.dart';
+import '../productionWidgets/production_report_table.dart';
 
 import 'dashboard_fallback.dart';
 import 'dashboard_helpers.dart';

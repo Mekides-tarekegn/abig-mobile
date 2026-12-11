@@ -33,10 +33,10 @@ class MobileReportApp extends ConsumerWidget {
 
       // AUTHENTICATION SCREEN
       home: authState.when(
-        loading: () {
-          // Keep the login screen visible during authentication.
-          return const LoginScreen();
-        },
+        loading: () => const Scaffold(
+          backgroundColor: Color(0xFFF4F6FA),
+          body: Center(child: CircularProgressIndicator()),
+        ),
 
         error: (error, stackTrace) {
           return const LoginScreen();

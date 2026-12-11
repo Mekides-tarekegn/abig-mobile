@@ -30,7 +30,7 @@ class ProductionReportTable extends StatelessWidget {
   static const Color cellTextColor = Color(0xFF292524);
   static const Color summaryColor = Color.fromARGB(255, 5, 75, 5);
 
-  static const double itemNameWidth = 180;
+  static const double itemNameWidth = 160;
 
   static String formatProductionDate(String value) {
     final dateParts = value.trim().split('-');
@@ -56,9 +56,14 @@ class ProductionReportTable extends StatelessWidget {
   }
 
   static String _formatNumber(double value) {
-    return value
-        .toStringAsFixed(0)
-        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => ',');
+    final formatted = value == value.roundToDouble()
+        ? value.toStringAsFixed(0)
+        : value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+
+    return formatted.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => ',',
+    );
   }
 
   static double _parseNumber(String value) {
@@ -258,6 +263,9 @@ class ProductionReportTable extends StatelessWidget {
                                   : Alignment.center,
                               child: Text(
                                 summaryCells[index],
+                                maxLines: 2,
+                                softWrap: true,
+                                overflow: TextOverflow.visible,
                                 textAlign: index == 0
                                     ? TextAlign.left
                                     : index == columnCount - 1

@@ -8,10 +8,11 @@ import '../../providers/sales_providers.dart';
 import '../../providers/production_report_providers.dart';
 
 import 'change_password_screen.dart';
-import 'dashboard_fallback.dart';
-import 'dashboard_filter_dialogs.dart';
-import 'dashboard_report_sections.dart';
-part 'dashboard_screen_actions.dart';
+import 'dashboardWidgets/dashboard_fallback.dart';
+import 'dashboardWidgets/dashboard_filter_dialogs.dart';
+import 'dashboardWidgets/dashboard_report_sections.dart';
+import 'logout_confirmation_dialog.dart';
+part 'dashboardWidgets/dashboard_screen_actions.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -204,7 +205,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             ),
                           );
                         } else if (value == 'logout') {
-                          await ref.read(authProvider.notifier).logout();
+                          final confirmed = await LogoutConfirmationDialog.show(
+                            context,
+                          );
+                          if (confirmed && context.mounted) {
+                            await ref.read(authProvider.notifier).logout();
+                          }
                         }
                       },
 
@@ -276,9 +282,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                   borderRadius: BorderRadius.circular(6),
                                   onTap: () async {
                                     Navigator.pop(context);
-                                    await ref
-                                        .read(authProvider.notifier)
-                                        .logout();
+                                    final confirmed =
+                                        await LogoutConfirmationDialog.show(
+                                          context,
+                                        );
+                                    if (confirmed && context.mounted) {
+                                      await ref
+                                          .read(authProvider.notifier)
+                                          .logout();
+                                    }
                                   },
                                   child: const Padding(
                                     padding: EdgeInsets.symmetric(

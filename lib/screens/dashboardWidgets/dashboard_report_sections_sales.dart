@@ -45,7 +45,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // SALES MTD OVERALL
-        this._reportCard(
+        _reportCard(
           key: 'salesMtd',
           title: 'MTD Overall',
           subtitle: 'Daily totals',
@@ -61,7 +61,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
             title: 'MTD Overall',
             subtitle: 'Daily totals',
             bottomMargin: bottomMargin,
-            dateRange: this._mtdDateRange(
+            dateRange: _mtdDateRange(
               dateFrom: r.dateFrom,
               dateTo: r.dateTo,
               year: widget.salesMtdYear,
@@ -70,7 +70,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
             ),
             filter: filter,
             chart: DashboardWeeklyBarChart(points: salesWeeklyPoints(r.rows)),
-            details: this._salesMtdPeriodTable(
+            details: _salesMtdPeriodTable(
               r.rows,
               key: ValueKey(
                 'sales-mtd-${widget.salesMtdYear}-${widget.salesMtdMonth}',
@@ -80,7 +80,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
         ),
 
         // SALES MTD BY SKU
-        this._reportCard(
+        _reportCard(
           key: 'salesMtdSku',
           title: 'MTD by SKU',
           subtitle: 'Products ranked by total pieces',
@@ -96,7 +96,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
             title: 'MTD by SKU',
             subtitle: 'Products ranked by total pieces',
             bottomMargin: bottomMargin,
-            dateRange: this._mtdDateRange(
+            dateRange: _mtdDateRange(
               dateFrom: r.dateFrom,
               dateTo: r.dateTo,
               year: widget.salesMtdSkuYear,
@@ -105,12 +105,12 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
             ),
             filter: filter,
             chart: DashboardSkuBarChart(points: salesSkuPoints(r.rows)),
-            details: SalesSkuTable(rows: r.rows, averageLabel: 'Avg pcs/day'),
+            details: SalesSkuTable(rows: r.rows, averageLabel: 'Avg pcs/d'),
           ),
         ),
 
         // SALES YTD OVERALL
-        this._reportCard(
+        _reportCard(
           key: 'salesYtd',
           title: 'YTD Overall',
           subtitle: 'Monthly totals',
@@ -138,7 +138,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
               title: 'YTD Overall',
               subtitle: 'Monthly totals',
               bottomMargin: bottomMargin,
-              dateRange: this._ytdDateRange(
+              dateRange: _ytdDateRange(
                 year: r.year,
                 monthFrom: r.monthFrom,
                 monthTo: r.monthTo,
@@ -178,7 +178,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
         ),
 
         // SALES YTD BY SKU
-        this._reportCard(
+        _reportCard(
           key: 'salesYtdSku',
           title: 'YTD by SKU',
           subtitle: 'Products ranked by total pieces',
@@ -195,7 +195,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
             title: 'YTD by SKU',
             subtitle: 'Products ranked by total pieces',
             bottomMargin: bottomMargin,
-            dateRange: this._ytdDateRange(
+            dateRange: _ytdDateRange(
               year: r.year,
               monthFrom: r.monthFrom,
               monthTo: r.monthTo,
@@ -203,7 +203,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
             ),
             filter: filter,
             chart: DashboardSkuBarChart(points: salesSkuPoints(r.rows)),
-            details: SalesSkuTable(rows: r.rows, averageLabel: 'Avg pcs/month'),
+            details: SalesSkuTable(rows: r.rows, averageLabel: 'Avg pcs/m'),
           ),
         ),
       ],

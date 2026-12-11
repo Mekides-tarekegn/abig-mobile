@@ -1,4 +1,4 @@
-part of 'dashboard_screen.dart';
+part of '../dashboard_screen.dart';
 
 mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
   final DateTime _now = DateTime.now();

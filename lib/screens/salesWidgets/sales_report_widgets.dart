@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/sales_report_model.dart';
+import '../dashboardWidgets/dashboard_pack_calculator.dart';
 
 // =========================================================
 // MONTH NAMES
@@ -72,8 +73,9 @@ DataCell _salesSummaryCell(String value) {
   return DataCell(
     Text(
       value,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      maxLines: 2,
+      softWrap: true,
+      overflow: TextOverflow.visible,
       style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.bold,
@@ -196,7 +198,7 @@ class SalesReportDataTable extends StatelessWidget {
 
   static const Color headerTextColor = Color(0xFF292524);
 
-  static const double itemNameWidth = 180;
+  static const double itemNameWidth = 160;
 
   @override
   Widget build(BuildContext context) {
@@ -403,7 +405,7 @@ class SalesMonthlyTable extends StatelessWidget {
       summaryRow: DataRow(
         cells: [
           _salesSummaryCell('TOTAL'),
-          _salesSummaryCell(formatSalesNumber(totalPacks)),
+          _salesSummaryCell(formatDashboardPackValue(totalPacks)),
           _salesSummaryCell(formatSalesNumber(totalPcs)),
         ],
       ),
@@ -428,12 +430,18 @@ class SalesSkuTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final totalPcs = rows.fold<double>(0.0, (sum, row) => sum + row.totalPcs);
+    final totalPacks = rows.fold<double>(
+      0.0,
+      (sum, row) =>
+          sum + (calculateDashboardPacks(row.itemName, row.totalPcs) ?? 0),
+    );
 
     return SalesReportDataTable(
       columns: [
         const DataColumn(label: Text('Item name')),
         DataColumn(label: Text(averageLabel)),
         const DataColumn(label: Text('Total pcs')),
+        const DataColumn(label: Text('Total packs')),
       ],
       rows: rows.map((row) {
         return DataRow(
@@ -448,6 +456,9 @@ class SalesSkuTable extends StatelessWidget {
             ),
             DataCell(Text(formatSalesNumber(row.avgPcs))),
             DataCell(Text(formatSalesNumber(row.totalPcs))),
+            DataCell(
+              Text(formatDashboardPacks(row.itemName, row.totalPcs)),
+            ),
           ],
         );
       }).toList(),
@@ -456,6 +467,7 @@ class SalesSkuTable extends StatelessWidget {
           _salesSummaryCell('TOTAL'),
           _salesSummaryCell(''),
           _salesSummaryCell(formatSalesNumber(totalPcs)),
+          _salesSummaryCell(formatSalesNumber(totalPacks)),
         ],
       ),
     );

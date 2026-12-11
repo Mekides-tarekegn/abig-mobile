@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'dashboardWidgets/dashboard_report_card.dart';
+import 'dashboard_report_card.dart';
 
 const Color dashboardGreen = Color.fromARGB(255, 5, 75, 5);
 
