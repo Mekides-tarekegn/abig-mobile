@@ -275,8 +275,9 @@ class SalesReportDataTable extends StatelessWidget {
                             child: Text(
                               _getColumnText(columns[index]),
                               textAlign: textAlignment,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              maxLines: 2,
+                              softWrap: true,
+                              overflow: TextOverflow.visible,
                             ),
                           ),
                         ),

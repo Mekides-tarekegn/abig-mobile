@@ -171,8 +171,9 @@ class ProductionReportTable extends StatelessWidget {
                               : Alignment.center,
                           child: Text(
                             visibleColumns[index],
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            softWrap: true,
+                            overflow: TextOverflow.visible,
                             textAlign: index == 0
                                 ? TextAlign.left
                                 : index == columnCount - 1
