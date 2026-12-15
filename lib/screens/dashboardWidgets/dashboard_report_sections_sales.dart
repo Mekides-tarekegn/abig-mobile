@@ -57,26 +57,39 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
           month: widget.salesMtdMonth,
           monthFrom: 1,
           isYtd: false,
-          buildCard: (r, filter, bottomMargin) => DashboardReportCard(
-            title: 'MTD Overall',
-            subtitle: 'Daily totals',
-            bottomMargin: bottomMargin,
-            dateRange: _mtdDateRange(
-              dateFrom: r.dateFrom,
-              dateTo: r.dateTo,
-              year: widget.salesMtdYear,
-              month: widget.salesMtdMonth,
-              dataAsOf: r.dataAsOf,
-            ),
-            filter: filter,
-            chart: DashboardWeeklyBarChart(points: salesWeeklyPoints(r.rows)),
-            details: _salesMtdPeriodTable(
-              r.rows,
-              key: ValueKey(
-                'sales-mtd-${widget.salesMtdYear}-${widget.salesMtdMonth}',
+          buildCard: (r, filter, bottomMargin) {
+            final points = salesMtdPoints(r.rows, r.days);
+
+            return DashboardReportCard(
+              title: 'MTD Overall',
+              subtitle: 'Daily totals',
+              bottomMargin: bottomMargin,
+              dateRange: _mtdDateRange(
+                dateFrom: r.dateFrom,
+                dateTo: r.dateTo,
+                year: widget.salesMtdYear,
+                month: widget.salesMtdMonth,
+                dataAsOf: r.dataAsOf,
               ),
-            ),
-          ),
+              filter: filter,
+              chart: DashboardAreaChart(
+                values: points.map((point) => point.value).toList(),
+                labels: points.map((point) => point.label).toList(),
+                lineColor: const Color(0xFF008577),
+                areaColor: const Color(0xFF008577),
+                dataAsOf: r.dataAsOf,
+                height: widget.chartHeight,
+                totalLabel: 'Month Grand Total (PCS)',
+                pointWidth: 32,
+              ),
+              details: _salesMtdPeriodTable(
+                r.rows,
+                key: ValueKey(
+                  'sales-mtd-${widget.salesMtdYear}-${widget.salesMtdMonth}',
+                ),
+              ),
+            );
+          },
         ),
 
         // SALES MTD BY SKU

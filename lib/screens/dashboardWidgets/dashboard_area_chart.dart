@@ -7,6 +7,8 @@ class DashboardAreaChart extends StatefulWidget {
   final Color areaColor;
   final String? dataAsOf;
   final double height;
+  final String totalLabel;
+  final double pointWidth;
 
   const DashboardAreaChart({
     super.key,
@@ -17,6 +19,8 @@ class DashboardAreaChart extends StatefulWidget {
     required this.areaColor,
     required this.height,
     this.dataAsOf,
+    this.totalLabel = 'Yearly Grand Total (PCS)',
+    this.pointWidth = 0,
   });
 
   @override
@@ -114,9 +118,9 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
 
           const SizedBox(height: 3),
 
-          const Text(
-            'Yearly Grand Total (PCS)',
-            style: TextStyle(
+          Text(
+            widget.totalLabel,
+            style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
               color: Color(0xFF292524),
@@ -139,49 +143,70 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
             )
           else
             Expanded(
-              child: SizedBox(
-                width: double.infinity,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final chartWidth = widget.pointWidth > 0
+                      ? (count * widget.pointWidth)
+                            .clamp(constraints.maxWidth, double.infinity)
+                            .toDouble()
+                      : constraints.maxWidth;
 
-                      onTapDown: (details) {
-                        _selectPoint(
-                          details.localPosition,
-                          constraints.maxWidth,
+                  final chart = SizedBox(
+                    width: chartWidth,
+                    child: LayoutBuilder(
+                      builder: (context, chartConstraints) {
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: (details) {
+                            _selectPoint(
+                              details.localPosition,
+                              chartConstraints.maxWidth,
+                            );
+                          },
+                          onHorizontalDragStart: widget.pointWidth > 0
+                              ? null
+                              : (details) {
+                                  _selectPoint(
+                                    details.localPosition,
+                                    chartConstraints.maxWidth,
+                                  );
+                                },
+                          onHorizontalDragUpdate: widget.pointWidth > 0
+                              ? null
+                              : (details) {
+                                  _selectPoint(
+                                    details.localPosition,
+                                    chartConstraints.maxWidth,
+                                  );
+                                },
+                          onTap: () {},
+                          child: CustomPaint(
+                            size: Size(
+                              chartConstraints.maxWidth,
+                              chartConstraints.maxHeight,
+                            ),
+                            painter: _SmoothAreaChartPainter(
+                              values: widget.values.take(count).toList(),
+                              labels: widget.labels.take(count).toList(),
+                              lineColor: widget.lineColor,
+                              areaColor: widget.areaColor,
+                              selectedIndex: selectedIndex,
+                            ),
+                          ),
                         );
                       },
+                    ),
+                  );
 
-                      onHorizontalDragStart: (details) {
-                        _selectPoint(
-                          details.localPosition,
-                          constraints.maxWidth,
-                        );
-                      },
-
-                      onHorizontalDragUpdate: (details) {
-                        _selectPoint(
-                          details.localPosition,
-                          constraints.maxWidth,
-                        );
-                      },
-
-                      onTap: () {},
-
-                      child: CustomPaint(
-                        size: Size(constraints.maxWidth, constraints.maxHeight),
-                        painter: _SmoothAreaChartPainter(
-                          values: widget.values.take(count).toList(),
-                          labels: widget.labels.take(count).toList(),
-                          lineColor: widget.lineColor,
-                          areaColor: widget.areaColor,
-                          selectedIndex: selectedIndex,
-                        ),
-                      ),
+                  if (widget.pointWidth > 0) {
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: chart,
                     );
-                  },
-                ),
+                  }
+
+                  return chart;
+                },
               ),
             ),
         ],

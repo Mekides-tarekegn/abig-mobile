@@ -18,52 +18,63 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           month: widget.productionMtdMonth,
           monthFrom: 1,
           isYtd: false,
-          buildCard: (r, filter, bottomMargin) => DashboardReportCard(
-            title: 'MTD Overall',
-            subtitle: 'Daily totals',
-            bottomMargin: bottomMargin,
-            dateRange: this._mtdDateRange(
-              dateFrom: r.dateFrom,
-              dateTo: r.dateTo,
-              year: widget.productionMtdYear,
-              month: widget.productionMtdMonth,
-              dataAsOf: r.dataAsOf,
-            ),
-            filter: filter,
-            chart: DashboardWeeklyBarChart(
-              points: productionWeeklyPoints(r.rows),
-            ),
-            details: DashboardExpandablePeriodTable(
-              key: ValueKey(
-                'production-mtd-${widget.productionMtdYear}-${widget.productionMtdMonth}',
+          buildCard: (r, filter, bottomMargin) {
+            final points = productionMtdPoints(r.rows, r.days);
+
+            return DashboardReportCard(
+              title: 'MTD Overall',
+              subtitle: 'Daily totals',
+              bottomMargin: bottomMargin,
+              dateRange: this._mtdDateRange(
+                dateFrom: r.dateFrom,
+                dateTo: r.dateTo,
+                year: widget.productionMtdYear,
+                month: widget.productionMtdMonth,
+                dataAsOf: r.dataAsOf,
               ),
-              columns: const ['Date', 'Total Packs', 'Total Pieces'],
-              rows: r.rows
-                  .map<List<String>>(
-                    (row) => <String>[
-                      ProductionReportTable.formatProductionDate(row.date),
-                      row.totalPacks.toString(),
-                      row.totalPcs.toString(),
-                    ],
-                  )
-                  .toList(),
-              summary: [
-                'TOTAL',
-                r.rows
-                    .fold<int>(
-                      0,
-                      (int sum, dynamic row) => sum + (row.totalPacks as int),
+              filter: filter,
+              chart: DashboardAreaChart(
+                values: points.map((point) => point.value).toList(),
+                labels: points.map((point) => point.label).toList(),
+                lineColor: const Color(0xFF2878C7),
+                areaColor: const Color(0xFF2878C7),
+                dataAsOf: r.dataAsOf,
+                height: widget.chartHeight,
+                totalLabel: 'Month Grand Total (PCS)',
+                pointWidth: 32,
+              ),
+              details: DashboardExpandablePeriodTable(
+                key: ValueKey(
+                  'production-mtd-${widget.productionMtdYear}-${widget.productionMtdMonth}',
+                ),
+                columns: const ['Date', 'Total Packs', 'Total Pieces'],
+                rows: r.rows
+                    .map<List<String>>(
+                      (row) => <String>[
+                        ProductionReportTable.formatProductionDate(row.date),
+                        row.totalPacks.toString(),
+                        row.totalPcs.toString(),
+                      ],
                     )
-                    .toString(),
-                r.rows
-                    .fold<int>(
-                      0,
-                      (int sum, dynamic row) => sum + (row.totalPcs as int),
-                    )
-                    .toString(),
-              ],
-            ),
-          ),
+                    .toList(),
+                summary: [
+                  'TOTAL',
+                  r.rows
+                      .fold<int>(
+                        0,
+                        (int sum, dynamic row) => sum + (row.totalPacks as int),
+                      )
+                      .toString(),
+                  r.rows
+                      .fold<int>(
+                        0,
+                        (int sum, dynamic row) => sum + (row.totalPcs as int),
+                      )
+                      .toString(),
+                ],
+              ),
+            );
+          },
         ),
 
         // PRODUCTION MTD BY SKU

@@ -18,7 +18,7 @@ class ApiService {
         connectTimeout: const Duration(seconds: 5),
 
         // Maximum time to wait for the server response.
-        receiveTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 1),
 
         // Maximum time allowed to send request data.
         sendTimeout: const Duration(seconds: 10),

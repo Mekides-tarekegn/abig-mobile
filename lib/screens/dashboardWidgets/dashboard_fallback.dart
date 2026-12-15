@@ -1,5 +1,7 @@
+final dashboardLastDataDate = DateTime(2026, 11, 7);
+
 class DashboardFallbackTracker {
-  static const int maxAttempts = 12;
+  static const int maxAttempts = 2;
 
   final Map<String, int> _attempts = {};
   final Set<String> _pending = {};
@@ -52,8 +54,6 @@ class DashboardFallbackTracker {
       return DateTime(year, previousMonth);
     }
 
-    // The selected YTD range has reached its first month.
-    // Continue with the previous year, ending in December.
     return DateTime(year - 1, 12);
   }
 }

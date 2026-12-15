@@ -106,7 +106,9 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
     final from = dateFrom?.trim();
     final to = dateTo?.trim();
     if (from != null && from.isNotEmpty && to != null && to.isNotEmpty) {
-      return '${_formatDateValue(from)} – ${_formatDateValue(to)}';
+      final toDate = DateTime.tryParse(to);
+      final cappedTo = toDate == null ? null : _capToLastDataDate(toDate);
+      return '${_formatDateValue(from)} – ${cappedTo == null ? to : _formatDate(cappedTo)}';
     }
 
     if (year <= 0 || month < 1 || month > 12) return null;
@@ -117,6 +119,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
     if (asOf != null && !asOf.isBefore(start) && asOf.isBefore(end)) {
       end = asOf;
     }
+    end = _capToLastDataDate(end);
     return '${_formatDate(start)} – ${_formatDate(end)}';
   }
 
@@ -136,7 +139,12 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
     if (asOf != null && !asOf.isBefore(start) && asOf.isBefore(end)) {
       end = asOf;
     }
+    end = _capToLastDataDate(end);
     return '${_formatDate(start)} – ${_formatDate(end)}';
+  }
+
+  DateTime _capToLastDataDate(DateTime date) {
+    return date.isAfter(dashboardLastDataDate) ? dashboardLastDataDate : date;
   }
 
   String _formatDateValue(String value) {

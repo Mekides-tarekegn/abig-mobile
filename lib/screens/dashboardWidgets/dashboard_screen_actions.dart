@@ -2,48 +2,51 @@ part of '../dashboard_screen.dart';
 
 mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
   final DateTime _now = DateTime.now();
+  late final DateTime _defaultDate = _now.isAfter(dashboardLastDataDate)
+      ? dashboardLastDataDate
+      : _now;
   final DashboardFallbackTracker _fallback = DashboardFallbackTracker();
 
-  late int _salesMtdYear = _now.year;
-  late int _salesMtdMonth = _now.month;
+  late int _salesMtdYear = _defaultDate.year;
+  late int _salesMtdMonth = _defaultDate.month;
 
-  late int _salesMtdSkuYear = _now.year;
-  late int _salesMtdSkuMonth = _now.month;
+  late int _salesMtdSkuYear = _defaultDate.year;
+  late int _salesMtdSkuMonth = _defaultDate.month;
 
-  late int _salesYtdYear = _now.year;
+  late int _salesYtdYear = _defaultDate.year;
   late int _salesYtdMonthFrom = 1;
-  late int _salesYtdMonthTo = _now.month;
+  late int _salesYtdMonthTo = _defaultDate.month;
 
-  late int _salesYtdSkuYear = _now.year;
+  late int _salesYtdSkuYear = _defaultDate.year;
   late int _salesYtdSkuMonthFrom = 1;
-  late int _salesYtdSkuMonthTo = _now.month;
+  late int _salesYtdSkuMonthTo = _defaultDate.month;
 
-  late int _salesYtdDetailYear = _now.year;
-  late int _salesYtdDetailMonth = _now.month;
+  late int _salesYtdDetailYear = _defaultDate.year;
+  late int _salesYtdDetailMonth = _defaultDate.month;
 
-  late int _productionMtdYear = _now.year;
-  late int _productionMtdMonth = _now.month;
+  late int _productionMtdYear = _defaultDate.year;
+  late int _productionMtdMonth = _defaultDate.month;
 
-  late int _productionMtdSkuYear = _now.year;
-  late int _productionMtdSkuMonth = _now.month;
+  late int _productionMtdSkuYear = _defaultDate.year;
+  late int _productionMtdSkuMonth = _defaultDate.month;
 
-  late int _productionYtdYear = _now.year;
+  late int _productionYtdYear = _defaultDate.year;
   late int _productionYtdMonthFrom = 1;
-  late int _productionYtdMonthTo = _now.month;
+  late int _productionYtdMonthTo = _defaultDate.month;
 
-  late int _productionYtdSkuYear = _now.year;
+  late int _productionYtdSkuYear = _defaultDate.year;
   late int _productionYtdSkuMonthFrom = 1;
-  late int _productionYtdSkuMonthTo = _now.month;
+  late int _productionYtdSkuMonthTo = _defaultDate.month;
 
-  late int _productionYtdDetailYear = _now.year;
-  late int _productionYtdDetailMonth = _now.month;
+  late int _productionYtdDetailYear = _defaultDate.year;
+  late int _productionYtdDetailMonth = _defaultDate.month;
 
-  late int _performanceYtdYear = _now.year;
+  late int _performanceYtdYear = _defaultDate.year;
   late int _performanceYtdMonthFrom = 1;
-  late int _performanceYtdMonthTo = _now.month;
+  late int _performanceYtdMonthTo = _defaultDate.month;
 
   int _maxMonthForYear(int year) {
-    return year == _now.year ? _now.month : 12;
+    return year == _defaultDate.year ? _defaultDate.month : 12;
   }
 
   void _onSalesYtdDetailMonthSelected(int year, int month) {

@@ -100,46 +100,43 @@ class DashboardEmptyState extends StatelessWidget {
   }
 }
 
-List<DashboardReportPoint> salesWeeklyPoints(List<Map<String, dynamic>> rows) {
-  final totals = List<double>.filled(5, 0);
+List<DashboardReportPoint> salesMtdPoints(
+  List<Map<String, dynamic>> rows,
+  int dayCount,
+) {
+  final totals = List<double>.filled(dayCount > 0 ? dayCount : 31, 0);
 
   for (final row in rows) {
     final day = dayFromDate(row['date']?.toString() ?? '');
-    if (day < 1 || day > 31) continue;
+    if (day < 1 || day > totals.length) continue;
 
-    totals[weekBucket(day)] += dashboardNumber(row['total_pcs']);
+    totals[day - 1] += dashboardNumber(row['total_pcs']);
   }
 
-  return weeklyLabels(totals);
+  return List.generate(
+    totals.length,
+    (index) =>
+        DashboardReportPoint(label: '${index + 1}', value: totals[index]),
+  );
 }
 
-List<DashboardReportPoint> productionWeeklyPoints(List<dynamic> rows) {
-  final totals = List<double>.filled(5, 0);
+List<DashboardReportPoint> productionMtdPoints(
+  List<dynamic> rows,
+  int dayCount,
+) {
+  final totals = List<double>.filled(dayCount > 0 ? dayCount : 31, 0);
 
   for (final row in rows) {
     final day = dayFromDate(row.date.toString());
-    if (day < 1 || day > 31) continue;
+    if (day < 1 || day > totals.length) continue;
 
-    totals[weekBucket(day)] += dashboardNumber(row.totalPcs);
+    totals[day - 1] += dashboardNumber(row.totalPcs);
   }
 
-  return weeklyLabels(totals);
-}
-
-int weekBucket(int day) {
-  if (day <= 7) return 0;
-  if (day <= 14) return 1;
-  if (day <= 21) return 2;
-  if (day <= 28) return 3;
-  return 4;
-}
-
-List<DashboardReportPoint> weeklyLabels(List<double> totals) {
-  const labels = ['1–7', '8–14', '15–21', '22–28', '29+'];
-
   return List.generate(
-    5,
-    (index) => DashboardReportPoint(label: labels[index], value: totals[index]),
+    totals.length,
+    (index) =>
+        DashboardReportPoint(label: '${index + 1}', value: totals[index]),
   );
 }
 
