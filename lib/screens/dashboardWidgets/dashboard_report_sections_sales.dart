@@ -41,7 +41,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
   }
 
   Widget _salesOverview() {
-    return Column(
+    final reportCards = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // SALES MTD OVERALL
@@ -105,6 +105,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
           month: widget.salesMtdSkuMonth,
           monthFrom: 1,
           isYtd: false,
+          isLast: true,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
             subtitle: 'Products ranked by total pieces',
@@ -117,7 +118,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
               dataAsOf: r.dataAsOf,
             ),
             filter: filter,
-            chart: DashboardSkuBarChart(points: salesSkuPoints(r.rows)),
+            chart: DashboardSkuDonutChart(points: salesSkuPoints(r.rows)),
             details: SalesSkuTable(rows: r.rows, averageLabel: 'Avg pcs/d'),
           ),
         ),
@@ -203,7 +204,6 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
           month: widget.salesYtdSkuMonthTo,
           monthFrom: widget.salesYtdSkuMonthFrom,
           isYtd: true,
-          isLast: true,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'YTD by SKU',
             subtitle: 'Products ranked by total pieces',
@@ -215,10 +215,20 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
               dataAsOf: r.dataAsOf,
             ),
             filter: filter,
-            chart: DashboardSkuBarChart(points: salesSkuPoints(r.rows)),
+            chart: DashboardSkuDonutChart(points: salesSkuPoints(r.rows)),
             details: SalesSkuTable(rows: r.rows, averageLabel: 'Avg pcs/m'),
           ),
         ),
+      ],
+    ).children;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        reportCards[2],
+        reportCards[3],
+        reportCards[0],
+        reportCards[1],
       ],
     );
   }

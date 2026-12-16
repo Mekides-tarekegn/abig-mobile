@@ -2,7 +2,7 @@ part of 'dashboard_report_sections.dart';
 
 extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
   Widget _productionOverview() {
-    return Column(
+    final reportCards = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // PRODUCTION MTD OVERALL
@@ -90,6 +90,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           month: widget.productionMtdSkuMonth,
           monthFrom: 1,
           isYtd: false,
+          isLast: true,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
             subtitle: 'Products ranked by total pieces',
@@ -102,7 +103,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
               dataAsOf: r.dataAsOf,
             ),
             filter: filter,
-            chart: DashboardSkuBarChart(points: productionSkuPoints(r.rows)),
+            chart: DashboardSkuDonutChart(points: productionSkuPoints(r.rows)),
             details: ProductionReportTable(
               columns: const [
                 'SKU',
@@ -202,7 +203,6 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           month: widget.productionYtdSkuMonthTo,
           monthFrom: widget.productionYtdSkuMonthFrom,
           isYtd: true,
-          isLast: true,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'YTD by SKU',
             subtitle: 'Products ranked by total pieces',
@@ -214,7 +214,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
               dataAsOf: r.dataAsOf,
             ),
             filter: filter,
-            chart: DashboardSkuBarChart(points: productionSkuPoints(r.rows)),
+            chart: DashboardSkuDonutChart(points: productionSkuPoints(r.rows)),
             details: ProductionReportTable(
               columns: const [
                 'SKU',
@@ -237,6 +237,16 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
             ),
           ),
         ),
+      ],
+    ).children;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        reportCards[2],
+        reportCards[3],
+        reportCards[0],
+        reportCards[1],
       ],
     );
   }

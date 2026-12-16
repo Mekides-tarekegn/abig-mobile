@@ -279,84 +279,265 @@ class DashboardMonthlyComparisonTable extends StatelessWidget {
 }
 
 // ============================================
-// SKU HORIZONTAL BAR CHART
+// SKU DONUT CHART
 // ============================================
 
-class DashboardSkuBarChart extends StatelessWidget {
+class DashboardSkuDonutChart extends StatelessWidget {
   final List<DashboardSkuPoint> points;
   final int limit;
 
-  const DashboardSkuBarChart({super.key, required this.points, this.limit = 8});
+  const DashboardSkuDonutChart({
+    super.key,
+    required this.points,
+    this.limit = 8,
+  });
+
+  static const _colors = [
+    Color(0xFF4C9B48),
+    Color(0xFF2878C7),
+    Color(0xFFFFA726),
+    Color(0xFF8E5CC2),
+    Color(0xFF26A69A),
+    Color(0xFFEF5350),
+    Color(0xFF78909C),
+    Color(0xFFEC407A),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final sorted = [...points]
+      ..removeWhere((point) => !point.totalPcs.isFinite || point.totalPcs <= 0)
       ..sort((a, b) => b.totalPcs.compareTo(a.totalPcs));
 
     final visible = sorted.take(limit).toList();
-
-    final maxValue = visible.fold<double>(
-      0.0,
-      (previous, point) =>
-          point.totalPcs > previous ? point.totalPcs : previous,
-    );
 
     if (visible.isEmpty) {
       return const _DashboardEmpty();
     }
 
-    return Column(
-      children: visible.map((point) {
-        final ratio = maxValue <= 0 ? 0.0 : point.totalPcs / maxValue;
+    final total = visible.fold<double>(0, (sum, point) => sum + point.totalPcs);
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return SizedBox(
+      height: 248,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final chartSize = (constraints.maxWidth - 72)
+              .clamp(140.0, 200.0)
+              .toDouble();
+
+          return Stack(
+            alignment: Alignment.center,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      point.itemName.isEmpty ? 'Unnamed item' : point.itemName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: _dashboardText,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    _formatNumber(point.totalPcs),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: _dashboardText,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 5),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: LinearProgressIndicator(
-                  value: ratio.clamp(0.0, 1.0),
-                  minHeight: 8,
-                  backgroundColor: const Color(0xFFEDF0ED),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF4C9B48),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _DashboardSkuCalloutPainter(
+                    points: visible,
+                    total: total,
+                    colors: _colors,
+                    chartRadius: chartSize / 2,
                   ),
                 ),
               ),
+              SizedBox(
+                width: chartSize,
+                height: chartSize,
+                child: PieChart(
+                  PieChartData(
+                    sectionsSpace: 2,
+                    centerSpaceRadius: chartSize * 0.29,
+                    sections: [
+                      for (var index = 0; index < visible.length; index++)
+                        PieChartSectionData(
+                          value: visible[index].totalPcs,
+                          color: _colors[index % _colors.length],
+                          radius: chartSize * 0.17,
+                          title: _skuPercentage(
+                            visible[index].totalPcs / total * 100,
+                          ),
+                          titleStyle: const TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                          titlePositionPercentageOffset: 0.62,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 88,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _formatNumber(total),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: _dashboardText,
+                        ),
+                      ),
+                    ),
+                    const Text(
+                      'Pieces',
+                      style: TextStyle(fontSize: 10, color: _dashboardMuted),
+                    ),
+                  ],
+                ),
+              ),
             ],
-          ),
-        );
-      }).toList(),
+          );
+        },
+      ),
     );
   }
+}
+
+String _skuPercentage(double percentage) {
+  if (percentage < 1) return '<1%';
+  return '${percentage.toStringAsFixed(0)}%';
+}
+
+class _DashboardSkuCalloutPainter extends CustomPainter {
+  final List<DashboardSkuPoint> points;
+  final double total;
+  final List<Color> colors;
+  final double chartRadius;
+
+  const _DashboardSkuCalloutPainter({
+    required this.points,
+    required this.total,
+    required this.colors,
+    required this.chartRadius,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.isEmpty || total <= 0) return;
+
+    final center = Offset(size.width / 2, size.height / 2);
+    final outerRadius = chartRadius - 8;
+    final labelWidth = ((size.width - chartRadius * 2 - 12) / 2)
+        .clamp(32.0, 80.0)
+        .toDouble();
+    final left = <_DashboardSkuLabel>[];
+    final right = <_DashboardSkuLabel>[];
+    var startAngle = 0.0;
+
+    for (var index = 0; index < points.length; index++) {
+      final point = points[index];
+      final sweepAngle = point.totalPcs / total * 2 * math.pi;
+      final middleAngle = startAngle + sweepAngle / 2;
+      final onRight = math.cos(middleAngle) >= 0;
+      final label = _DashboardSkuLabel(
+        index: index,
+        name: point.itemName.isEmpty ? 'Unnamed item' : point.itemName,
+        angle: middleAngle,
+        naturalY: center.dy + math.sin(middleAngle) * outerRadius,
+      );
+      (onRight ? right : left).add(label);
+      startAngle += sweepAngle;
+    }
+
+    _paintLabels(
+      canvas,
+      size,
+      center,
+      left,
+      isLeft: true,
+      labelWidth: labelWidth,
+    );
+    _paintLabels(
+      canvas,
+      size,
+      center,
+      right,
+      isLeft: false,
+      labelWidth: labelWidth,
+    );
+  }
+
+  void _paintLabels(
+    Canvas canvas,
+    Size size,
+    Offset center,
+    List<_DashboardSkuLabel> labels, {
+    required bool isLeft,
+    required double labelWidth,
+  }) {
+    labels.sort((a, b) => a.naturalY.compareTo(b.naturalY));
+    final spacing = size.height / (labels.length + 1);
+    final linePaint = Paint()
+      ..color = const Color(0xFF9AA3AA)
+      ..strokeWidth = 1;
+    final textLeft = isLeft ? 0.0 : size.width - labelWidth;
+    final elbowX = isLeft ? labelWidth + 4 : size.width - labelWidth - 4;
+    final endpointX = isLeft ? textLeft + labelWidth : textLeft;
+
+    for (var position = 0; position < labels.length; position++) {
+      final label = labels[position];
+      final labelY = spacing * (position + 1);
+      final anchor = Offset(
+        center.dx + math.cos(label.angle) * (chartRadius - 6),
+        center.dy + math.sin(label.angle) * (chartRadius - 6),
+      );
+      final lineColor = colors[label.index % colors.length];
+      linePaint.color = lineColor;
+      canvas
+        ..drawLine(anchor, Offset(elbowX, labelY), linePaint)
+        ..drawLine(
+          Offset(elbowX, labelY),
+          Offset(endpointX, labelY),
+          linePaint,
+        );
+
+      final textPainter = TextPainter(
+        text: TextSpan(
+          text: label.name,
+          style: const TextStyle(
+            fontSize: 9,
+            height: 1.1,
+            color: _dashboardText,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        textAlign: isLeft ? TextAlign.right : TextAlign.left,
+        maxLines: 2,
+        ellipsis: '…',
+      )..layout(maxWidth: labelWidth);
+      textPainter.paint(
+        canvas,
+        Offset(
+          textLeft,
+          (labelY - textPainter.height / 2).clamp(
+            0.0,
+            size.height - textPainter.height,
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashboardSkuCalloutPainter oldDelegate) => true;
+}
+
+class _DashboardSkuLabel {
+  final int index;
+  final String name;
+  final double angle;
+  final double naturalY;
+
+  const _DashboardSkuLabel({
+    required this.index,
+    required this.name,
+    required this.angle,
+    required this.naturalY,
+  });
 }
 
 // ============================================
