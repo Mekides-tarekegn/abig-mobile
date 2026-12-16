@@ -3,16 +3,18 @@ part of 'dashboard_report_sections.dart';
 extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
   Widget _performancePlaceholder({
     required String message,
+    required bool showDetails,
     bool isLoading = false,
     VoidCallback? onRetry,
   }) {
+    final data = _reportDataFor(showDetails);
     final emptyState = DashboardEmptyState(
       message: message,
       isLoading: isLoading,
       onRetry: onRetry,
     );
 
-    final filter = DashboardFilterIcon(onTap: widget.onPerformanceFilter);
+    final filter = DashboardFilterIcon(onTap: data.onPerformanceFilter);
 
     return DashboardReportCard(
       title: 'Monthly Performance',
@@ -20,28 +22,35 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
       filter: filter,
       chart: emptyState,
       details: emptyState,
+      showDetails: showDetails,
       bottomMargin: 4,
     );
   }
 
-  Widget _performanceOverview() {
-    return widget.performanceSalesYtdAsync.when(
+  Widget _performanceOverview({required bool showDetails}) {
+    final data = _reportDataFor(showDetails);
+
+    return data.performanceSalesYtdAsync.when(
       loading: () => this._performancePlaceholder(
         message: 'Loading monthly performance...',
+        showDetails: showDetails,
         isLoading: true,
       ),
       error: (error, stack) => this._performanceFallback(
         message: 'Unable to load monthly sales data.',
-        onRetry: widget.onRetryPerformanceSalesYtd,
+        onRetry: data.onRetryPerformanceSalesYtd,
+        showDetails: showDetails,
       ),
-      data: (salesReport) => widget.performanceProductionYtdAsync.when(
+      data: (salesReport) => data.performanceProductionYtdAsync.when(
         loading: () => this._performancePlaceholder(
           message: 'Loading monthly performance...',
+          showDetails: showDetails,
           isLoading: true,
         ),
         error: (error, stack) => this._performanceFallback(
           message: 'Unable to load monthly production data.',
-          onRetry: widget.onRetryPerformanceProductionYtd,
+          onRetry: data.onRetryPerformanceProductionYtd,
+          showDetails: showDetails,
         ),
         data: (productionReport) {
           final points = this._monthlyComparisonPoints(
@@ -51,9 +60,10 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
           if (points.isEmpty) {
             return this._performanceFallback(
               message: 'No data found for this range.',
+              showDetails: showDetails,
               onRetry: () {
-                widget.onRetryPerformanceSalesYtd();
-                widget.onRetryPerformanceProductionYtd();
+                data.onRetryPerformanceSalesYtd();
+                data.onRetryPerformanceProductionYtd();
               },
             );
           }
@@ -67,9 +77,10 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
               monthTo: salesReport.monthTo,
               dataAsOf: salesReport.dataAsOf,
             ),
-            filter: DashboardFilterIcon(onTap: widget.onPerformanceFilter),
+            filter: DashboardFilterIcon(onTap: data.onPerformanceFilter),
             chart: DashboardMonthlyComparisonChart(points: points),
             details: DashboardMonthlyComparisonTable(points: points),
+            showDetails: showDetails,
             bottomMargin: 4,
           );
         },
@@ -80,18 +91,21 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
   Widget _performanceFallback({
     required String message,
     required VoidCallback onRetry,
+    required bool showDetails,
   }) {
+    final data = _reportDataFor(showDetails);
+    final key = showDetails ? 'performanceYtd' : 'performanceYtdChart';
     final exhausted =
-        widget.fallback.attempts('performanceYtd') >=
-        DashboardFallbackTracker.maxAttempts;
+        widget.fallback.attempts(key) >= DashboardFallbackTracker.maxAttempts;
 
     if (!exhausted) {
       this._scheduleFallback(
-        key: 'performanceYtd',
-        year: widget.performanceYtdYear,
-        month: widget.performanceYtdMonthTo,
-        monthFrom: widget.performanceYtdMonthFrom,
+        key: key,
+        year: data.performanceYtdYear,
+        month: data.performanceYtdMonthTo,
+        monthFrom: data.performanceYtdMonthFrom,
         isYtd: true,
+        onFallbackDate: data.onFallbackDate,
       );
     }
 
@@ -99,6 +113,7 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
       message: exhausted
           ? message
           : 'No data for this range. Checking previous periods...',
+      showDetails: showDetails,
       onRetry: exhausted ? onRetry : null,
     );
   }

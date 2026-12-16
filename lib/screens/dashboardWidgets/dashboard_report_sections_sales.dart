@@ -40,23 +40,26 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
     );
   }
 
-  Widget _salesOverview() {
+  Widget _salesOverview({required bool showDetails}) {
+    final data = _reportDataFor(showDetails);
     final reportCards = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // SALES MTD OVERALL
         _reportCard(
-          key: 'salesMtd',
+          key: showDetails ? 'salesMtd' : 'salesMtdChart',
           title: 'MTD Overall',
           subtitle: 'Daily totals',
-          async: widget.salesMtdAsync,
+          async: data.salesMtdAsync,
           getRows: (r) => r.rows,
-          onFilter: widget.onSalesMtdFilter,
-          onRetry: widget.onRetrySalesMtd,
-          year: widget.salesMtdYear,
-          month: widget.salesMtdMonth,
+          onFilter: data.onSalesMtdFilter,
+          onRetry: data.onRetrySalesMtd,
+          onFallbackDate: data.onFallbackDate,
+          year: data.salesMtdYear,
+          month: data.salesMtdMonth,
           monthFrom: 1,
           isYtd: false,
+          showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) {
             final points = salesMtdPoints(r.rows, r.days);
 
@@ -64,11 +67,12 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
               title: 'MTD Overall',
               subtitle: 'Daily totals',
               bottomMargin: bottomMargin,
+              showDetails: showDetails,
               dateRange: _mtdDateRange(
                 dateFrom: r.dateFrom,
                 dateTo: r.dateTo,
-                year: widget.salesMtdYear,
-                month: widget.salesMtdMonth,
+                year: data.salesMtdYear,
+                month: data.salesMtdMonth,
                 dataAsOf: r.dataAsOf,
               ),
               filter: filter,
@@ -81,11 +85,14 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
                 height: widget.chartHeight,
                 totalLabel: 'Month Grand Total (PCS)',
                 pointWidth: 32,
+                showColumns: true,
+                tooltipLabelPrefix: _DashboardReportSectionsState
+                    ._monthLabels[data.salesMtdMonth - 1],
               ),
               details: _salesMtdPeriodTable(
                 r.rows,
                 key: ValueKey(
-                  'sales-mtd-${widget.salesMtdYear}-${widget.salesMtdMonth}',
+                  'sales-mtd-${data.salesMtdYear}-${data.salesMtdMonth}',
                 ),
               ),
             );
@@ -94,27 +101,30 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
 
         // SALES MTD BY SKU
         _reportCard(
-          key: 'salesMtdSku',
+          key: showDetails ? 'salesMtdSku' : 'salesMtdSkuChart',
           title: 'MTD by SKU',
           subtitle: 'Products ranked by total pieces',
-          async: widget.salesMtdSkuAsync,
+          async: data.salesMtdSkuAsync,
           getRows: (r) => r.rows,
-          onFilter: widget.onSalesMtdSkuFilter,
-          onRetry: widget.onRetrySalesMtdSku,
-          year: widget.salesMtdSkuYear,
-          month: widget.salesMtdSkuMonth,
+          onFilter: data.onSalesMtdSkuFilter,
+          onRetry: data.onRetrySalesMtdSku,
+          onFallbackDate: data.onFallbackDate,
+          year: data.salesMtdSkuYear,
+          month: data.salesMtdSkuMonth,
           monthFrom: 1,
           isYtd: false,
-          isLast: true,
+          showDetails: showDetails,
+          isLast: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
             subtitle: 'Products ranked by total pieces',
             bottomMargin: bottomMargin,
+            showDetails: showDetails,
             dateRange: _mtdDateRange(
               dateFrom: r.dateFrom,
               dateTo: r.dateTo,
-              year: widget.salesMtdSkuYear,
-              month: widget.salesMtdSkuMonth,
+              year: data.salesMtdSkuYear,
+              month: data.salesMtdSkuMonth,
               dataAsOf: r.dataAsOf,
             ),
             filter: filter,
@@ -125,17 +135,19 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
 
         // SALES YTD OVERALL
         _reportCard(
-          key: 'salesYtd',
+          key: showDetails ? 'salesYtd' : 'salesYtdChart',
           title: 'YTD Overall',
           subtitle: 'Monthly totals',
-          async: widget.salesYtdAsync,
+          async: data.salesYtdAsync,
           getRows: (r) => r.rows,
-          onFilter: widget.onSalesYtdFilter,
-          onRetry: widget.onRetrySalesYtd,
-          year: widget.salesYtdYear,
-          month: widget.salesYtdMonthTo,
-          monthFrom: widget.salesYtdMonthFrom,
+          onFilter: data.onSalesYtdFilter,
+          onRetry: data.onRetrySalesYtd,
+          onFallbackDate: data.onFallbackDate,
+          year: data.salesYtdYear,
+          month: data.salesYtdMonthTo,
+          monthFrom: data.salesYtdMonthFrom,
           isYtd: true,
+          showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) {
             final points = salesYtdPoints(r.rows);
             final totalPacks = r.rows.fold<double>(
@@ -152,6 +164,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
               title: 'YTD Overall',
               subtitle: 'Monthly totals',
               bottomMargin: bottomMargin,
+              showDetails: showDetails,
               dateRange: _ytdDateRange(
                 year: r.year,
                 monthFrom: r.monthFrom,
@@ -193,21 +206,24 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
 
         // SALES YTD BY SKU
         _reportCard(
-          key: 'salesYtdSku',
+          key: showDetails ? 'salesYtdSku' : 'salesYtdSkuChart',
           title: 'YTD by SKU',
           subtitle: 'Products ranked by total pieces',
-          async: widget.salesYtdSkuAsync,
+          async: data.salesYtdSkuAsync,
           getRows: (r) => r.rows,
-          onFilter: widget.onSalesYtdSkuFilter,
-          onRetry: widget.onRetrySalesYtdSku,
-          year: widget.salesYtdSkuYear,
-          month: widget.salesYtdSkuMonthTo,
-          monthFrom: widget.salesYtdSkuMonthFrom,
+          onFilter: data.onSalesYtdSkuFilter,
+          onRetry: data.onRetrySalesYtdSku,
+          onFallbackDate: data.onFallbackDate,
+          year: data.salesYtdSkuYear,
+          month: data.salesYtdSkuMonthTo,
+          monthFrom: data.salesYtdSkuMonthFrom,
           isYtd: true,
+          showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'YTD by SKU',
             subtitle: 'Products ranked by total pieces',
             bottomMargin: bottomMargin,
+            showDetails: showDetails,
             dateRange: _ytdDateRange(
               year: r.year,
               monthFrom: r.monthFrom,

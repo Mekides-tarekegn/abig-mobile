@@ -18,18 +18,12 @@ class _DashboardMonthlyComparisonChartState
   int _selectedIndex = -1;
 
   @override
-  void initState() {
-    super.initState();
-    _selectedIndex = widget.points.length - 1;
-  }
-
-  @override
   void didUpdateWidget(covariant DashboardMonthlyComparisonChart oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.points.isEmpty) {
       _selectedIndex = -1;
-    } else if (_selectedIndex < 0 || _selectedIndex >= widget.points.length) {
-      _selectedIndex = widget.points.length - 1;
+    } else if (_selectedIndex >= widget.points.length) {
+      _selectedIndex = -1;
     }
   }
 
@@ -68,89 +62,145 @@ class _DashboardMonthlyComparisonChartState
                   ? constraints.maxWidth
                   : contentWidth;
               final barAreaHeight = constraints.maxHeight - 30;
+              final tooltipHeight = 78.0;
 
               return SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: SizedBox(
                   width: chartWidth,
                   height: constraints.maxHeight,
-                  child: Row(
-                    children: List.generate(widget.points.length, (index) {
-                      final point = widget.points[index];
+                  child: Stack(
+                    children: [
+                      Row(
+                        children: List.generate(widget.points.length, (index) {
+                          final point = widget.points[index];
 
-                      return Expanded(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            setState(() => _selectedIndex = index);
-                          },
-                          child: Container(
-                            decoration: index == _selectedIndex
-                                ? BoxDecoration(
-                                    color: const Color(0xFFF3F6FA),
-                                    borderRadius: BorderRadius.circular(6),
-                                  )
-                                : null,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 1,
-                              ),
-                              child: Column(
-                                children: [
-                                  Expanded(
-                                    child: Align(
-                                      alignment: Alignment.bottomCenter,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        children: [
-                                          _bar(
-                                            point.salesValue,
-                                            scale,
-                                            barAreaHeight,
-                                            _salesColor,
-                                          ),
-                                          const SizedBox(width: 3),
-                                          _bar(
-                                            point.productionValue,
-                                            scale,
-                                            barAreaHeight,
-                                            _productionColor,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
+                          return Expanded(
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                setState(() => _selectedIndex = index);
+                              },
+                              child: Container(
+                                decoration: index == _selectedIndex
+                                    ? BoxDecoration(
+                                        color: const Color(0xFFF3F6FA),
+                                        borderRadius: BorderRadius.circular(6),
+                                      )
+                                    : null,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 1,
                                   ),
-                                  const SizedBox(height: 6),
-                                  SizedBox(
-                                    height: 24,
-                                    child: Text(
-                                      point.axisLabel,
-                                      textAlign: TextAlign.center,
-                                      maxLines: 2,
-                                      style: const TextStyle(
-                                        fontSize: 9,
-                                        height: 1.1,
-                                        color: _dashboardMuted,
+                                  child: Column(
+                                    children: [
+                                      Expanded(
+                                        child: Align(
+                                          alignment: Alignment.bottomCenter,
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.end,
+                                            children: [
+                                              _bar(
+                                                point.salesValue,
+                                                scale,
+                                                barAreaHeight,
+                                                _salesColor,
+                                              ),
+                                              const SizedBox(width: 3),
+                                              _bar(
+                                                point.productionValue,
+                                                scale,
+                                                barAreaHeight,
+                                                _productionColor,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                      const SizedBox(height: 6),
+                                      SizedBox(
+                                        height: 24,
+                                        child: Text(
+                                          point.axisLabel,
+                                          textAlign: TextAlign.center,
+                                          maxLines: 2,
+                                          style: const TextStyle(
+                                            fontSize: 9,
+                                            height: 1.1,
+                                            color: _dashboardMuted,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
-                          ),
+                          );
+                        }),
+                      ),
+                      if (_selectedIndex >= 0)
+                        Builder(
+                          builder: (context) {
+                            final point = widget.points[_selectedIndex];
+                            final centerX =
+                                chartWidth *
+                                (_selectedIndex + 0.5) /
+                                widget.points.length;
+                            final tooltipWidth = chartWidth < 168
+                                ? chartWidth - 8
+                                : 160.0;
+                            final value =
+                                [point.salesValue, point.productionValue]
+                                    .where((value) => value.isFinite)
+                                    .fold<double>(
+                                      0,
+                                      (maximum, value) =>
+                                          value > maximum ? value : maximum,
+                                    );
+                            final tooltipTop =
+                                (barAreaHeight -
+                                        barAreaHeight * value / scale -
+                                        tooltipHeight -
+                                        8)
+                                    .clamp(
+                                      4.0,
+                                      constraints.maxHeight - tooltipHeight - 4,
+                                    )
+                                    .toDouble();
+
+                            return Stack(
+                              children: [
+                                Positioned(
+                                  left: centerX,
+                                  top: 0,
+                                  height: barAreaHeight,
+                                  child: Container(
+                                    width: 1,
+                                    color: const Color(0x662878C7),
+                                  ),
+                                ),
+                                Positioned(
+                                  left: (centerX - tooltipWidth / 2)
+                                      .clamp(4.0, chartWidth - tooltipWidth - 4)
+                                      .toDouble(),
+                                  top: tooltipTop,
+                                  width: tooltipWidth,
+                                  child: _selectedMonthCard(point),
+                                ),
+                              ],
+                            );
+                          },
                         ),
-                      );
-                    }),
+                    ],
                   ),
                 ),
               );
             },
           ),
         ),
-        if (_selectedIndex >= 0)
-          _selectedMonthCard(widget.points[_selectedIndex]),
       ],
     );
   }
@@ -197,12 +247,18 @@ class _DashboardMonthlyComparisonChartState
 
   Widget _selectedMonthCard(DashboardMonthlyComparisonPoint point) {
     return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F7FB),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: const Color(0xFFE0E6EF)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,14 +266,14 @@ class _DashboardMonthlyComparisonChartState
           Text(
             point.monthLabel,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.bold,
               color: _dashboardText,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 5),
           _valueRow(_salesColor, 'Sales', point.salesValue),
-          const SizedBox(height: 6),
+          const SizedBox(height: 3),
           _valueRow(_productionColor, 'Production', point.productionValue),
         ],
       ),
@@ -236,16 +292,15 @@ class _DashboardMonthlyComparisonChartState
           ),
         ),
         const SizedBox(width: 7),
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 11, color: _dashboardMuted),
-          ),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 10, color: _dashboardMuted),
         ),
+        const SizedBox(width: 6),
         Text(
           '${_formatNumber(value)} pcs',
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 10,
             fontWeight: FontWeight.bold,
             color: color,
           ),

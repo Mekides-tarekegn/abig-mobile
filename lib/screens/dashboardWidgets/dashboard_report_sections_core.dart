@@ -1,7 +1,14 @@
 part of 'dashboard_report_sections.dart';
 
+enum _DashboardChartGroup { sales, production, performance }
+
 mixin _DashboardReportSectionsTabs on State<DashboardReportSections> {
   int _selectedOverview = 0;
+  final Set<_DashboardChartGroup> _selectedDashboardChartGroups = {
+    _DashboardChartGroup.sales,
+    _DashboardChartGroup.production,
+    _DashboardChartGroup.performance,
+  };
 
   Widget _overviewTab({
     required String title,
@@ -63,8 +70,8 @@ mixin _DashboardReportSectionsTabs on State<DashboardReportSections> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _overviewTab(
-              title: 'Sales',
-              icon: Icons.trending_up,
+              title: 'Dashboard',
+              icon: Icons.dashboard_outlined,
               selected: _selectedOverview == 0,
               onTap: () {
                 setState(() => _selectedOverview = 0);
@@ -72,8 +79,8 @@ mixin _DashboardReportSectionsTabs on State<DashboardReportSections> {
             ),
             const SizedBox(width: 8),
             _overviewTab(
-              title: 'Production',
-              icon: Icons.factory_outlined,
+              title: 'Sales',
+              icon: Icons.trending_up,
               selected: _selectedOverview == 1,
               onTap: () {
                 setState(() => _selectedOverview = 1);
@@ -81,11 +88,20 @@ mixin _DashboardReportSectionsTabs on State<DashboardReportSections> {
             ),
             const SizedBox(width: 8),
             _overviewTab(
-              title: 'Performance',
-              icon: Icons.bar_chart_rounded,
+              title: 'Production',
+              icon: Icons.factory_outlined,
               selected: _selectedOverview == 2,
               onTap: () {
                 setState(() => _selectedOverview = 2);
+              },
+            ),
+            const SizedBox(width: 8),
+            _overviewTab(
+              title: 'Performance',
+              icon: Icons.bar_chart_rounded,
+              selected: _selectedOverview == 3,
+              onTap: () {
+                setState(() => _selectedOverview = 3);
               },
             ),
           ],
@@ -166,6 +182,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
     required int month,
     required int monthFrom,
     required bool isYtd,
+    required void Function(String key, int year, int month) onFallbackDate,
   }) {
     if (!widget.fallback.begin(key)) return;
 
@@ -184,7 +201,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
       );
 
       if (nextDate != null) {
-        widget.onFallbackDate(key, nextDate.year, nextDate.month);
+        onFallbackDate(key, nextDate.year, nextDate.month);
       }
 
       widget.fallback.finish(key);
@@ -205,10 +222,12 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
     buildCard,
     required void Function(LayerLink, Rect) onFilter,
     required VoidCallback onRetry,
+    required void Function(String key, int year, int month) onFallbackDate,
     required int year,
     required int month,
     required int monthFrom,
     required bool isYtd,
+    required bool showDetails,
     bool isLast = false,
   }) {
     final filter = DashboardFilterIcon(onTap: onFilter);
@@ -220,6 +239,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
         subtitle: subtitle,
         filter: filter,
         bottomMargin: bottomMargin,
+        showDetails: showDetails,
         chart: const DashboardEmptyState(isLoading: true),
         details: const DashboardEmptyState(
           message: 'Report details are loading.',
@@ -238,6 +258,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
             month: month,
             monthFrom: monthFrom,
             isYtd: isYtd,
+            onFallbackDate: onFallbackDate,
           );
         }
 
@@ -246,6 +267,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
           subtitle: subtitle,
           filter: filter,
           bottomMargin: bottomMargin,
+          showDetails: showDetails,
           chart: DashboardEmptyState(
             message: exhausted
                 ? 'No data found in the previous 12 periods.'
@@ -275,6 +297,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
               month: month,
               monthFrom: monthFrom,
               isYtd: isYtd,
+              onFallbackDate: onFallbackDate,
             );
           }
 
@@ -283,6 +306,7 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
             subtitle: subtitle,
             filter: filter,
             bottomMargin: bottomMargin,
+            showDetails: showDetails,
             chart: DashboardEmptyState(
               message: exhausted
                   ? 'No data found in the previous 12 periods.'

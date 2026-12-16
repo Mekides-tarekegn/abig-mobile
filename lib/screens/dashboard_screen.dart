@@ -151,6 +151,91 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       ),
     );
 
+    final salesMtdChartAsync = ref.watch(
+      salesMtdProvider(
+        SalesMtdParams(year: _chartSalesMtdYear, month: _chartSalesMtdMonth),
+      ),
+    );
+    final salesMtdSkuChartAsync = ref.watch(
+      salesMtdSkuProvider(
+        SalesMtdParams(
+          year: _chartSalesMtdSkuYear,
+          month: _chartSalesMtdSkuMonth,
+        ),
+      ),
+    );
+    final salesYtdChartAsync = ref.watch(
+      salesYtdProvider(
+        SalesYtdParams(
+          year: _chartSalesYtdYear,
+          monthFrom: _chartSalesYtdMonthFrom,
+          monthTo: _chartSalesYtdMonthTo,
+        ),
+      ),
+    );
+    final salesYtdSkuChartAsync = ref.watch(
+      salesYtdSkuProvider(
+        SalesYtdParams(
+          year: _chartSalesYtdSkuYear,
+          monthFrom: _chartSalesYtdSkuMonthFrom,
+          monthTo: _chartSalesYtdSkuMonthTo,
+        ),
+      ),
+    );
+    final performanceSalesYtdChartAsync = ref.watch(
+      salesYtdProvider(
+        SalesYtdParams(
+          year: _chartPerformanceYtdYear,
+          monthFrom: _chartPerformanceYtdMonthFrom,
+          monthTo: _chartPerformanceYtdMonthTo,
+        ),
+      ),
+    );
+
+    final productionMtdChartAsync = ref.watch(
+      productionMtdProvider(
+        MtdReportFilter(
+          year: _chartProductionMtdYear,
+          month: _chartProductionMtdMonth,
+        ),
+      ),
+    );
+    final productionMtdSkuChartAsync = ref.watch(
+      productionMtdBySkuProvider(
+        MtdReportFilter(
+          year: _chartProductionMtdSkuYear,
+          month: _chartProductionMtdSkuMonth,
+        ),
+      ),
+    );
+    final productionYtdChartAsync = ref.watch(
+      productionYtdProvider(
+        YtdReportFilter(
+          year: _chartProductionYtdYear,
+          monthFrom: _chartProductionYtdMonthFrom,
+          monthTo: _chartProductionYtdMonthTo,
+        ),
+      ),
+    );
+    final productionYtdSkuChartAsync = ref.watch(
+      productionYtdBySkuProvider(
+        YtdReportFilter(
+          year: _chartProductionYtdSkuYear,
+          monthFrom: _chartProductionYtdSkuMonthFrom,
+          monthTo: _chartProductionYtdSkuMonthTo,
+        ),
+      ),
+    );
+    final performanceProductionYtdChartAsync = ref.watch(
+      productionYtdProvider(
+        YtdReportFilter(
+          year: _chartPerformanceYtdYear,
+          monthFrom: _chartPerformanceYtdMonthFrom,
+          monthTo: _chartPerformanceYtdMonthTo,
+        ),
+      ),
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Color(0xFF4C9B48),
@@ -350,79 +435,137 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     child: DashboardReportSections(
                       fallback: _fallback,
                       chartHeight: chartHeight,
-
-                      salesMtdAsync: salesMtdAsync,
-                      salesMtdSkuAsync: salesMtdSkuAsync,
-                      salesYtdAsync: salesYtdAsync,
-                      salesYtdSkuAsync: salesYtdSkuAsync,
-                      performanceSalesYtdAsync: performanceSalesYtdAsync,
-
-                      productionMtdAsync: productionMtdAsync,
-                      productionMtdSkuAsync: productionMtdSkuAsync,
-                      productionYtdAsync: productionYtdAsync,
-                      productionYtdSkuAsync: productionYtdSkuAsync,
-                      performanceProductionYtdAsync:
-                          performanceProductionYtdAsync,
-
+                      tableData: DashboardReportViewData(
+                        salesMtdAsync: salesMtdAsync,
+                        salesMtdSkuAsync: salesMtdSkuAsync,
+                        salesYtdAsync: salesYtdAsync,
+                        salesYtdSkuAsync: salesYtdSkuAsync,
+                        performanceSalesYtdAsync: performanceSalesYtdAsync,
+                        productionMtdAsync: productionMtdAsync,
+                        productionMtdSkuAsync: productionMtdSkuAsync,
+                        productionYtdAsync: productionYtdAsync,
+                        productionYtdSkuAsync: productionYtdSkuAsync,
+                        performanceProductionYtdAsync:
+                            performanceProductionYtdAsync,
+                        salesMtdYear: _salesMtdYear,
+                        salesMtdMonth: _salesMtdMonth,
+                        salesMtdSkuYear: _salesMtdSkuYear,
+                        salesMtdSkuMonth: _salesMtdSkuMonth,
+                        salesYtdYear: _salesYtdYear,
+                        salesYtdMonthFrom: _salesYtdMonthFrom,
+                        salesYtdMonthTo: _salesYtdMonthTo,
+                        salesYtdSkuYear: _salesYtdSkuYear,
+                        salesYtdSkuMonthFrom: _salesYtdSkuMonthFrom,
+                        salesYtdSkuMonthTo: _salesYtdSkuMonthTo,
+                        productionMtdYear: _productionMtdYear,
+                        productionMtdMonth: _productionMtdMonth,
+                        productionMtdSkuYear: _productionMtdSkuYear,
+                        productionMtdSkuMonth: _productionMtdSkuMonth,
+                        productionYtdYear: _productionYtdYear,
+                        productionYtdMonthFrom: _productionYtdMonthFrom,
+                        productionYtdMonthTo: _productionYtdMonthTo,
+                        productionYtdSkuYear: _productionYtdSkuYear,
+                        productionYtdSkuMonthFrom: _productionYtdSkuMonthFrom,
+                        productionYtdSkuMonthTo: _productionYtdSkuMonthTo,
+                        performanceYtdYear: _performanceYtdYear,
+                        performanceYtdMonthFrom: _performanceYtdMonthFrom,
+                        performanceYtdMonthTo: _performanceYtdMonthTo,
+                        onSalesMtdFilter: _showSalesMtdFilter,
+                        onSalesMtdSkuFilter: _showSalesMtdSkuFilter,
+                        onSalesYtdFilter: _showSalesYtdFilter,
+                        onSalesYtdSkuFilter: _showSalesYtdSkuFilter,
+                        onProductionMtdFilter: _showProductionMtdFilter,
+                        onProductionMtdSkuFilter: _showProductionMtdSkuFilter,
+                        onProductionYtdFilter: _showProductionYtdFilter,
+                        onProductionYtdSkuFilter: _showProductionYtdSkuFilter,
+                        onPerformanceFilter: _showPerformanceYtdFilter,
+                        onFallbackDate: _onFallbackDate,
+                        onRetrySalesMtd: () => _retrySalesMtd(),
+                        onRetrySalesMtdSku: () => _retrySalesMtdSku(),
+                        onRetrySalesYtd: () => _retrySalesYtd(),
+                        onRetrySalesYtdSku: () => _retrySalesYtdSku(),
+                        onRetryProductionMtd: () => _retryProductionMtd(),
+                        onRetryProductionMtdSku: () => _retryProductionMtdSku(),
+                        onRetryProductionYtd: () => _retryProductionYtd(),
+                        onRetryProductionYtdSku: () => _retryProductionYtdSku(),
+                        onRetryPerformanceSalesYtd: () =>
+                            _retryPerformanceSalesYtd(),
+                        onRetryPerformanceProductionYtd: () =>
+                            _retryPerformanceProductionYtd(),
+                      ),
+                      chartData: DashboardReportViewData(
+                        salesMtdAsync: salesMtdChartAsync,
+                        salesMtdSkuAsync: salesMtdSkuChartAsync,
+                        salesYtdAsync: salesYtdChartAsync,
+                        salesYtdSkuAsync: salesYtdSkuChartAsync,
+                        performanceSalesYtdAsync: performanceSalesYtdChartAsync,
+                        productionMtdAsync: productionMtdChartAsync,
+                        productionMtdSkuAsync: productionMtdSkuChartAsync,
+                        productionYtdAsync: productionYtdChartAsync,
+                        productionYtdSkuAsync: productionYtdSkuChartAsync,
+                        performanceProductionYtdAsync:
+                            performanceProductionYtdChartAsync,
+                        salesMtdYear: _chartSalesMtdYear,
+                        salesMtdMonth: _chartSalesMtdMonth,
+                        salesMtdSkuYear: _chartSalesMtdSkuYear,
+                        salesMtdSkuMonth: _chartSalesMtdSkuMonth,
+                        salesYtdYear: _chartSalesYtdYear,
+                        salesYtdMonthFrom: _chartSalesYtdMonthFrom,
+                        salesYtdMonthTo: _chartSalesYtdMonthTo,
+                        salesYtdSkuYear: _chartSalesYtdSkuYear,
+                        salesYtdSkuMonthFrom: _chartSalesYtdSkuMonthFrom,
+                        salesYtdSkuMonthTo: _chartSalesYtdSkuMonthTo,
+                        productionMtdYear: _chartProductionMtdYear,
+                        productionMtdMonth: _chartProductionMtdMonth,
+                        productionMtdSkuYear: _chartProductionMtdSkuYear,
+                        productionMtdSkuMonth: _chartProductionMtdSkuMonth,
+                        productionYtdYear: _chartProductionYtdYear,
+                        productionYtdMonthFrom: _chartProductionYtdMonthFrom,
+                        productionYtdMonthTo: _chartProductionYtdMonthTo,
+                        productionYtdSkuYear: _chartProductionYtdSkuYear,
+                        productionYtdSkuMonthFrom:
+                            _chartProductionYtdSkuMonthFrom,
+                        productionYtdSkuMonthTo: _chartProductionYtdSkuMonthTo,
+                        performanceYtdYear: _chartPerformanceYtdYear,
+                        performanceYtdMonthFrom: _chartPerformanceYtdMonthFrom,
+                        performanceYtdMonthTo: _chartPerformanceYtdMonthTo,
+                        onSalesMtdFilter: _showChartSalesMtdFilter,
+                        onSalesMtdSkuFilter: _showChartSalesMtdSkuFilter,
+                        onSalesYtdFilter: _showChartSalesYtdFilter,
+                        onSalesYtdSkuFilter: _showChartSalesYtdSkuFilter,
+                        onProductionMtdFilter: _showChartProductionMtdFilter,
+                        onProductionMtdSkuFilter:
+                            _showChartProductionMtdSkuFilter,
+                        onProductionYtdFilter: _showChartProductionYtdFilter,
+                        onProductionYtdSkuFilter:
+                            _showChartProductionYtdSkuFilter,
+                        onPerformanceFilter: _showChartPerformanceYtdFilter,
+                        onFallbackDate: _onFallbackDate,
+                        onRetrySalesMtd: () => _retrySalesMtd(forCharts: true),
+                        onRetrySalesMtdSku: () =>
+                            _retrySalesMtdSku(forCharts: true),
+                        onRetrySalesYtd: () => _retrySalesYtd(forCharts: true),
+                        onRetrySalesYtdSku: () =>
+                            _retrySalesYtdSku(forCharts: true),
+                        onRetryProductionMtd: () =>
+                            _retryProductionMtd(forCharts: true),
+                        onRetryProductionMtdSku: () =>
+                            _retryProductionMtdSku(forCharts: true),
+                        onRetryProductionYtd: () =>
+                            _retryProductionYtd(forCharts: true),
+                        onRetryProductionYtdSku: () =>
+                            _retryProductionYtdSku(forCharts: true),
+                        onRetryPerformanceSalesYtd: () =>
+                            _retryPerformanceSalesYtd(forCharts: true),
+                        onRetryPerformanceProductionYtd: () =>
+                            _retryPerformanceProductionYtd(forCharts: true),
+                      ),
                       salesMtdOverallSkuAsync: salesMtdOverallSkuAsync,
                       salesYtdOverallSkuAsync: salesYtdOverallSkuAsync,
                       productionMtdOverallSkuAsync:
                           productionMtdOverallSkuAsync,
                       productionYtdOverallSkuAsync:
                           productionYtdOverallSkuAsync,
-
-                      salesMtdYear: _salesMtdYear,
-                      salesMtdMonth: _salesMtdMonth,
-                      salesMtdSkuYear: _salesMtdSkuYear,
-                      salesMtdSkuMonth: _salesMtdSkuMonth,
-
-                      salesYtdYear: _salesYtdYear,
-                      salesYtdMonthFrom: _salesYtdMonthFrom,
-                      salesYtdMonthTo: _salesYtdMonthTo,
-                      salesYtdSkuYear: _salesYtdSkuYear,
-                      salesYtdSkuMonthFrom: _salesYtdSkuMonthFrom,
-                      salesYtdSkuMonthTo: _salesYtdSkuMonthTo,
-
-                      productionMtdYear: _productionMtdYear,
-                      productionMtdMonth: _productionMtdMonth,
-                      productionMtdSkuYear: _productionMtdSkuYear,
-                      productionMtdSkuMonth: _productionMtdSkuMonth,
-
-                      productionYtdYear: _productionYtdYear,
-                      productionYtdMonthFrom: _productionYtdMonthFrom,
-                      productionYtdMonthTo: _productionYtdMonthTo,
-                      productionYtdSkuYear: _productionYtdSkuYear,
-                      productionYtdSkuMonthFrom: _productionYtdSkuMonthFrom,
-                      productionYtdSkuMonthTo: _productionYtdSkuMonthTo,
-                      performanceYtdYear: _performanceYtdYear,
-                      performanceYtdMonthFrom: _performanceYtdMonthFrom,
-                      performanceYtdMonthTo: _performanceYtdMonthTo,
-
-                      onSalesMtdFilter: _showSalesMtdFilter,
-                      onSalesMtdSkuFilter: _showSalesMtdSkuFilter,
-                      onSalesYtdFilter: _showSalesYtdFilter,
-                      onSalesYtdSkuFilter: _showSalesYtdSkuFilter,
-
-                      onProductionMtdFilter: _showProductionMtdFilter,
-                      onProductionMtdSkuFilter: _showProductionMtdSkuFilter,
-                      onProductionYtdFilter: _showProductionYtdFilter,
-                      onProductionYtdSkuFilter: _showProductionYtdSkuFilter,
-                      onPerformanceFilter: _showPerformanceYtdFilter,
-
-                      onFallbackDate: _onFallbackDate,
-
-                      onRetrySalesMtd: _retrySalesMtd,
-                      onRetrySalesMtdSku: _retrySalesMtdSku,
-                      onRetrySalesYtd: _retrySalesYtd,
-                      onRetrySalesYtdSku: _retrySalesYtdSku,
-
-                      onRetryProductionMtd: _retryProductionMtd,
-                      onRetryProductionMtdSku: _retryProductionMtdSku,
-                      onRetryProductionYtd: _retryProductionYtd,
-                      onRetryProductionYtdSku: _retryProductionYtdSku,
-                      onRetryPerformanceSalesYtd: _retryPerformanceSalesYtd,
-                      onRetryPerformanceProductionYtd:
-                          _retryPerformanceProductionYtd,
 
                       onSalesYtdDetailMonthSelected:
                           _onSalesYtdDetailMonthSelected,

@@ -201,7 +201,7 @@ class DashboardSkuPoint {
 // DASHBOARD REPORT CARD
 // ============================================
 
-class DashboardReportCard extends StatefulWidget {
+class DashboardReportCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final String? dateRange;
@@ -209,6 +209,7 @@ class DashboardReportCard extends StatefulWidget {
   final Widget details;
   final Widget? filter;
   final double bottomMargin;
+  final bool showDetails;
 
   const DashboardReportCard({
     super.key,
@@ -219,19 +220,13 @@ class DashboardReportCard extends StatefulWidget {
     required this.details,
     this.filter,
     this.bottomMargin = 14,
+    this.showDetails = false,
   });
-
-  @override
-  State<DashboardReportCard> createState() => _DashboardReportCardState();
-}
-
-class _DashboardReportCardState extends State<DashboardReportCard> {
-  bool _showDetails = false;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: widget.bottomMargin),
+      margin: EdgeInsets.only(bottom: bottomMargin),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -256,7 +251,7 @@ class _DashboardReportCardState extends State<DashboardReportCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.title,
+                        title,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -265,7 +260,7 @@ class _DashboardReportCardState extends State<DashboardReportCard> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        widget.subtitle,
+                        subtitle,
                         style: const TextStyle(
                           fontSize: 11,
                           color: _dashboardMuted,
@@ -275,69 +270,25 @@ class _DashboardReportCardState extends State<DashboardReportCard> {
                   ),
                 ),
 
-                if (widget.filter != null) ...[
-                  widget.filter!,
-                  const SizedBox(width: 6),
-                ],
-
-                InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () {
-                    setState(() {
-                      _showDetails = !_showDetails;
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0F5EF),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _showDetails
-                              ? Icons.bar_chart_rounded
-                              : Icons.table_rows_rounded,
-                          size: 14,
-                          color: _dashboardGreen,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          _showDetails ? 'View Chart' : 'View Details',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: _dashboardGreen,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                if (filter != null) ...[filter!, const SizedBox(width: 6)],
               ],
             ),
             const SizedBox(height: 12),
             AnimatedSize(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
-              child: _showDetails
-                  ? widget.details
+              child: showDetails
+                  ? details
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        widget.chart,
-                        if (widget.dateRange != null &&
-                            widget.dateRange!.isNotEmpty) ...[
+                        chart,
+                        if (dateRange != null && dateRange!.isNotEmpty) ...[
                           const SizedBox(height: 5),
                           Align(
                             alignment: Alignment.centerRight,
                             child: Text(
-                              'Data as of: ${widget.dateRange}',
+                              'Data as of: $dateRange',
                               style: const TextStyle(
                                 fontSize: 10,
                                 color: _dashboardMuted,

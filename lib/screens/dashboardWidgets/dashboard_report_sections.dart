@@ -15,11 +15,8 @@ part 'dashboard_report_sections_sales.dart';
 part 'dashboard_report_sections_production.dart';
 part 'dashboard_report_sections_performance.dart';
 
-class DashboardReportSections extends StatefulWidget {
-  const DashboardReportSections({
-    super.key,
-    required this.fallback,
-    required this.chartHeight,
+class DashboardReportViewData {
+  const DashboardReportViewData({
     required this.salesMtdAsync,
     required this.salesMtdSkuAsync,
     required this.salesYtdAsync,
@@ -73,6 +70,73 @@ class DashboardReportSections extends StatefulWidget {
     required this.onRetryProductionYtdSku,
     required this.onRetryPerformanceSalesYtd,
     required this.onRetryPerformanceProductionYtd,
+  });
+
+  final AsyncValue<dynamic> salesMtdAsync;
+  final AsyncValue<dynamic> salesMtdSkuAsync;
+  final AsyncValue<dynamic> salesYtdAsync;
+  final AsyncValue<dynamic> salesYtdSkuAsync;
+  final AsyncValue<dynamic> performanceSalesYtdAsync;
+  final AsyncValue<dynamic> productionMtdAsync;
+  final AsyncValue<dynamic> productionMtdSkuAsync;
+  final AsyncValue<dynamic> productionYtdAsync;
+  final AsyncValue<dynamic> productionYtdSkuAsync;
+  final AsyncValue<dynamic> performanceProductionYtdAsync;
+
+  final int salesMtdYear;
+  final int salesMtdMonth;
+  final int salesMtdSkuYear;
+  final int salesMtdSkuMonth;
+  final int salesYtdYear;
+  final int salesYtdMonthFrom;
+  final int salesYtdMonthTo;
+  final int salesYtdSkuYear;
+  final int salesYtdSkuMonthFrom;
+  final int salesYtdSkuMonthTo;
+  final int productionMtdYear;
+  final int productionMtdMonth;
+  final int productionMtdSkuYear;
+  final int productionMtdSkuMonth;
+  final int productionYtdYear;
+  final int productionYtdMonthFrom;
+  final int productionYtdMonthTo;
+  final int productionYtdSkuYear;
+  final int productionYtdSkuMonthFrom;
+  final int productionYtdSkuMonthTo;
+  final int performanceYtdYear;
+  final int performanceYtdMonthFrom;
+  final int performanceYtdMonthTo;
+
+  final void Function(LayerLink, Rect) onSalesMtdFilter;
+  final void Function(LayerLink, Rect) onSalesMtdSkuFilter;
+  final void Function(LayerLink, Rect) onSalesYtdFilter;
+  final void Function(LayerLink, Rect) onSalesYtdSkuFilter;
+  final void Function(LayerLink, Rect) onProductionMtdFilter;
+  final void Function(LayerLink, Rect) onProductionMtdSkuFilter;
+  final void Function(LayerLink, Rect) onProductionYtdFilter;
+  final void Function(LayerLink, Rect) onProductionYtdSkuFilter;
+  final void Function(LayerLink, Rect) onPerformanceFilter;
+  final void Function(String key, int year, int month) onFallbackDate;
+
+  final VoidCallback onRetrySalesMtd;
+  final VoidCallback onRetrySalesMtdSku;
+  final VoidCallback onRetrySalesYtd;
+  final VoidCallback onRetrySalesYtdSku;
+  final VoidCallback onRetryProductionMtd;
+  final VoidCallback onRetryProductionMtdSku;
+  final VoidCallback onRetryProductionYtd;
+  final VoidCallback onRetryProductionYtdSku;
+  final VoidCallback onRetryPerformanceSalesYtd;
+  final VoidCallback onRetryPerformanceProductionYtd;
+}
+
+class DashboardReportSections extends StatefulWidget {
+  const DashboardReportSections({
+    super.key,
+    required this.fallback,
+    required this.chartHeight,
+    required this.chartData,
+    required this.tableData,
     // Optional legacy arguments accepted for existing callers. The expandable
     // SKU-breakdown feature has been removed and these values are unused.
     this.salesMtdOverallSkuAsync,
@@ -89,78 +153,13 @@ class DashboardReportSections extends StatefulWidget {
 
   final DashboardFallbackTracker fallback;
   final double chartHeight;
-
-  final AsyncValue<dynamic> salesMtdAsync;
-  final AsyncValue<dynamic> salesMtdSkuAsync;
-  final AsyncValue<dynamic> salesYtdAsync;
-  final AsyncValue<dynamic> salesYtdSkuAsync;
-  final AsyncValue<dynamic> performanceSalesYtdAsync;
-
-  final AsyncValue<dynamic> productionMtdAsync;
-  final AsyncValue<dynamic> productionMtdSkuAsync;
-  final AsyncValue<dynamic> productionYtdAsync;
-  final AsyncValue<dynamic> productionYtdSkuAsync;
-  final AsyncValue<dynamic> performanceProductionYtdAsync;
+  final DashboardReportViewData chartData;
+  final DashboardReportViewData tableData;
 
   final AsyncValue<dynamic>? salesYtdOverallSkuAsync;
   final AsyncValue<dynamic>? productionYtdOverallSkuAsync;
   final AsyncValue<dynamic>? salesMtdOverallSkuAsync;
   final AsyncValue<dynamic>? productionMtdOverallSkuAsync;
-
-  final int salesMtdYear;
-  final int salesMtdMonth;
-  final int salesMtdSkuYear;
-  final int salesMtdSkuMonth;
-
-  final int salesYtdYear;
-  final int salesYtdMonthFrom;
-  final int salesYtdMonthTo;
-
-  final int salesYtdSkuYear;
-  final int salesYtdSkuMonthFrom;
-  final int salesYtdSkuMonthTo;
-
-  final int productionMtdYear;
-  final int productionMtdMonth;
-  final int productionMtdSkuYear;
-  final int productionMtdSkuMonth;
-
-  final int productionYtdYear;
-  final int productionYtdMonthFrom;
-  final int productionYtdMonthTo;
-
-  final int productionYtdSkuYear;
-  final int productionYtdSkuMonthFrom;
-  final int productionYtdSkuMonthTo;
-
-  final int performanceYtdYear;
-  final int performanceYtdMonthFrom;
-  final int performanceYtdMonthTo;
-
-  final void Function(LayerLink, Rect) onSalesMtdFilter;
-  final void Function(LayerLink, Rect) onSalesMtdSkuFilter;
-  final void Function(LayerLink, Rect) onSalesYtdFilter;
-  final void Function(LayerLink, Rect) onSalesYtdSkuFilter;
-
-  final void Function(LayerLink, Rect) onProductionMtdFilter;
-  final void Function(LayerLink, Rect) onProductionMtdSkuFilter;
-  final void Function(LayerLink, Rect) onProductionYtdFilter;
-  final void Function(LayerLink, Rect) onProductionYtdSkuFilter;
-  final void Function(LayerLink, Rect) onPerformanceFilter;
-
-  final void Function(String key, int year, int month) onFallbackDate;
-
-  final VoidCallback onRetrySalesMtd;
-  final VoidCallback onRetrySalesMtdSku;
-  final VoidCallback onRetrySalesYtd;
-  final VoidCallback onRetrySalesYtdSku;
-
-  final VoidCallback onRetryProductionMtd;
-  final VoidCallback onRetryProductionMtdSku;
-  final VoidCallback onRetryProductionYtd;
-  final VoidCallback onRetryProductionYtdSku;
-  final VoidCallback onRetryPerformanceSalesYtd;
-  final VoidCallback onRetryPerformanceProductionYtd;
 
   final void Function(int year, int month)? onSalesYtdDetailMonthSelected;
   final void Function(int year, int month)? onProductionYtdDetailMonthSelected;
@@ -195,12 +194,217 @@ class _DashboardReportSectionsState extends State<DashboardReportSections>
         _overviewTabs(),
 
         if (_selectedOverview == 0)
-          _salesOverview()
+          _dashboardOverview()
         else if (_selectedOverview == 1)
-          _productionOverview()
+          _salesOverview(showDetails: true)
+        else if (_selectedOverview == 2)
+          _productionOverview(showDetails: true)
         else
-          _performanceOverview(),
+          _performanceOverview(showDetails: true),
       ],
+    );
+  }
+
+  Widget _dashboardOverview() {
+    final showSales = _selectedDashboardChartGroups.contains(
+      _DashboardChartGroup.sales,
+    );
+    final showProduction = _selectedDashboardChartGroups.contains(
+      _DashboardChartGroup.production,
+    );
+    final showPerformance = _selectedDashboardChartGroups.contains(
+      _DashboardChartGroup.performance,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showSales) ...[
+          _dashboardSectionHeading(
+            'Sales Reports',
+            trailing: _dashboardChartSelectionField(),
+          ),
+          _salesOverview(showDetails: false),
+        ],
+        if (showProduction) ...[
+          _dashboardSectionHeading(
+            'Production Reports',
+            trailing: showSales ? null : _dashboardChartSelectionField(),
+          ),
+          _productionOverview(showDetails: false),
+        ],
+        if (showPerformance) ...[
+          _dashboardSectionHeading(
+            'Performance Reports',
+            trailing: showSales || showProduction
+                ? null
+                : _dashboardChartSelectionField(),
+          ),
+          _performanceOverview(showDetails: false),
+        ],
+        if (!showSales && !showProduction && !showPerformance)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Select a report category to display its charts.',
+                    style: TextStyle(color: Color(0xFF777777)),
+                  ),
+                ),
+                _dashboardChartSelectionField(),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  DashboardReportViewData _reportDataFor(bool showDetails) =>
+      showDetails ? widget.tableData : widget.chartData;
+
+  Widget _dashboardChartSelectionField() {
+    final allSelected =
+        _selectedDashboardChartGroups.length ==
+        _DashboardChartGroup.values.length;
+    final selectedGroups = _DashboardChartGroup.values
+        .where(_selectedDashboardChartGroups.contains)
+        .map(_dashboardChartGroupLabel)
+        .toList();
+    final selectionLabel = allSelected
+        ? 'All'
+        : selectedGroups.isEmpty
+        ? 'Select category'
+        : selectedGroups.join(', ');
+
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          closeOnActivate: false,
+          onPressed: () {
+            setState(() {
+              if (allSelected) {
+                _selectedDashboardChartGroups.clear();
+              } else {
+                _selectedDashboardChartGroups
+                  ..clear()
+                  ..addAll(_DashboardChartGroup.values);
+              }
+            });
+          },
+          child: _dashboardChartMenuItem(title: 'All', selected: allSelected),
+        ),
+        for (final group in _DashboardChartGroup.values)
+          MenuItemButton(
+            closeOnActivate: false,
+            onPressed: () {
+              setState(() {
+                if (!_selectedDashboardChartGroups.add(group)) {
+                  _selectedDashboardChartGroups.remove(group);
+                }
+              });
+            },
+            child: _dashboardChartMenuItem(
+              title: _dashboardChartGroupLabel(group),
+              selected: _selectedDashboardChartGroups.contains(group),
+            ),
+          ),
+      ],
+      builder: (context, controller, child) {
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: controller.isOpen ? controller.close : controller.open,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 130, maxWidth: 175),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0xFFD8E1EA)),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.filter_list_rounded,
+                    size: 18,
+                    color: Color(0xFF1755A5),
+                  ),
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: Text(
+                      selectionLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF292524),
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    controller.isOpen
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: const Color(0xFF777777),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _dashboardChartMenuItem({
+    required String title,
+    required bool selected,
+  }) {
+    return Row(
+      children: [
+        Icon(
+          selected
+              ? Icons.check_box_rounded
+              : Icons.check_box_outline_blank_rounded,
+          size: 20,
+          color: selected ? const Color(0xFF1755A5) : const Color(0xFF777777),
+        ),
+        const SizedBox(width: 10),
+        Text(title),
+      ],
+    );
+  }
+
+  String _dashboardChartGroupLabel(_DashboardChartGroup group) {
+    return switch (group) {
+      _DashboardChartGroup.sales => 'Sales',
+      _DashboardChartGroup.production => 'Production',
+      _DashboardChartGroup.performance => 'Performance',
+    };
+  }
+
+  Widget _dashboardSectionHeading(String title, {Widget? trailing}) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0C6904),
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
     );
   }
 }

@@ -9,6 +9,8 @@ class DashboardAreaChart extends StatefulWidget {
   final double height;
   final String totalLabel;
   final double pointWidth;
+  final bool showColumns;
+  final String? tooltipLabelPrefix;
 
   const DashboardAreaChart({
     super.key,
@@ -21,6 +23,8 @@ class DashboardAreaChart extends StatefulWidget {
     this.dataAsOf,
     this.totalLabel = 'Yearly Grand Total (PCS)',
     this.pointWidth = 0,
+    this.showColumns = false,
+    this.tooltipLabelPrefix,
   });
 
   @override
@@ -110,9 +114,9 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
           Text(
             _formatNumber(yearlyTotal),
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF292524),
+              color: Color.fromARGB(255, 54, 50, 49),
             ),
           ),
 
@@ -123,7 +127,7 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF292524),
+              color: Color.fromARGB(255, 73, 70, 69),
             ),
           ),
           const SizedBox(height: 6),
@@ -190,6 +194,8 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
                               labels: widget.labels.take(count).toList(),
                               lineColor: widget.lineColor,
                               areaColor: widget.areaColor,
+                              showColumns: widget.showColumns,
+                              tooltipLabelPrefix: widget.tooltipLabelPrefix,
                               selectedIndex: selectedIndex,
                             ),
                           ),
@@ -220,6 +226,8 @@ class _SmoothAreaChartPainter extends CustomPainter {
   final List<String> labels;
   final Color lineColor;
   final Color areaColor;
+  final bool showColumns;
+  final String? tooltipLabelPrefix;
   final int? selectedIndex;
 
   _SmoothAreaChartPainter({
@@ -227,6 +235,8 @@ class _SmoothAreaChartPainter extends CustomPainter {
     required this.labels,
     required this.lineColor,
     required this.areaColor,
+    this.showColumns = false,
+    this.tooltipLabelPrefix,
     this.selectedIndex,
   });
 
@@ -256,7 +266,9 @@ class _SmoothAreaChartPainter extends CustomPainter {
     final points = <Offset>[];
 
     for (int i = 0; i < count; i++) {
-      final x = count == 1
+      final x = showColumns
+          ? left + chartWidth * (i + 0.5) / count
+          : count == 1
           ? left + chartWidth / 2
           : left + chartWidth * i / (count - 1);
 
@@ -280,35 +292,56 @@ class _SmoothAreaChartPainter extends CustomPainter {
       );
     }
 
-    // AREA
-    final linePath = _createSmoothPath(points);
+    if (showColumns) {
+      final barWidth = (chartWidth / count * 0.62).clamp(4.0, 20.0);
+      final baseline = top + chartHeight;
+      final barPaint = Paint()..color = lineColor;
 
-    final areaPath = Path.from(linePath)
-      ..lineTo(points.last.dx, top + chartHeight)
-      ..lineTo(points.first.dx, top + chartHeight)
-      ..close();
+      for (final point in points) {
+        if (point.dy >= baseline) continue;
 
-    final areaPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          areaColor.withValues(alpha: 0.25),
-          areaColor.withValues(alpha: 0.04),
-        ],
-      ).createShader(Rect.fromLTWH(left, top, chartWidth, chartHeight));
+        final barRect = RRect.fromRectAndRadius(
+          Rect.fromLTRB(
+            point.dx - barWidth / 2,
+            point.dy,
+            point.dx + barWidth / 2,
+            baseline,
+          ),
+          const Radius.circular(3),
+        );
+        canvas.drawRRect(barRect, barPaint);
+      }
+    } else {
+      // AREA
+      final linePath = _createSmoothPath(points);
 
-    canvas.drawPath(areaPath, areaPaint);
+      final areaPath = Path.from(linePath)
+        ..lineTo(points.last.dx, top + chartHeight)
+        ..lineTo(points.first.dx, top + chartHeight)
+        ..close();
 
-    // MAIN LINE
-    final linePaint = Paint()
-      ..color = lineColor
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+      final areaPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            areaColor.withValues(alpha: 0.25),
+            areaColor.withValues(alpha: 0.04),
+          ],
+        ).createShader(Rect.fromLTWH(left, top, chartWidth, chartHeight));
 
-    canvas.drawPath(linePath, linePaint);
+      canvas.drawPath(areaPath, areaPaint);
+
+      // MAIN LINE
+      final linePaint = Paint()
+        ..color = lineColor
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+
+      canvas.drawPath(linePath, linePaint);
+    }
 
     // SELECTED DATA POINTER
     if (selectedIndex != null &&
@@ -328,18 +361,20 @@ class _SmoothAreaChartPainter extends CustomPainter {
         pointerPaint,
       );
 
-      // OUTER CIRCLE
-      canvas.drawCircle(
-        point,
-        8,
-        Paint()..color = lineColor.withValues(alpha: 0.20),
-      );
+      if (!showColumns) {
+        // OUTER CIRCLE
+        canvas.drawCircle(
+          point,
+          8,
+          Paint()..color = lineColor.withValues(alpha: 0.20),
+        );
 
-      // WHITE CENTER
-      canvas.drawCircle(point, 5, Paint()..color = Colors.grey.shade50);
+        // WHITE CENTER
+        canvas.drawCircle(point, 5, Paint()..color = Colors.grey.shade50);
 
-      // INNER CIRCLE
-      canvas.drawCircle(point, 3.5, Paint()..color = lineColor);
+        // INNER CIRCLE
+        canvas.drawCircle(point, 3.5, Paint()..color = lineColor);
+      }
 
       // TOOLTIP
       _drawTooltip(
@@ -347,9 +382,11 @@ class _SmoothAreaChartPainter extends CustomPainter {
         size: size,
         point: point,
         value: chartValues[index],
-        label: _monthLabel(labels[index]),
+        label: tooltipLabelPrefix == null
+            ? _monthLabel(labels[index])
+            : '$tooltipLabelPrefix ${labels[index]}',
       );
-    } else {
+    } else if (!showColumns) {
       // LAST DATA POINT
       final lastPoint = points.last;
 
@@ -521,6 +558,8 @@ class _SmoothAreaChartPainter extends CustomPainter {
         oldDelegate.labels != labels ||
         oldDelegate.lineColor != lineColor ||
         oldDelegate.areaColor != areaColor ||
+        oldDelegate.showColumns != showColumns ||
+        oldDelegate.tooltipLabelPrefix != tooltipLabelPrefix ||
         oldDelegate.selectedIndex != selectedIndex;
   }
 }
