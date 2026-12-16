@@ -4,6 +4,7 @@ enum _DashboardChartGroup { sales, production, performance }
 
 mixin _DashboardReportSectionsTabs on State<DashboardReportSections> {
   int _selectedOverview = 0;
+  final Set<int> _visibleOverviewTabs = {0, 1, 2};
   final Set<_DashboardChartGroup> _selectedDashboardChartGroups = {
     _DashboardChartGroup.sales,
     _DashboardChartGroup.production,
@@ -20,7 +21,7 @@ mixin _DashboardReportSectionsTabs on State<DashboardReportSections> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
@@ -41,7 +42,7 @@ mixin _DashboardReportSectionsTabs on State<DashboardReportSections> {
                   ? const Color.fromARGB(255, 12, 105, 4)
                   : Colors.black54,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 4),
             Text(
               title,
               style: TextStyle(
@@ -64,50 +65,113 @@ mixin _DashboardReportSectionsTabs on State<DashboardReportSections> {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Color(0xFFE0E0E0), width: 1)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _overviewTab(
-              title: 'Dashboard',
-              icon: Icons.dashboard_outlined,
-              selected: _selectedOverview == 0,
-              onTap: () {
-                setState(() => _selectedOverview = 0);
-              },
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final index in _visibleOverviewTabs.toList()..sort())
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: _overviewTab(
+                        title: _overviewTabTitle(index),
+                        icon: _overviewTabIcon(index),
+                        selected: _selectedOverview == index,
+                        onTap: () {
+                          setState(() => _selectedOverview = index);
+                        },
+                      ),
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(width: 8),
-            _overviewTab(
-              title: 'Sales',
-              icon: Icons.trending_up,
-              selected: _selectedOverview == 1,
-              onTap: () {
-                setState(() => _selectedOverview = 1);
-              },
+          ),
+          _overviewTabMenu(),
+        ],
+      ),
+    );
+  }
+
+  Widget _overviewTabMenu() {
+    const titles = ['Dashboard', 'Sales', 'Production', 'Performance'];
+    const icons = [
+      Icons.dashboard_outlined,
+      Icons.trending_up,
+      Icons.factory_outlined,
+      Icons.bar_chart_rounded,
+    ];
+
+    return MenuAnchor(
+      menuChildren: [
+        for (var index = 0; index < titles.length; index++)
+          MenuItemButton(
+            closeOnActivate: false,
+            onPressed:
+                _visibleOverviewTabs.contains(index) &&
+                    _visibleOverviewTabs.length == 1
+                ? null
+                : () {
+                    setState(() {
+                      if (!_visibleOverviewTabs.add(index)) {
+                        _visibleOverviewTabs.remove(index);
+                        if (_selectedOverview == index) {
+                          _selectedOverview = _visibleOverviewTabs.isEmpty
+                              ? 0
+                              : _visibleOverviewTabs.first;
+                        }
+                      }
+                    });
+                  },
+            child: Row(
+              children: [
+                Icon(
+                  _visibleOverviewTabs.contains(index)
+                      ? Icons.check_box_rounded
+                      : Icons.check_box_outline_blank_rounded,
+                  size: 20,
+                  color: _visibleOverviewTabs.contains(index)
+                      ? const Color(0xFF1755A5)
+                      : const Color(0xFF777777),
+                ),
+                const SizedBox(width: 8),
+                Icon(icons[index], size: 18),
+                const SizedBox(width: 8),
+                Text(titles[index]),
+              ],
             ),
-            const SizedBox(width: 8),
-            _overviewTab(
-              title: 'Production',
-              icon: Icons.factory_outlined,
-              selected: _selectedOverview == 2,
-              onTap: () {
-                setState(() => _selectedOverview = 2);
-              },
-            ),
-            const SizedBox(width: 8),
-            _overviewTab(
-              title: 'Performance',
-              icon: Icons.bar_chart_rounded,
-              selected: _selectedOverview == 3,
-              onTap: () {
-                setState(() => _selectedOverview = 3);
-              },
-            ),
-          ],
+          ),
+      ],
+      builder: (context, controller, child) => IconButton(
+        tooltip: 'Choose visible tabs',
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+        padding: EdgeInsets.zero,
+        onPressed: controller.isOpen ? controller.close : controller.open,
+        icon: Icon(
+          controller.isOpen
+              ? Icons.arrow_drop_up_rounded
+              : Icons.arrow_drop_down_rounded,
+          size: 26,
+          color: const Color(0xFF555555),
         ),
       ),
     );
+  }
+
+  String _overviewTabTitle(int index) {
+    return const ['Dashboard', 'Sales', 'Production', 'Performance'][index];
+  }
+
+  IconData _overviewTabIcon(int index) {
+    return const [
+      Icons.dashboard_outlined,
+      Icons.trending_up,
+      Icons.factory_outlined,
+      Icons.bar_chart_rounded,
+    ][index];
   }
 }
 
