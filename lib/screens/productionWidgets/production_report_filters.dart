@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../dashboardWidgets/dashboard_fallback.dart';
+
 class ProductionReportFilters extends StatefulWidget {
   final int year;
   final int month;
@@ -55,8 +57,15 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
   ];
 
   int get _maxMonth {
-    final now = DateTime.now();
-    return _year == now.year ? now.month : 12;
+    return 12;
+  }
+
+  bool get _isAfterDemoData {
+    final selectedMonth = widget.isYtd ? _monthTo : _month;
+    final selected = DateTime(_year, selectedMonth);
+    return selected.isAfter(
+      DateTime(dashboardLastDataDate.year, dashboardLastDataDate.month),
+    );
   }
 
   @override
@@ -83,6 +92,18 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
   }
 
   void _applyFilters() {
+    if (_isAfterDemoData) {
+      widget.onYearChanged(dashboardLastDataDate.year);
+      if (widget.isYtd) {
+        widget.onMonthFromChanged(1);
+        widget.onMonthToChanged(dashboardLastDataDate.month);
+      } else {
+        widget.onMonthChanged(dashboardLastDataDate.month);
+      }
+      widget.onApply?.call();
+      return;
+    }
+
     widget.onYearChanged(_year);
 
     if (widget.isYtd) {
@@ -220,8 +241,15 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
 
   @override
   Widget build(BuildContext context) {
-    final currentYear = DateTime.now().year;
-    final years = List.generate(10, (index) => currentYear - index);
+    final nowYear = DateTime.now().year;
+    final currentYear = nowYear < dashboardLastDataDate.year
+        ? dashboardLastDataDate.year
+        : nowYear;
+    final earliestYear = dashboardLastDataDate.year - 9;
+    final years = List.generate(
+      currentYear - earliestYear + 1,
+      (index) => currentYear - index,
+    );
 
     final maxMonth = _maxMonth;
 
@@ -293,6 +321,18 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
               onChanged: (value) {
                 setState(() => _monthTo = value);
               },
+            ),
+          ],
+
+          if (_isAfterDemoData) ...[
+            const SizedBox(height: 7),
+            const Text(
+              'No data exists after Nov 4, 2026.\nThe latest available data will be shown.',
+              style: TextStyle(
+                fontSize: 10,
+                color: Colors.red,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
 

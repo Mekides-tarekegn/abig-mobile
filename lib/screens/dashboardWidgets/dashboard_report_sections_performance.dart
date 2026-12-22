@@ -112,7 +112,7 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
     return this._performancePlaceholder(
       message: exhausted
           ? message
-          : 'No data found for this range.',
+          : 'No data for this range. Checking previous periods...',
       showDetails: showDetails,
       onRetry: exhausted ? onRetry : null,
     );
