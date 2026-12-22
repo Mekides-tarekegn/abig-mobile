@@ -12,7 +12,7 @@ class DashboardDetailsTable extends StatelessWidget {
     super.key,
     required this.rows,
     this.firstColumn = 'Period',
-    this.valueColumn = 'Total pcs',
+    this.valueColumn = 'Total packs',
   });
 
   @override
@@ -94,7 +94,7 @@ class DashboardSkuDetailsTable extends StatelessWidget {
       return const _DashboardEmpty();
     }
 
-    final sorted = [...rows]..sort((a, b) => b.totalPcs.compareTo(a.totalPcs));
+    final sorted = [...rows]..sort((a, b) => b.totalPacks.compareTo(a.totalPacks));
 
     return Table(
       columnWidths: const {0: FlexColumnWidth(2.3), 1: FlexColumnWidth(1)},
@@ -104,7 +104,7 @@ class DashboardSkuDetailsTable extends StatelessWidget {
           decoration: const BoxDecoration(color: Color(0xFF696868)),
           children: [
             _cell('Item name', header: true),
-            _cell('Total pcs', header: true, right: true),
+            _cell('Total packs', header: true, right: true),
           ],
         ),
         ...sorted.asMap().entries.map((entry) {
@@ -117,7 +117,7 @@ class DashboardSkuDetailsTable extends StatelessWidget {
             ),
             children: [
               _cell(row.itemName),
-              _cell(_formatNumber(row.totalPcs), right: true),
+              _cell(_formatNumber(row.totalPacks), right: true),
             ],
           );
         }),
@@ -127,7 +127,7 @@ class DashboardSkuDetailsTable extends StatelessWidget {
             _cell('TOTAL', header: true),
             _cell(
               _formatNumber(
-                rows.fold<double>(0.0, (sum, row) => sum + row.totalPcs),
+                rows.fold<double>(0.0, (sum, row) => sum + row.totalPacks),
               ),
               header: true,
               right: true,

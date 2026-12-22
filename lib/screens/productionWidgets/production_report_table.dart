@@ -76,6 +76,14 @@ class ProductionReportTable extends StatelessWidget {
     return name.contains('total');
   }
 
+  bool _isSkuValueColumn(String column) {
+    final name = column.toLowerCase().replaceAll(' ', '').replaceAll('.', '');
+
+    return name.contains('avgpcs') ||
+        name.contains('totalpcs') ||
+        name.contains('totalpacks');
+  }
+
   @override
   Widget build(BuildContext context) {
     final skuIndex = columns.indexWhere(
@@ -231,8 +239,11 @@ class ProductionReportTable extends StatelessWidget {
                                       : index == columnCount - 1
                                       ? TextAlign.right
                                       : TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 12,
+                                  style: TextStyle(
+                                    fontSize:
+                                        _isSkuValueColumn(visibleColumns[index])
+                                        ? 10
+                                        : 12,
                                     color: cellTextColor,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -273,8 +284,13 @@ class ProductionReportTable extends StatelessWidget {
                                     ? TextAlign.right
                                     : TextAlign.center,
                                 style:
-                                    const TextStyle(
-                                      fontSize: 12,
+                                    TextStyle(
+                                      fontSize:
+                                          _isSkuValueColumn(
+                                            visibleColumns[index],
+                                          )
+                                          ? 10
+                                          : 12,
                                       fontWeight: FontWeight.bold,
                                     ).copyWith(
                                       color:

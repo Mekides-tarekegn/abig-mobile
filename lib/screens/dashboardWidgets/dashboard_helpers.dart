@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'dashboard_report_card.dart';
+import 'dashboard_pack_calculator.dart';
 
 const Color dashboardGreen = Color.fromARGB(255, 5, 75, 5);
 
@@ -110,7 +111,7 @@ List<DashboardReportPoint> salesMtdPoints(
     final day = dayFromDate(row['date']?.toString() ?? '');
     if (day < 1 || day > totals.length) continue;
 
-    totals[day - 1] += dashboardNumber(row['total_pcs']);
+    totals[day - 1] += dashboardNumber(row['total_packs']);
   }
 
   return List.generate(
@@ -130,7 +131,7 @@ List<DashboardReportPoint> productionMtdPoints(
     final day = dayFromDate(row.date.toString());
     if (day < 1 || day > totals.length) continue;
 
-    totals[day - 1] += dashboardNumber(row.totalPcs);
+    totals[day - 1] += dashboardNumber(row.totalPacks);
   }
 
   return List.generate(
@@ -150,18 +151,26 @@ int dayFromDate(String value) {
 
 List<DashboardSkuPoint> salesSkuPoints(List<dynamic> rows) {
   return rows.map((row) {
+    final packs = calculateDashboardPacks(
+      row.itemName.toString(),
+      dashboardNumber(row.totalPcs),
+    );
     return DashboardSkuPoint(
       itemName: row.itemName.toString(),
-      totalPcs: dashboardNumber(row.totalPcs),
+      totalPacks: packs ?? 0,
     );
   }).toList();
 }
 
 List<DashboardSkuPoint> productionSkuPoints(List<dynamic> rows) {
   return rows.map((row) {
+    final packs = calculateDashboardPacks(
+      row.itemName.toString(),
+      dashboardNumber(row.totalPcs),
+    );
     return DashboardSkuPoint(
       itemName: row.itemName.toString(),
-      totalPcs: dashboardNumber(row.totalPcs),
+      totalPacks: packs ?? 0,
     );
   }).toList();
 }
@@ -170,7 +179,7 @@ List<DashboardReportPoint> salesYtdPoints(List<dynamic> rows) {
   return rows.map((row) {
     return DashboardReportPoint(
       label: row.month.toString(),
-      value: dashboardNumber(row.totalPcs),
+      value: dashboardNumber(row.totalPacks),
     );
   }).toList();
 }
@@ -179,7 +188,7 @@ List<DashboardReportPoint> productionYtdPoints(List<dynamic> rows) {
   return rows.map((row) {
     return DashboardReportPoint(
       label: row.month.toString(),
-      value: dashboardNumber(row.totalPcs),
+      value: dashboardNumber(row.totalPacks),
     );
   }).toList();
 }

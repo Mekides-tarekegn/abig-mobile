@@ -21,7 +21,7 @@ class DashboardAreaChart extends StatefulWidget {
     required this.areaColor,
     required this.height,
     this.dataAsOf,
-    this.totalLabel = 'Yearly Grand Total (PCS)',
+    this.totalLabel = 'Yearly Grand Total (PACKS)',
     this.pointWidth = 0,
     this.showColumns = false,
     this.tooltipLabelPrefix,
@@ -35,20 +35,15 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
   int? selectedIndex;
 
   String _formatNumber(double value) {
-    final number = value.round().toString();
-    final buffer = StringBuffer();
-
-    for (int i = 0; i < number.length; i++) {
-      buffer.write(number[i]);
-
-      final remaining = number.length - i - 1;
-
-      if (remaining > 0 && remaining % 3 == 0) {
-        buffer.write(',');
-      }
-    }
-
-    return buffer.toString();
+    final number = value == value.roundToDouble()
+        ? value.toInt().toString()
+        : value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+    final parts = number.split('.');
+    final integerPart = parts[0].replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => ',',
+    );
+    return parts.length > 1 ? '$integerPart.${parts[1]}' : integerPart;
   }
 
   void _selectPoint(Offset position, double width) {
@@ -457,20 +452,15 @@ class _SmoothAreaChartPainter extends CustomPainter {
   }
 
   String _formatNumber(double value) {
-    final number = value.round().toString();
-    final buffer = StringBuffer();
-
-    for (int i = 0; i < number.length; i++) {
-      buffer.write(number[i]);
-
-      final remaining = number.length - i - 1;
-
-      if (remaining > 0 && remaining % 3 == 0) {
-        buffer.write(',');
-      }
-    }
-
-    return buffer.toString();
+    final number = value == value.roundToDouble()
+        ? value.toInt().toString()
+        : value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+    final parts = number.split('.');
+    final integerPart = parts[0].replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => ',',
+    );
+    return parts.length > 1 ? '$integerPart.${parts[1]}' : integerPart;
   }
 
   Path _createSmoothPath(List<Offset> points) {

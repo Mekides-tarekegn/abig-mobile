@@ -112,7 +112,7 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
     return this._performancePlaceholder(
       message: exhausted
           ? message
-          : 'No data for this range. Checking previous periods...',
+          : 'No data found for this range.',
       showDetails: showDetails,
       onRetry: exhausted ? onRetry : null,
     );
@@ -127,7 +127,7 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
       final month = this._normalizeMonthKey(row.month?.toString() ?? '');
       if (month.isEmpty) continue;
 
-      final value = dashboardNumber(row.totalPcs);
+      final value = dashboardNumber(row.totalPacks);
       salesByMonth[month] = value.isFinite ? value : 0;
     }
 
@@ -136,7 +136,7 @@ extension _DashboardReportSectionsPerformance on _DashboardReportSectionsState {
       final month = this._normalizeMonthKey(row.month?.toString() ?? '');
       if (month.isEmpty) continue;
 
-      final value = dashboardNumber(row.totalPcs);
+      final value = dashboardNumber(row.totalPacks);
       productionByMonth[month] = value.isFinite ? value : 0;
     }
 

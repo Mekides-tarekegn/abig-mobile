@@ -192,9 +192,12 @@ class DashboardExpandablePeriodTable extends StatelessWidget {
 
 class DashboardSkuPoint {
   final String itemName;
-  final double totalPcs;
+  final double totalPacks;
 
-  const DashboardSkuPoint({required this.itemName, required this.totalPcs});
+  const DashboardSkuPoint({
+    required this.itemName,
+    required this.totalPacks,
+  });
 }
 
 // ============================================

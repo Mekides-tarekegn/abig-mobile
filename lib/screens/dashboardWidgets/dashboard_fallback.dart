@@ -1,7 +1,9 @@
 final dashboardLastDataDate = DateTime(2026, 11, 7);
 
 class DashboardFallbackTracker {
-  static const int maxAttempts = 2;
+  // Date filters must return the selected period immediately. Automatic
+  // fallback to older periods can make an empty filter appear to hang.
+  static const int maxAttempts = 0;
 
   final Map<String, int> _attempts = {};
   final Set<String> _pending = {};

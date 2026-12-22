@@ -334,14 +334,14 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
           showDetails: showDetails,
           chart: DashboardEmptyState(
             message: exhausted
-                ? 'No data found in the previous 12 periods.'
+                ? 'No data found for this period.'
                 : 'Searching previous periods for available data...',
             onRetry: exhausted ? onRetry : null,
           ),
           details: DashboardEmptyState(
             message: exhausted
                 ? 'No report details are available.'
-                : 'Searching previous periods for report details...',
+                : 'No report details are available for this period.',
             onRetry: exhausted ? onRetry : null,
           ),
         );
@@ -373,14 +373,14 @@ extension _DashboardReportSectionsCore on _DashboardReportSectionsState {
             showDetails: showDetails,
             chart: DashboardEmptyState(
               message: exhausted
-                  ? 'No data found in the previous 12 periods.'
-                  : 'No data for this period. Checking previous periods...',
+                  ? 'No data found for this period.'
+                  : 'No data for this period.',
               onRetry: exhausted ? onRetry : null,
             ),
             details: DashboardEmptyState(
               message: exhausted
                   ? 'No report details are available.'
-                  : 'Checking previous periods...',
+                  : 'No report details are available.',
               onRetry: exhausted ? onRetry : null,
             ),
           );

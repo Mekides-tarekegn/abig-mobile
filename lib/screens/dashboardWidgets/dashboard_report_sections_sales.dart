@@ -83,7 +83,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
                 areaColor: const Color(0xFF008577),
                 dataAsOf: r.dataAsOf,
                 height: widget.chartHeight,
-                totalLabel: 'Month Grand Total (PCS)',
+                totalLabel: 'Month Grand Total (PACKS)',
                 pointWidth: 32,
                 showColumns: true,
                 tooltipLabelPrefix: _DashboardReportSectionsState
@@ -103,7 +103,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
         _reportCard(
           key: showDetails ? 'salesMtdSku' : 'salesMtdSkuChart',
           title: 'MTD by SKU',
-          subtitle: 'Products ranked by total pieces',
+          subtitle: 'Products ranked by total packs',
           async: data.salesMtdSkuAsync,
           getRows: (r) => r.rows,
           onFilter: data.onSalesMtdSkuFilter,
@@ -117,7 +117,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
           isLast: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
-            subtitle: 'Products ranked by total pieces',
+            subtitle: 'Products ranked by total packs',
             bottomMargin: bottomMargin,
             showDetails: showDetails,
             dateRange: _mtdDateRange(
@@ -208,7 +208,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
         _reportCard(
           key: showDetails ? 'salesYtdSku' : 'salesYtdSkuChart',
           title: 'YTD by SKU',
-          subtitle: 'Products ranked by total pieces',
+          subtitle: 'Products ranked by total packs',
           async: data.salesYtdSkuAsync,
           getRows: (r) => r.rows,
           onFilter: data.onSalesYtdSkuFilter,
@@ -221,7 +221,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
           showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'YTD by SKU',
-            subtitle: 'Products ranked by total pieces',
+            subtitle: 'Products ranked by total packs',
             bottomMargin: bottomMargin,
             showDetails: showDetails,
             dateRange: _ytdDateRange(

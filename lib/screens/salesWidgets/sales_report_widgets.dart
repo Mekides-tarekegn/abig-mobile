@@ -69,7 +69,7 @@ String formatSalesDate(String value) {
 
 const Color salesSummaryColor = Color.fromARGB(255, 5, 75, 5);
 
-DataCell _salesSummaryCell(String value) {
+DataCell _salesSummaryCell(String value, {double fontSize = 12}) {
   return DataCell(
     Text(
       value,
@@ -77,7 +77,7 @@ DataCell _salesSummaryCell(String value) {
       softWrap: true,
       overflow: TextOverflow.visible,
       style: TextStyle(
-        fontSize: 12,
+        fontSize: value == 'TOTAL' ? 12 : fontSize,
         fontWeight: FontWeight.bold,
         color: value == 'TOTAL' ? const Color(0xFF292524) : salesSummaryColor,
       ),
@@ -186,12 +186,14 @@ class SalesReportDataTable extends StatelessWidget {
   final List<DataColumn> columns;
   final List<DataRow> rows;
   final DataRow? summaryRow;
+  final double numericValueFontSize;
 
   const SalesReportDataTable({
     super.key,
     required this.columns,
     required this.rows,
     this.summaryRow,
+    this.numericValueFontSize = 12,
   });
 
   static const Color headerColor = Color(0xFFE6E6E6);
@@ -311,8 +313,10 @@ class SalesReportDataTable extends StatelessWidget {
                               child: Align(
                                 alignment: alignment,
                                 child: DefaultTextStyle.merge(
-                                  style: const TextStyle(
-                                    fontSize: 12,
+                                  style: TextStyle(
+                                    fontSize: index > 0
+                                        ? numericValueFontSize
+                                        : 12,
                                     color: Color(0xFF292524),
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -438,6 +442,7 @@ class SalesSkuTable extends StatelessWidget {
     );
 
     return SalesReportDataTable(
+      numericValueFontSize: 10,
       columns: [
         const DataColumn(label: Text('Item name')),
         DataColumn(label: Text(averageLabel)),
@@ -457,18 +462,16 @@ class SalesSkuTable extends StatelessWidget {
             ),
             DataCell(Text(formatSalesNumber(row.avgPcs))),
             DataCell(Text(formatSalesNumber(row.totalPcs))),
-            DataCell(
-              Text(formatDashboardPacks(row.itemName, row.totalPcs)),
-            ),
+            DataCell(Text(formatDashboardPacks(row.itemName, row.totalPcs))),
           ],
         );
       }).toList(),
       summaryRow: DataRow(
         cells: [
-          _salesSummaryCell('TOTAL'),
-          _salesSummaryCell(''),
-          _salesSummaryCell(formatSalesNumber(totalPcs)),
-          _salesSummaryCell(formatSalesNumber(totalPacks)),
+          _salesSummaryCell('TOTAL', fontSize: 10),
+          _salesSummaryCell('', fontSize: 10),
+          _salesSummaryCell(formatSalesNumber(totalPcs), fontSize: 10),
+          _salesSummaryCell(formatSalesNumber(totalPacks), fontSize: 10),
         ],
       ),
     );

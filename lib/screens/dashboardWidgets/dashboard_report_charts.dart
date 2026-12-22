@@ -298,7 +298,7 @@ class _DashboardMonthlyComparisonChartState
         ),
         const SizedBox(width: 6),
         Text(
-          '${_formatNumber(value)} pcs',
+          '${_formatNumber(value)} packs',
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.bold,
@@ -318,7 +318,7 @@ class DashboardMonthlyComparisonTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DashboardExpandablePeriodTable(
-      columns: const ['Month', 'Sales pcs', 'Produced pcs'],
+      columns: const ['Month', 'Sales packs', 'Produced packs'],
       rows: points
           .map(
             (point) => [
@@ -361,8 +361,8 @@ class DashboardSkuDonutChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sorted = [...points]
-      ..removeWhere((point) => !point.totalPcs.isFinite || point.totalPcs <= 0)
-      ..sort((a, b) => b.totalPcs.compareTo(a.totalPcs));
+      ..removeWhere((point) => !point.totalPacks.isFinite || point.totalPacks <= 0)
+      ..sort((a, b) => b.totalPacks.compareTo(a.totalPacks));
 
     final visible = sorted.take(limit).toList();
 
@@ -370,7 +370,7 @@ class DashboardSkuDonutChart extends StatelessWidget {
       return const _DashboardEmpty();
     }
 
-    final total = visible.fold<double>(0, (sum, point) => sum + point.totalPcs);
+    final total = visible.fold<double>(0, (sum, point) => sum + point.totalPacks);
 
     return SizedBox(
       height: 248,
@@ -403,11 +403,11 @@ class DashboardSkuDonutChart extends StatelessWidget {
                     sections: [
                       for (var index = 0; index < visible.length; index++)
                         PieChartSectionData(
-                          value: visible[index].totalPcs,
+                          value: visible[index].totalPacks,
                           color: _colors[index % _colors.length],
                           radius: chartSize * 0.17,
                           title: _skuPercentage(
-                            visible[index].totalPcs / total * 100,
+                            visible[index].totalPacks / total * 100,
                           ),
                           titleStyle: const TextStyle(
                             fontSize: 9,
@@ -437,7 +437,7 @@ class DashboardSkuDonutChart extends StatelessWidget {
                       ),
                     ),
                     const Text(
-                      'Pieces',
+                      'Packs',
                       style: TextStyle(fontSize: 10, color: _dashboardMuted),
                     ),
                   ],
@@ -484,7 +484,7 @@ class _DashboardSkuCalloutPainter extends CustomPainter {
 
     for (var index = 0; index < points.length; index++) {
       final point = points[index];
-      final sweepAngle = point.totalPcs / total * 2 * math.pi;
+      final sweepAngle = point.totalPacks / total * 2 * math.pi;
       final middleAngle = startAngle + sweepAngle / 2;
       final onRight = math.cos(middleAngle) >= 0;
       final label = _DashboardSkuLabel(

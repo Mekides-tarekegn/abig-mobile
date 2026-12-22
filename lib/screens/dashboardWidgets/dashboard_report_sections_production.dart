@@ -44,7 +44,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
                 areaColor: const Color(0xFF2878C7),
                 dataAsOf: r.dataAsOf,
                 height: widget.chartHeight,
-                totalLabel: 'Month Grand Total (PCS)',
+                totalLabel: 'Month Grand Total (PACKS)',
                 pointWidth: 32,
                 showColumns: true,
                 tooltipLabelPrefix: _DashboardReportSectionsState
@@ -88,7 +88,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
         this._reportCard(
           key: showDetails ? 'productionMtdSku' : 'productionMtdSkuChart',
           title: 'MTD by SKU',
-          subtitle: 'Products ranked by total pieces',
+          subtitle: 'Products ranked by total packs',
           async: data.productionMtdSkuAsync,
           getRows: (r) => r.rows,
           onFilter: data.onProductionMtdSkuFilter,
@@ -102,7 +102,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           isLast: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
-            subtitle: 'Products ranked by total pieces',
+            subtitle: 'Products ranked by total packs',
             bottomMargin: bottomMargin,
             showDetails: showDetails,
             dateRange: this._mtdDateRange(
@@ -207,7 +207,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
         this._reportCard(
           key: showDetails ? 'productionYtdSku' : 'productionYtdSkuChart',
           title: 'YTD by SKU',
-          subtitle: 'Products ranked by total pieces',
+          subtitle: 'Products ranked by total packs',
           async: data.productionYtdSkuAsync,
           getRows: (r) => r.rows,
           onFilter: data.onProductionYtdSkuFilter,
@@ -220,7 +220,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'YTD by SKU',
-            subtitle: 'Products ranked by total pieces',
+            subtitle: 'Products ranked by total packs',
             bottomMargin: bottomMargin,
             showDetails: showDetails,
             dateRange: this._ytdDateRange(
