@@ -99,7 +99,6 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           monthFrom: 1,
           isYtd: false,
           showDetails: showDetails,
-          isLast: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
             subtitle: 'Products ranked by total packs',
@@ -218,6 +217,7 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           monthFrom: data.productionYtdSkuMonthFrom,
           isYtd: true,
           showDetails: showDetails,
+          isLast: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'YTD by SKU',
             subtitle: 'Products ranked by total packs',
@@ -259,10 +259,10 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        reportCards[2],
-        reportCards[3],
         reportCards[0],
         reportCards[1],
+        reportCards[2],
+        reportCards[3],
       ],
     );
   }

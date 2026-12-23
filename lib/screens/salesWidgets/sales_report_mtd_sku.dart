@@ -59,7 +59,11 @@ class MtdSkuReport extends ConsumerWidget {
         if (data.rows.isEmpty)
           const SalesEmptyState()
         else ...[
-          SalesSkuTable(rows: data.rows, averageLabel: 'Avg pcs/day'),
+          SalesSkuTable(
+            rows: data.rows,
+            averageLabel: 'Avg pcs/day',
+            dataAsOf: data.dataAsOf,
+          ),
 
           ReportSummary(
             items: [

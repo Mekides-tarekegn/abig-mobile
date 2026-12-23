@@ -267,12 +267,6 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Report filters',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 7),
-
           _buildDropdown(
             field: 'year',
             label: 'Year',

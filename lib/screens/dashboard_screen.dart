@@ -238,12 +238,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Color(0xFF4C9B48),
+        statusBarColor: Color(0xFF008577),
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFF4C9B48),
+        backgroundColor: const Color(0xFF008577),
 
         body: SafeArea(
           child: Column(
@@ -256,17 +256,61 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                   // Keep the existing profile menu functional
                   Positioned(
+                    right: 48,
+                    top: 10,
+                    child: CompositedTransformTarget(
+                      link: _globalDateFilterLink,
+                      child: InkWell(
+                        key: _globalDateButtonKey,
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: _showGlobalDateFilter,
+                        child: Container(
+                          margin: const EdgeInsets.only(top: 4),
+                          height: 24,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: const Color.fromARGB(255, 250, 249, 249),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: const Color.fromARGB(255, 227, 227, 228),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.calendar_month_outlined,
+                                size: 16,
+                                color: Color(0xFF1755A5),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${_DashboardScreenActions._monthLabels[_globalMonth - 1]} $_globalYear',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF1755A5),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  Positioned(
                     right: 10,
                     top: 10,
                     child: PopupMenuButton<String>(
                       tooltip: 'Profile options',
                       position: PopupMenuPosition.under,
-                      color: const Color.fromARGB(255, 255, 252, 252),
+                      color: const Color.fromARGB(255, 250, 249, 249),
                       surfaceTintColor: const Color.fromARGB(
                         255,
-                        252,
-                        248,
-                        248,
+                        250,
+                        249,
+                        249,
                       ),
                       elevation: 5,
 
@@ -309,7 +353,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFAFCFA),
+                              color: const Color.fromARGB(255, 250, 249, 249),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: const Color(0xFFD5E2D7),

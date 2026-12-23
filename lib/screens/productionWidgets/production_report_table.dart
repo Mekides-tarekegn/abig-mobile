@@ -156,8 +156,8 @@ class ProductionReportTable extends StatelessWidget {
                   horizontalMargin: 6,
                   columnSpacing: 4,
                   headingRowHeight: 38,
-                  dataRowMinHeight: 36,
-                  dataRowMaxHeight: 40,
+                  dataRowMinHeight: 40,
+                  dataRowMaxHeight: 44,
                   dividerThickness: 0.5,
                   headingRowColor: const WidgetStatePropertyAll(headerColor),
 
@@ -231,8 +231,8 @@ class ProductionReportTable extends StatelessWidget {
                                     : Alignment.center,
                                 child: Text(
                                   formattedValue,
-                                  maxLines: 1,
-                                  softWrap: false,
+                                  maxLines: index == 0 ? 3 : 2,
+                                  softWrap: true,
                                   overflow: TextOverflow.visible,
                                   textAlign: index == 0
                                       ? TextAlign.left
@@ -242,8 +242,8 @@ class ProductionReportTable extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize:
                                         _isSkuValueColumn(visibleColumns[index])
-                                        ? 10
-                                        : 12,
+                                        ? 9
+                                        : 10,
                                     color: cellTextColor,
                                     fontWeight: FontWeight.w500,
                                   ),

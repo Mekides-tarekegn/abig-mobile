@@ -238,8 +238,8 @@ class SalesReportDataTable extends StatelessWidget {
                   horizontalMargin: 6,
                   columnSpacing: 4,
                   headingRowHeight: 38,
-                  dataRowMinHeight: 36,
-                  dataRowMaxHeight: 40,
+                  dataRowMinHeight: 40,
+                  dataRowMaxHeight: 44,
                   dividerThickness: 0.5,
                   headingRowColor: const WidgetStatePropertyAll(headerColor),
 
@@ -314,9 +314,7 @@ class SalesReportDataTable extends StatelessWidget {
                                 alignment: alignment,
                                 child: DefaultTextStyle.merge(
                                   style: TextStyle(
-                                    fontSize: index > 0
-                                        ? numericValueFontSize
-                                        : 12,
+                                    fontSize: index > 0 ? 9 : 10,
                                     color: Color(0xFF292524),
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -425,11 +423,13 @@ class SalesMonthlyTable extends StatelessWidget {
 class SalesSkuTable extends StatelessWidget {
   final List<SalesSkuRow> rows;
   final String averageLabel;
+  final String? dataAsOf;
 
   const SalesSkuTable({
     super.key,
     required this.rows,
     required this.averageLabel,
+    this.dataAsOf,
   });
 
   @override
@@ -441,39 +441,73 @@ class SalesSkuTable extends StatelessWidget {
           sum + (calculateDashboardPacks(row.itemName, row.totalPcs) ?? 0),
     );
 
-    return SalesReportDataTable(
-      numericValueFontSize: 10,
-      columns: [
-        const DataColumn(label: Text('Item name')),
-        DataColumn(label: Text(averageLabel)),
-        const DataColumn(label: Text('Total pcs')),
-        const DataColumn(label: Text('Total packs')),
-      ],
-      rows: rows.map((row) {
-        return DataRow(
-          cells: [
-            DataCell(
-              Text(
-                row.itemName,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.visible,
-              ),
-            ),
-            DataCell(Text(formatSalesNumber(row.avgPcs))),
-            DataCell(Text(formatSalesNumber(row.totalPcs))),
-            DataCell(Text(formatDashboardPacks(row.itemName, row.totalPcs))),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SalesReportDataTable(
+          numericValueFontSize: 9,
+          columns: [
+            const DataColumn(label: Text('Item name')),
+            DataColumn(label: Text(averageLabel)),
+            const DataColumn(label: Text('Total pcs')),
+            const DataColumn(label: Text('Total packs')),
           ],
-        );
-      }).toList(),
-      summaryRow: DataRow(
-        cells: [
-          _salesSummaryCell('TOTAL', fontSize: 10),
-          _salesSummaryCell('', fontSize: 10),
-          _salesSummaryCell(formatSalesNumber(totalPcs), fontSize: 10),
-          _salesSummaryCell(formatSalesNumber(totalPacks), fontSize: 10),
+          rows: rows.map((row) {
+            return DataRow(
+              cells: [
+                DataCell(
+                  Text(
+                    row.itemName,
+                    maxLines: 3,
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
+                    style: const TextStyle(fontSize: 10),
+                  ),
+                ),
+                DataCell(
+                  Text(
+                    formatSalesNumber(row.avgPcs),
+                    maxLines: 2,
+                    softWrap: true,
+                  ),
+                ),
+                DataCell(
+                  Text(
+                    formatSalesNumber(row.totalPcs),
+                    maxLines: 2,
+                    softWrap: true,
+                  ),
+                ),
+                DataCell(
+                  Text(
+                    formatDashboardPacks(row.itemName, row.totalPcs),
+                    maxLines: 2,
+                    softWrap: true,
+                  ),
+                ),
+              ],
+            );
+          }).toList(),
+          summaryRow: DataRow(
+            cells: [
+              _salesSummaryCell('TOTAL', fontSize: 10),
+              _salesSummaryCell('', fontSize: 10),
+              _salesSummaryCell(formatSalesNumber(totalPcs), fontSize: 10),
+              _salesSummaryCell(formatSalesNumber(totalPacks), fontSize: 10),
+            ],
+          ),
+        ),
+        if (dataAsOf != null && dataAsOf!.trim().isNotEmpty) ...[
+          const SizedBox(height: 5),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              'Data as of: ${dataAsOf!.trim()}',
+              style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280)),
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

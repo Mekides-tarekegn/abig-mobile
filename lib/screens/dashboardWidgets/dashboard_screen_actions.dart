@@ -6,6 +6,26 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
       ? dashboardLastDataDate
       : _now;
   final DashboardFallbackTracker _fallback = DashboardFallbackTracker();
+  final LayerLink _globalDateFilterLink = LayerLink();
+  final GlobalKey _globalDateButtonKey = GlobalKey();
+
+  late int _globalYear = _defaultDate.year;
+  late int _globalMonth = _defaultDate.month;
+
+  static const List<String> _monthLabels = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 
   late int _salesMtdYear = _defaultDate.year;
   late int _salesMtdMonth = _defaultDate.month;
@@ -71,6 +91,89 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
 
   int _maxMonthForYear(int year) {
     return year == _defaultDate.year ? _defaultDate.month : 12;
+  }
+
+  void _showGlobalDateFilter() {
+    final buttonContext = _globalDateButtonKey.currentContext;
+    if (buttonContext == null) return;
+    final renderBox = buttonContext.findRenderObject();
+    if (renderBox is! RenderBox) return;
+
+    final anchorRect = renderBox.localToGlobal(Offset.zero) & renderBox.size;
+    DashboardFilterDialogs.showGlobalDate(
+      context: context,
+      anchorLink: _globalDateFilterLink,
+      anchorRect: anchorRect,
+      year: _globalYear,
+      month: _globalMonth,
+      maxMonth: _maxMonthForYear(_globalYear),
+      onApply: (values) {
+        final year = values[0];
+        final month = values[1];
+        setState(() {
+          _globalYear = year;
+          _globalMonth = month;
+
+          _salesMtdYear = year;
+          _salesMtdMonth = month;
+          _salesMtdSkuYear = year;
+          _salesMtdSkuMonth = month;
+          _salesYtdYear = year;
+          _salesYtdMonthFrom = 1;
+          _salesYtdMonthTo = month;
+          _salesYtdSkuYear = year;
+          _salesYtdSkuMonthFrom = 1;
+          _salesYtdSkuMonthTo = month;
+          _salesYtdDetailYear = year;
+          _salesYtdDetailMonth = month;
+
+          _productionMtdYear = year;
+          _productionMtdMonth = month;
+          _productionMtdSkuYear = year;
+          _productionMtdSkuMonth = month;
+          _productionYtdYear = year;
+          _productionYtdMonthFrom = 1;
+          _productionYtdMonthTo = month;
+          _productionYtdSkuYear = year;
+          _productionYtdSkuMonthFrom = 1;
+          _productionYtdSkuMonthTo = month;
+          _productionYtdDetailYear = year;
+          _productionYtdDetailMonth = month;
+
+          _performanceYtdYear = year;
+          _performanceYtdMonthFrom = 1;
+          _performanceYtdMonthTo = month;
+
+          _chartSalesMtdYear = year;
+          _chartSalesMtdMonth = month;
+          _chartSalesMtdSkuYear = year;
+          _chartSalesMtdSkuMonth = month;
+          _chartSalesYtdYear = year;
+          _chartSalesYtdMonthFrom = 1;
+          _chartSalesYtdMonthTo = month;
+          _chartSalesYtdSkuYear = year;
+          _chartSalesYtdSkuMonthFrom = 1;
+          _chartSalesYtdSkuMonthTo = month;
+
+          _chartProductionMtdYear = year;
+          _chartProductionMtdMonth = month;
+          _chartProductionMtdSkuYear = year;
+          _chartProductionMtdSkuMonth = month;
+          _chartProductionYtdYear = year;
+          _chartProductionYtdMonthFrom = 1;
+          _chartProductionYtdMonthTo = month;
+          _chartProductionYtdSkuYear = year;
+          _chartProductionYtdSkuMonthFrom = 1;
+          _chartProductionYtdSkuMonthTo = month;
+
+          _chartPerformanceYtdYear = year;
+          _chartPerformanceYtdMonthFrom = 1;
+          _chartPerformanceYtdMonthTo = month;
+
+          _fallback.resetAll();
+        });
+      },
+    );
   }
 
   void _onSalesYtdDetailMonthSelected(int year, int month) {

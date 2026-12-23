@@ -150,7 +150,11 @@ class YtdSkuReport extends ConsumerWidget {
         if (rows.isEmpty)
           const SalesEmptyState()
         else ...[
-          SalesSkuTable(rows: rows, averageLabel: 'Avg pcs/month'),
+          SalesSkuTable(
+            rows: rows,
+            averageLabel: 'Avg pcs/month',
+            dataAsOf: data.dataAsOf,
+          ),
           const SizedBox(height: 4),
 
           ReportSummary(

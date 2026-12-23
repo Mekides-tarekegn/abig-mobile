@@ -356,6 +356,16 @@ class ProductionReportTabContent extends ConsumerWidget {
         padding: const EdgeInsets.all(2),
         children: [
           ProductionReportTable(columns: columns, rows: rows),
+          if (dataAsOf.trim().isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                'Data as of: ${dataAsOf.trim()}',
+                style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280)),
+              ),
+            ),
+          ],
           ReportSummary(items: summary),
         ],
       ),

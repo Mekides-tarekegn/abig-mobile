@@ -12,7 +12,7 @@ class AskuHeader extends StatelessWidget {
         return Container(
           width: double.infinity,
           height: headerHeight,
-          decoration: const BoxDecoration(color: Color(0xFF4C9B48)),
+          decoration: const BoxDecoration(color: Color(0xFF008577)),
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.only(left: 16),
           child: const Text.rich(

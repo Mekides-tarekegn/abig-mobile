@@ -62,17 +62,14 @@ class DashboardExpandablePeriodTable extends StatelessWidget {
           builder: (context, constraints) {
             final availableWidth = constraints.maxWidth;
             final columnCount = columns.length;
-            final firstColumnWidth = columnCount == 1
-                ? availableWidth
-                : availableWidth < 240
-                ? availableWidth * 0.55
-                : 180.0;
-            final otherColumnWidth = columnCount > 1
-                ? (availableWidth - firstColumnWidth) / (columnCount - 1)
-                : 0.0;
-            final tableWidth = columnCount == 1 && availableWidth < 180
-                ? 180.0
+            final preferredColumnWidth = columnCount <= 3 ? 72.0 : 64.0;
+            final tableWidth =
+                availableWidth < columnCount * preferredColumnWidth
+                ? columnCount * preferredColumnWidth
                 : availableWidth;
+            final equalColumnWidth = columnCount == 0
+                ? 0.0
+                : tableWidth / columnCount;
 
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -82,24 +79,21 @@ class DashboardExpandablePeriodTable extends StatelessWidget {
                   children: [
                     _periodRow(
                       columns,
-                      firstColumnWidth,
-                      otherColumnWidth,
+                      equalColumnWidth,
                       tableWidth,
                       isHeader: true,
                     ),
                     ...List.generate(rows.length, (rowIndex) {
                       return _periodRow(
                         rows[rowIndex],
-                        firstColumnWidth,
-                        otherColumnWidth,
+                        equalColumnWidth,
                         tableWidth,
                       );
                     }),
                     if (summary.isNotEmpty)
                       _periodRow(
                         summary,
-                        firstColumnWidth,
-                        otherColumnWidth,
+                        equalColumnWidth,
                         tableWidth,
                         isSummary: true,
                       ),
@@ -115,8 +109,7 @@ class DashboardExpandablePeriodTable extends StatelessWidget {
 
   Widget _periodRow(
     List<String> values,
-    double firstColumnWidth,
-    double otherColumnWidth,
+    double equalColumnWidth,
     double tableWidth, {
     bool isHeader = false,
     bool isSummary = false,
@@ -140,11 +133,7 @@ class DashboardExpandablePeriodTable extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: List.generate(columns.length, (index) {
-          final width = columns.length == 1
-              ? tableWidth
-              : index == 0
-              ? firstColumnWidth
-              : otherColumnWidth;
+          final width = equalColumnWidth;
           final value = index < values.length ? values[index] : '';
           final isFirst = index == 0;
           final isLast = index == columns.length - 1;
@@ -194,10 +183,7 @@ class DashboardSkuPoint {
   final String itemName;
   final double totalPacks;
 
-  const DashboardSkuPoint({
-    required this.itemName,
-    required this.totalPacks,
-  });
+  const DashboardSkuPoint({required this.itemName, required this.totalPacks});
 }
 
 // ============================================
@@ -281,7 +267,25 @@ class DashboardReportCard extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
               child: showDetails
-                  ? details
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        details,
+                        if (dateRange != null && dateRange!.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              'Data as of: $dateRange',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: _dashboardMuted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

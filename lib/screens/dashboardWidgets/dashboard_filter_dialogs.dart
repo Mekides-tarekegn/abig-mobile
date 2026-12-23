@@ -4,6 +4,35 @@ import '../salesWidgets/sales_report_filters.dart';
 import '../productionWidgets/production_report_filters.dart';
 
 class DashboardFilterDialogs {
+  static void showGlobalDate({
+    required BuildContext context,
+    required LayerLink anchorLink,
+    required Rect anchorRect,
+    required int year,
+    required int month,
+    required int maxMonth,
+    required ValueChanged<List<int>> onApply,
+  }) {
+    _show(
+      context,
+      anchorLink,
+      anchorRect,
+      'Global Date Filter',
+      (dismiss) => SalesReportFilters(
+        selectedTab: 0,
+        selectedYear: year,
+        selectedMonth: month,
+        monthFrom: 1,
+        monthTo: month,
+        maxMonth: maxMonth,
+        onApply: (selectedYear, selectedMonth, from, to) {
+          onApply([selectedYear, selectedMonth]);
+          dismiss();
+        },
+      ),
+    );
+  }
+
   static void showSalesMtd({
     required BuildContext context,
     required LayerLink anchorLink,
