@@ -200,7 +200,7 @@ class SalesReportDataTable extends StatelessWidget {
 
   static const Color headerTextColor = Color(0xFF292524);
 
-  static const double itemNameWidth = 160;
+  static const double itemNameWidth = 130;
 
   @override
   Widget build(BuildContext context) {

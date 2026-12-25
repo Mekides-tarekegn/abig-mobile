@@ -268,11 +268,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           height: 24,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           decoration: BoxDecoration(
-                            color: const Color.fromARGB(255, 250, 249, 249),
+                            color: const Color(0xFFF5F7FA),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: const Color.fromARGB(255, 227, 227, 228),
-                            ),
+                            border: Border.all(color: const Color(0xFFF5F7FA)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -282,7 +280,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color.fromARGB(255, 73, 70, 69),
+                                  color: Color.fromARGB(255, 71, 68, 66),
                                 ),
                               ),
                             ],
@@ -298,13 +296,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     child: PopupMenuButton<String>(
                       tooltip: 'Profile options',
                       position: PopupMenuPosition.under,
-                      color: const Color.fromARGB(255, 250, 249, 249),
-                      surfaceTintColor: const Color.fromARGB(
-                        255,
-                        250,
-                        249,
-                        249,
-                      ),
+                      color: const Color(0xFFF5F7FA),
+                      surfaceTintColor: const Color(0xFFF5F7FA),
                       elevation: 5,
 
                       constraints: const BoxConstraints(
@@ -346,10 +339,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color.fromARGB(255, 250, 249, 249),
+                              color: const Color(0xFFF5F7FA),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: const Color(0xFFD5E2D7),
+                                color: const Color(0xFFF5F7FA),
                                 width: 1,
                               ),
                             ),
@@ -451,12 +444,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         decoration: BoxDecoration(
                           color: const Color(0xFFEEF4FB),
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFD6E4F5)),
+                          border: Border.all(
+                            color: const Color.fromARGB(255, 113, 116, 122),
+                          ),
                         ),
                         child: const Icon(
                           Icons.person_outline_rounded,
                           size: 20,
-                          color: Color(0xFF1755A5),
+                          color: Color.fromARGB(255, 36, 38, 39),
                         ),
                       ),
                     ),

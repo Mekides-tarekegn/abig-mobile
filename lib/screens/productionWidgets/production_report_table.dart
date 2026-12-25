@@ -30,7 +30,7 @@ class ProductionReportTable extends StatelessWidget {
   static const Color cellTextColor = Color(0xFF292524);
   static const Color summaryColor = Color.fromARGB(255, 5, 75, 5);
 
-  static const double itemNameWidth = 160;
+  static const double itemNameWidth = 130;
 
   static String formatProductionDate(String value) {
     final dateParts = value.trim().split('-');
