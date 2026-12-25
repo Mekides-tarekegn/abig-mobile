@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'sales_report_widgets.dart';
-import '../dashboardWidgets/dashboard_fallback.dart';
 
 class SalesReportFilters extends StatefulWidget {
   final int selectedTab;
@@ -38,22 +37,24 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
 
   bool get _isMtd => widget.selectedTab < 2;
 
-  int get _draftMaxMonth {
-    return 12;
-  }
-
-  bool get _isAfterDemoData {
-    final selectedMonth = _isMtd ? _month : _monthTo;
-    final selected = DateTime(_year, selectedMonth);
-    return selected.isAfter(
-      DateTime(dashboardLastDataDate.year, dashboardLastDataDate.month),
-    );
-  }
+  int get _draftMaxMonth => 12;
 
   @override
   void initState() {
     super.initState();
     _resetDraft();
+  }
+
+  @override
+  void didUpdateWidget(covariant SalesReportFilters oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.selectedYear != widget.selectedYear ||
+        oldWidget.selectedMonth != widget.selectedMonth ||
+        oldWidget.monthFrom != widget.monthFrom ||
+        oldWidget.monthTo != widget.monthTo) {
+      _resetDraft();
+    }
   }
 
   void _resetDraft() {
@@ -66,26 +67,14 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
   void _changeYear(int value) {
     setState(() {
       _year = value;
-      final maxMonth = _draftMaxMonth;
-
-      _month = _month.clamp(1, maxMonth);
+      _month = _month.clamp(1, _draftMaxMonth);
       _monthFrom = 1;
-      _monthTo = maxMonth;
+      _monthTo = _draftMaxMonth;
       _openField = null;
     });
   }
 
   void _apply() {
-    if (_isAfterDemoData) {
-      widget.onApply(
-        dashboardLastDataDate.year,
-        dashboardLastDataDate.month,
-        1,
-        dashboardLastDataDate.month,
-      );
-      return;
-    }
-
     widget.onApply(_year, _month, _monthFrom, _monthTo);
   }
 
@@ -130,7 +119,7 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
                     children: [
                       Text(
                         label,
-                        style: TextStyle(fontSize: 9, color: Colors.grey),
+                        style: const TextStyle(fontSize: 9, color: Colors.grey),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -218,17 +207,15 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
   @override
   Widget build(BuildContext context) {
     final nowYear = DateTime.now().year;
-    final currentYear = nowYear < dashboardLastDataDate.year
-        ? dashboardLastDataDate.year
-        : nowYear;
-    final earliestYear = dashboardLastDataDate.year - 9;
-    final years = List.generate(
-      currentYear - earliestYear + 1,
-      (index) => currentYear - index,
-    );
+
+    final years = List.generate(10, (index) => nowYear - index);
+
     final maxMonth = _draftMaxMonth;
+
     final months = List.generate(maxMonth, (index) => index + 1);
+
     final fromMonths = List.generate(maxMonth, (index) => index + 1);
+
     final toMonths = List.generate(
       maxMonth - _monthFrom + 1,
       (index) => _monthFrom + index,
@@ -240,7 +227,6 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Year
           _buildDropdown(
             field: 'year',
             label: 'Year',
@@ -253,7 +239,6 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
           const SizedBox(height: 7),
 
           if (_isMtd) ...[
-            // MTD month
             _buildDropdown(
               field: 'month',
               label: 'Month',
@@ -265,7 +250,6 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
               },
             ),
           ] else ...[
-            // YTD From
             _buildDropdown(
               field: 'from',
               label: 'From month',
@@ -275,6 +259,7 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
               onChanged: (value) {
                 setState(() {
                   _monthFrom = value;
+
                   if (_monthTo < value) {
                     _monthTo = value;
                   }
@@ -284,7 +269,6 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
 
             const SizedBox(height: 7),
 
-            // YTD To
             _buildDropdown(
               field: 'to',
               label: 'To month',
@@ -296,20 +280,6 @@ class _SalesReportFiltersState extends State<SalesReportFilters> {
               },
             ),
           ],
-
-          if (_isAfterDemoData) ...[
-            const SizedBox(height: 7),
-            const Text(
-              'No data exists after Nov 4, 2026.\nThe latest available data will be shown.',
-              style: TextStyle(
-                fontSize: 10,
-                color: Colors.red,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 4),
 
           Align(
             alignment: Alignment.centerRight,

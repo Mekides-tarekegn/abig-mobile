@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../dashboardWidgets/dashboard_fallback.dart';
-
 class ProductionReportFilters extends StatefulWidget {
   final int year;
   final int month;
@@ -14,6 +12,7 @@ class ProductionReportFilters extends StatefulWidget {
   final ValueChanged<int> onMonthFromChanged;
   final ValueChanged<int> onMonthToChanged;
   final VoidCallback? onApply;
+
   const ProductionReportFilters({
     super.key,
     required this.year,
@@ -56,17 +55,7 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
     'December',
   ];
 
-  int get _maxMonth {
-    return 12;
-  }
-
-  bool get _isAfterDemoData {
-    final selectedMonth = widget.isYtd ? _monthTo : _month;
-    final selected = DateTime(_year, selectedMonth);
-    return selected.isAfter(
-      DateTime(dashboardLastDataDate.year, dashboardLastDataDate.month),
-    );
-  }
+  int get _maxMonth => 12;
 
   @override
   void initState() {
@@ -78,32 +67,32 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
     _monthTo = widget.monthTo;
   }
 
+  @override
+  void didUpdateWidget(covariant ProductionReportFilters oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.year != widget.year ||
+        oldWidget.month != widget.month ||
+        oldWidget.monthFrom != widget.monthFrom ||
+        oldWidget.monthTo != widget.monthTo) {
+      _year = widget.year;
+      _month = widget.month;
+      _monthFrom = widget.monthFrom;
+      _monthTo = widget.monthTo;
+    }
+  }
+
   void _changeYear(int value) {
     setState(() {
       _year = value;
-
-      final maxMonth = _maxMonth;
-
-      _month = _month.clamp(1, maxMonth);
+      _month = _month.clamp(1, _maxMonth);
       _monthFrom = 1;
-      _monthTo = maxMonth;
+      _monthTo = _maxMonth;
       _openField = null;
     });
   }
 
   void _applyFilters() {
-    if (_isAfterDemoData) {
-      widget.onYearChanged(dashboardLastDataDate.year);
-      if (widget.isYtd) {
-        widget.onMonthFromChanged(1);
-        widget.onMonthToChanged(dashboardLastDataDate.month);
-      } else {
-        widget.onMonthChanged(dashboardLastDataDate.month);
-      }
-      widget.onApply?.call();
-      return;
-    }
-
     widget.onYearChanged(_year);
 
     if (widget.isYtd) {
@@ -157,7 +146,7 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
                     children: [
                       Text(
                         label,
-                        style: TextStyle(fontSize: 9, color: Colors.grey),
+                        style: const TextStyle(fontSize: 9, color: Colors.grey),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -242,22 +231,15 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
   @override
   Widget build(BuildContext context) {
     final nowYear = DateTime.now().year;
-    final currentYear = nowYear < dashboardLastDataDate.year
-        ? dashboardLastDataDate.year
-        : nowYear;
-    final earliestYear = dashboardLastDataDate.year - 9;
-    final years = List.generate(
-      currentYear - earliestYear + 1,
-      (index) => currentYear - index,
-    );
 
-    final maxMonth = _maxMonth;
+    final years = List.generate(10, (index) => nowYear - index);
 
-    final monthsList = List.generate(maxMonth, (index) => index + 1);
-    final fromMonths = List.generate(maxMonth, (index) => index + 1);
+    final monthsList = List.generate(12, (index) => index + 1);
+
+    final fromMonths = List.generate(12, (index) => index + 1);
 
     final toMonths = List.generate(
-      maxMonth - _monthFrom + 1,
+      13 - _monthFrom,
       (index) => _monthFrom + index,
     );
 
@@ -299,13 +281,16 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
               onChanged: (value) {
                 setState(() {
                   _monthFrom = value;
+
                   if (_monthTo < value) {
                     _monthTo = value;
                   }
                 });
               },
             ),
+
             const SizedBox(height: 7),
+
             _buildDropdown(
               field: 'to',
               label: 'To month',
@@ -317,20 +302,6 @@ class _ProductionReportFiltersState extends State<ProductionReportFilters> {
               },
             ),
           ],
-
-          if (_isAfterDemoData) ...[
-            const SizedBox(height: 7),
-            const Text(
-              'No data exists after Nov 4, 2026.\nThe latest available data will be shown.',
-              style: TextStyle(
-                fontSize: 10,
-                color: Colors.red,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 4),
 
           Align(
             alignment: Alignment.centerRight,

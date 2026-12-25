@@ -6,8 +6,10 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
     required Key key,
   }) {
     final columns = rows.first.keys.toList();
+
     final summary = columns.map((column) {
       final normalized = column.toLowerCase().replaceAll('_', '');
+
       if (column == columns.first) return 'TOTAL';
       if (!normalized.contains('total')) return '';
 
@@ -15,17 +17,23 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
         final value = row[column]?.toString().replaceAll(',', '') ?? '';
         return sum + dashboardNumber(value);
       });
+
       return formatSalesNumber(total);
     }).toList();
 
     final data = rows.map((row) {
       return columns.map((column) {
         final value = row[column];
-        if (value is num) return formatSalesNumber(value);
+
+        if (value is num) {
+          return formatSalesNumber(value);
+        }
+
         if (value is String &&
             RegExp(r'^\d{4}-\d{1,2}(-\d{1,2})?$').hasMatch(value.trim())) {
           return formatSalesDate(value);
         }
+
         return value?.toString() ?? '-';
       }).toList();
     }).toList();
@@ -42,23 +50,23 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
 
   Widget _salesOverview({required bool showDetails}) {
     final data = _reportDataFor(showDetails);
+
     final reportCards = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // --------------------------------------------------
         // SALES MTD OVERALL
-        _reportCard(
-          key: showDetails ? 'salesMtd' : 'salesMtdChart',
+        // --------------------------------------------------
+        this._reportCard(
           title: 'MTD Overall',
           subtitle: 'Daily totals',
+          noDataPeriod: this._mtdNoDataPeriod(
+            data.salesMtdYear,
+            data.salesMtdMonth,
+          ),
           async: data.salesMtdAsync,
           getRows: (r) => r.rows,
           onFilter: data.onSalesMtdFilter,
-          onRetry: data.onRetrySalesMtd,
-          onFallbackDate: data.onFallbackDate,
-          year: data.salesMtdYear,
-          month: data.salesMtdMonth,
-          monthFrom: 1,
-          isYtd: false,
           showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) {
             final points = salesMtdPoints(r.rows, r.days);
@@ -68,7 +76,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
               subtitle: 'Daily totals',
               bottomMargin: bottomMargin,
               showDetails: showDetails,
-              dateRange: _mtdDateRange(
+              dateRange: this._mtdDateRange(
                 dateFrom: r.dateFrom,
                 dateTo: r.dateTo,
                 year: data.salesMtdYear,
@@ -99,27 +107,26 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
           },
         ),
 
+        // --------------------------------------------------
         // SALES MTD BY SKU
-        _reportCard(
-          key: showDetails ? 'salesMtdSku' : 'salesMtdSkuChart',
+        // --------------------------------------------------
+        this._reportCard(
           title: 'MTD by SKU',
           subtitle: 'Products ranked by total packs',
+          noDataPeriod: this._mtdNoDataPeriod(
+            data.salesMtdSkuYear,
+            data.salesMtdSkuMonth,
+          ),
           async: data.salesMtdSkuAsync,
           getRows: (r) => r.rows,
           onFilter: data.onSalesMtdSkuFilter,
-          onRetry: data.onRetrySalesMtdSku,
-          onFallbackDate: data.onFallbackDate,
-          year: data.salesMtdSkuYear,
-          month: data.salesMtdSkuMonth,
-          monthFrom: 1,
-          isYtd: false,
           showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
             subtitle: 'Products ranked by total packs',
             bottomMargin: bottomMargin,
             showDetails: showDetails,
-            dateRange: _mtdDateRange(
+            dateRange: this._mtdDateRange(
               dateFrom: r.dateFrom,
               dateTo: r.dateTo,
               year: data.salesMtdSkuYear,
@@ -132,28 +139,30 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
           ),
         ),
 
+        // --------------------------------------------------
         // SALES YTD OVERALL
-        _reportCard(
-          key: showDetails ? 'salesYtd' : 'salesYtdChart',
+        // --------------------------------------------------
+        this._reportCard(
           title: 'YTD Overall',
           subtitle: 'Monthly totals',
+          noDataPeriod: this._ytdNoDataPeriod(
+            data.salesYtdYear,
+            data.salesYtdMonthFrom,
+            data.salesYtdMonthTo,
+          ),
           async: data.salesYtdAsync,
           getRows: (r) => r.rows,
           onFilter: data.onSalesYtdFilter,
-          onRetry: data.onRetrySalesYtd,
-          onFallbackDate: data.onFallbackDate,
-          year: data.salesYtdYear,
-          month: data.salesYtdMonthTo,
-          monthFrom: data.salesYtdMonthFrom,
-          isYtd: true,
           showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) {
             final points = salesYtdPoints(r.rows);
+
             final totalPacks = r.rows.fold<double>(
               0.0,
               (double sum, dynamic row) =>
                   sum + dashboardNumber(row.totalPacks),
             );
+
             final totalPcs = r.rows.fold<double>(
               0.0,
               (double sum, dynamic row) => sum + dashboardNumber(row.totalPcs),
@@ -164,7 +173,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
               subtitle: 'Monthly totals',
               bottomMargin: bottomMargin,
               showDetails: showDetails,
-              dateRange: _ytdDateRange(
+              dateRange: this._ytdDateRange(
                 year: r.year,
                 monthFrom: r.monthFrom,
                 monthTo: r.monthTo,
@@ -203,20 +212,20 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
           },
         ),
 
+        // --------------------------------------------------
         // SALES YTD BY SKU
-        _reportCard(
-          key: showDetails ? 'salesYtdSku' : 'salesYtdSkuChart',
+        // --------------------------------------------------
+        this._reportCard(
           title: 'YTD by SKU',
           subtitle: 'Products ranked by total packs',
+          noDataPeriod: this._ytdNoDataPeriod(
+            data.salesYtdSkuYear,
+            data.salesYtdSkuMonthFrom,
+            data.salesYtdSkuMonthTo,
+          ),
           async: data.salesYtdSkuAsync,
           getRows: (r) => r.rows,
           onFilter: data.onSalesYtdSkuFilter,
-          onRetry: data.onRetrySalesYtdSku,
-          onFallbackDate: data.onFallbackDate,
-          year: data.salesYtdSkuYear,
-          month: data.salesYtdSkuMonthTo,
-          monthFrom: data.salesYtdSkuMonthFrom,
-          isYtd: true,
           showDetails: showDetails,
           isLast: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
@@ -224,7 +233,7 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
             subtitle: 'Products ranked by total packs',
             bottomMargin: bottomMargin,
             showDetails: showDetails,
-            dateRange: _ytdDateRange(
+            dateRange: this._ytdDateRange(
               year: r.year,
               monthFrom: r.monthFrom,
               monthTo: r.monthTo,
@@ -248,8 +257,4 @@ extension _DashboardReportSectionsSales on _DashboardReportSectionsState {
       ],
     );
   }
-
-  // --------------------------------------------------
-  // PRODUCTION OVERVIEW
-  // --------------------------------------------------
 }

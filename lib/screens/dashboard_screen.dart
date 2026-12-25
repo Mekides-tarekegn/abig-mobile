@@ -8,7 +8,6 @@ import '../../providers/sales_providers.dart';
 import '../../providers/production_report_providers.dart';
 
 import 'change_password_screen.dart';
-import 'dashboardWidgets/dashboard_fallback.dart';
 import 'dashboardWidgets/dashboard_filter_dialogs.dart';
 import 'dashboardWidgets/dashboard_report_sections.dart';
 import 'logout_confirmation_dialog.dart';
@@ -278,18 +277,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
-                                Icons.calendar_month_outlined,
-                                size: 16,
-                                color: Color(0xFF1755A5),
-                              ),
-                              const SizedBox(width: 4),
                               Text(
                                 '${_DashboardScreenActions._monthLabels[_globalMonth - 1]} $_globalYear',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1755A5),
+                                  color: Color.fromARGB(255, 73, 70, 69),
                                 ),
                               ),
                             ],
@@ -477,7 +470,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                     child: DashboardReportSections(
-                      fallback: _fallback,
                       chartHeight: chartHeight,
                       tableData: DashboardReportViewData(
                         salesMtdAsync: salesMtdAsync,
@@ -523,19 +515,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         onProductionYtdFilter: _showProductionYtdFilter,
                         onProductionYtdSkuFilter: _showProductionYtdSkuFilter,
                         onPerformanceFilter: _showPerformanceYtdFilter,
-                        onFallbackDate: _onFallbackDate,
-                        onRetrySalesMtd: () => _retrySalesMtd(),
-                        onRetrySalesMtdSku: () => _retrySalesMtdSku(),
-                        onRetrySalesYtd: () => _retrySalesYtd(),
-                        onRetrySalesYtdSku: () => _retrySalesYtdSku(),
-                        onRetryProductionMtd: () => _retryProductionMtd(),
-                        onRetryProductionMtdSku: () => _retryProductionMtdSku(),
-                        onRetryProductionYtd: () => _retryProductionYtd(),
-                        onRetryProductionYtdSku: () => _retryProductionYtdSku(),
-                        onRetryPerformanceSalesYtd: () =>
-                            _retryPerformanceSalesYtd(),
-                        onRetryPerformanceProductionYtd: () =>
-                            _retryPerformanceProductionYtd(),
                       ),
                       chartData: DashboardReportViewData(
                         salesMtdAsync: salesMtdChartAsync,
@@ -584,25 +563,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         onProductionYtdSkuFilter:
                             _showChartProductionYtdSkuFilter,
                         onPerformanceFilter: _showChartPerformanceYtdFilter,
-                        onFallbackDate: _onFallbackDate,
-                        onRetrySalesMtd: () => _retrySalesMtd(forCharts: true),
-                        onRetrySalesMtdSku: () =>
-                            _retrySalesMtdSku(forCharts: true),
-                        onRetrySalesYtd: () => _retrySalesYtd(forCharts: true),
-                        onRetrySalesYtdSku: () =>
-                            _retrySalesYtdSku(forCharts: true),
-                        onRetryProductionMtd: () =>
-                            _retryProductionMtd(forCharts: true),
-                        onRetryProductionMtdSku: () =>
-                            _retryProductionMtdSku(forCharts: true),
-                        onRetryProductionYtd: () =>
-                            _retryProductionYtd(forCharts: true),
-                        onRetryProductionYtdSku: () =>
-                            _retryProductionYtdSku(forCharts: true),
-                        onRetryPerformanceSalesYtd: () =>
-                            _retryPerformanceSalesYtd(forCharts: true),
-                        onRetryPerformanceProductionYtd: () =>
-                            _retryPerformanceProductionYtd(forCharts: true),
                       ),
                       salesMtdOverallSkuAsync: salesMtdOverallSkuAsync,
                       salesYtdOverallSkuAsync: salesYtdOverallSkuAsync,
@@ -615,14 +575,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           _onSalesYtdDetailMonthSelected,
                       onProductionYtdDetailMonthSelected:
                           _onProductionYtdDetailMonthSelected,
-                      onRetrySalesMtdOverallSkuDetails:
-                          _retrySalesMtdOverallSkuDetails,
-                      onRetrySalesYtdOverallSkuDetails:
-                          _retrySalesYtdOverallSkuDetails,
-                      onRetryProductionMtdOverallSkuDetails:
-                          _retryProductionMtdOverallSkuDetails,
-                      onRetryProductionYtdOverallSkuDetails:
-                          _retryProductionYtdOverallSkuDetails,
                     ),
                   ),
                 ),

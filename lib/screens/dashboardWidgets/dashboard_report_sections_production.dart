@@ -3,23 +3,24 @@ part of 'dashboard_report_sections.dart';
 extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
   Widget _productionOverview({required bool showDetails}) {
     final data = _reportDataFor(showDetails);
+
     final reportCards = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // --------------------------------------------------
         // PRODUCTION MTD OVERALL
+        // --------------------------------------------------
+
         this._reportCard(
-          key: showDetails ? 'productionMtd' : 'productionMtdChart',
           title: 'MTD Overall',
           subtitle: 'Daily totals',
+          noDataPeriod: _mtdNoDataPeriod(
+            data.productionMtdYear,
+            data.productionMtdMonth,
+          ),
           async: data.productionMtdAsync,
           getRows: (r) => r.rows,
           onFilter: data.onProductionMtdFilter,
-          onRetry: data.onRetryProductionMtd,
-          onFallbackDate: data.onFallbackDate,
-          year: data.productionMtdYear,
-          month: data.productionMtdMonth,
-          monthFrom: 1,
-          isYtd: false,
           showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) {
             final points = productionMtdPoints(r.rows, r.days);
@@ -84,20 +85,19 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           },
         ),
 
+        // --------------------------------------------------
         // PRODUCTION MTD BY SKU
+        // --------------------------------------------------
         this._reportCard(
-          key: showDetails ? 'productionMtdSku' : 'productionMtdSkuChart',
           title: 'MTD by SKU',
           subtitle: 'Products ranked by total packs',
+          noDataPeriod: _mtdNoDataPeriod(
+            data.productionMtdSkuYear,
+            data.productionMtdSkuMonth,
+          ),
           async: data.productionMtdSkuAsync,
           getRows: (r) => r.rows,
           onFilter: data.onProductionMtdSkuFilter,
-          onRetry: data.onRetryProductionMtdSku,
-          onFallbackDate: data.onFallbackDate,
-          year: data.productionMtdSkuYear,
-          month: data.productionMtdSkuMonth,
-          monthFrom: 1,
-          isYtd: false,
           showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(
             title: 'MTD by SKU',
@@ -136,27 +136,29 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           ),
         ),
 
+        // --------------------------------------------------
         // PRODUCTION YTD OVERALL
+        // --------------------------------------------------
         this._reportCard(
-          key: showDetails ? 'productionYtd' : 'productionYtdChart',
           title: 'YTD Overall',
           subtitle: 'Monthly totals',
+          noDataPeriod: _ytdNoDataPeriod(
+            data.productionYtdYear,
+            data.productionYtdMonthFrom,
+            data.productionYtdMonthTo,
+          ),
           async: data.productionYtdAsync,
           getRows: (r) => r.rows,
           onFilter: data.onProductionYtdFilter,
-          onRetry: data.onRetryProductionYtd,
-          onFallbackDate: data.onFallbackDate,
-          year: data.productionYtdYear,
-          month: data.productionYtdMonthTo,
-          monthFrom: data.productionYtdMonthFrom,
-          isYtd: true,
           showDetails: showDetails,
           buildCard: (r, filter, bottomMargin) {
             final points = productionYtdPoints(r.rows);
+
             final totalPacks = r.rows.fold<int>(
               0,
               (int sum, dynamic row) => sum + (row.totalPacks as int),
             );
+
             final totalPcs = r.rows.fold<int>(
               0,
               (int sum, dynamic row) => sum + (row.totalPcs as int),
@@ -202,20 +204,20 @@ extension _DashboardReportSectionsProduction on _DashboardReportSectionsState {
           },
         ),
 
+        // --------------------------------------------------
         // PRODUCTION YTD BY SKU
+        // --------------------------------------------------
         this._reportCard(
-          key: showDetails ? 'productionYtdSku' : 'productionYtdSkuChart',
           title: 'YTD by SKU',
           subtitle: 'Products ranked by total packs',
+          noDataPeriod: _ytdNoDataPeriod(
+            data.productionYtdSkuYear,
+            data.productionYtdSkuMonthFrom,
+            data.productionYtdSkuMonthTo,
+          ),
           async: data.productionYtdSkuAsync,
           getRows: (r) => r.rows,
           onFilter: data.onProductionYtdSkuFilter,
-          onRetry: data.onRetryProductionYtdSku,
-          onFallbackDate: data.onFallbackDate,
-          year: data.productionYtdSkuYear,
-          month: data.productionYtdSkuMonthTo,
-          monthFrom: data.productionYtdSkuMonthFrom,
-          isYtd: true,
           showDetails: showDetails,
           isLast: showDetails,
           buildCard: (r, filter, bottomMargin) => DashboardReportCard(

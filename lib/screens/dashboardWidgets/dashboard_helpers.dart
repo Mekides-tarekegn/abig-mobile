@@ -64,38 +64,49 @@ class DashboardEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minHeight: 130),
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      constraints: const BoxConstraints(minHeight: 150),
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAFBFC),
-        borderRadius: BorderRadius.circular(10),
+        color: const Color(0xFFF5F7FA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE0E5EB), width: 1),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (isLoading)
-            const CircularProgressIndicator(
-              strokeWidth: 2,
-              color: dashboardGreen,
-            )
-          else
-            const Icon(Icons.cloud_off_outlined, color: Colors.white, size: 28),
-          const SizedBox(height: 10),
-          Text(
-            isLoading ? 'Loading report data...' : message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Colors.white),
-          ),
-          if (onRetry != null) ...[
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('Retry'),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isLoading)
+              const SizedBox(
+                width: 26,
+                height: 26,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: dashboardGreen,
+                ),
+              )
+            else
+              const Icon(
+                Icons.cloud_off_outlined,
+                color: Color(0xFF7B8794),
+                size: 32,
+              ),
+
+            const SizedBox(height: 12),
+
+            Text(
+              isLoading ? 'Loading report data...' : message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF344054),
+                height: 1.5,
+              ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }

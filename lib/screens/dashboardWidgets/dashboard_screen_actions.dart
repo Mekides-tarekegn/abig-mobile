@@ -2,10 +2,7 @@ part of '../dashboard_screen.dart';
 
 mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
   final DateTime _now = DateTime.now();
-  late final DateTime _defaultDate = _now.isAfter(dashboardLastDataDate)
-      ? dashboardLastDataDate
-      : _now;
-  final DashboardFallbackTracker _fallback = DashboardFallbackTracker();
+  late final DateTime _defaultDate = _now;
   final LayerLink _globalDateFilterLink = LayerLink();
   final GlobalKey _globalDateButtonKey = GlobalKey();
 
@@ -169,8 +166,6 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
           _chartPerformanceYtdYear = year;
           _chartPerformanceYtdMonthFrom = 1;
           _chartPerformanceYtdMonthTo = month;
-
-          _fallback.resetAll();
         });
       },
     );
@@ -197,10 +192,6 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
       _productionYtdDetailYear = year;
       _productionYtdDetailMonth = month;
     });
-  }
-
-  void _resetFallback(String key) {
-    _fallback.reset(key);
   }
 
   // =========================================================
@@ -230,7 +221,6 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
             _salesMtdYear = values[0];
             _salesMtdMonth = values[1];
           }
-          _resetFallback(forCharts ? 'salesMtdChart' : 'salesMtd');
         });
       },
     );
@@ -262,7 +252,6 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
             _salesMtdSkuYear = values[0];
             _salesMtdSkuMonth = values[1];
           }
-          _resetFallback(forCharts ? 'salesMtdSkuChart' : 'salesMtdSku');
         });
       },
     );
@@ -298,7 +287,6 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
             _salesYtdMonthFrom = values[1];
             _salesYtdMonthTo = values[2];
           }
-          _resetFallback(forCharts ? 'salesYtdChart' : 'salesYtd');
         });
       },
     );
@@ -336,7 +324,6 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
             _salesYtdSkuMonthFrom = values[1];
             _salesYtdSkuMonthTo = values[2];
           }
-          _resetFallback(forCharts ? 'salesYtdSkuChart' : 'salesYtdSku');
         });
       },
     );
@@ -376,7 +363,6 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
             _performanceYtdMonthFrom = values[1];
             _performanceYtdMonthTo = values[2];
           }
-          _resetFallback(forCharts ? 'performanceYtdChart' : 'performanceYtd');
         });
       },
     );
@@ -421,11 +407,7 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
           }
         });
       },
-      onApply: () {
-        setState(() {
-          _resetFallback(forCharts ? 'productionMtdChart' : 'productionMtd');
-        });
-      },
+      onApply: () {},
     );
   }
 
@@ -466,13 +448,7 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
           }
         });
       },
-      onApply: () {
-        setState(() {
-          _resetFallback(
-            forCharts ? 'productionMtdSkuChart' : 'productionMtdSku',
-          );
-        });
-      },
+      onApply: () {},
     );
   }
 
@@ -526,11 +502,7 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
           }
         });
       },
-      onApply: () {
-        setState(() {
-          _resetFallback(forCharts ? 'productionYtdChart' : 'productionYtd');
-        });
-      },
+      onApply: () {},
     );
   }
 
@@ -584,275 +556,10 @@ mixin _DashboardScreenActions on ConsumerState<DashboardScreen> {
           }
         });
       },
-      onApply: () {
-        setState(() {
-          _resetFallback(
-            forCharts ? 'productionYtdSkuChart' : 'productionYtdSku',
-          );
-        });
-      },
+      onApply: () {},
     );
   }
 
   void _showChartProductionYtdSkuFilter(LayerLink link, Rect rect) =>
       _showProductionYtdSkuFilter(link, rect, forCharts: true);
-
-  // =========================================================
-  // FALLBACK DATE UPDATES
-  // =========================================================
-
-  void _onFallbackDate(String key, int year, int month) {
-    if (!mounted) return;
-
-    setState(() {
-      switch (key) {
-        case 'salesMtd':
-          _salesMtdYear = year;
-          _salesMtdMonth = month;
-          break;
-        case 'salesMtdChart':
-          _chartSalesMtdYear = year;
-          _chartSalesMtdMonth = month;
-          break;
-        case 'salesMtdSku':
-          _salesMtdSkuYear = year;
-          _salesMtdSkuMonth = month;
-          break;
-        case 'salesMtdSkuChart':
-          _chartSalesMtdSkuYear = year;
-          _chartSalesMtdSkuMonth = month;
-          break;
-        case 'salesYtd':
-          _salesYtdYear = year;
-          _salesYtdMonthTo = month;
-          break;
-        case 'salesYtdChart':
-          _chartSalesYtdYear = year;
-          _chartSalesYtdMonthTo = month;
-          break;
-        case 'salesYtdSku':
-          _salesYtdSkuYear = year;
-          _salesYtdSkuMonthTo = month;
-          break;
-        case 'salesYtdSkuChart':
-          _chartSalesYtdSkuYear = year;
-          _chartSalesYtdSkuMonthTo = month;
-          break;
-        case 'productionMtd':
-          _productionMtdYear = year;
-          _productionMtdMonth = month;
-          break;
-        case 'productionMtdChart':
-          _chartProductionMtdYear = year;
-          _chartProductionMtdMonth = month;
-          break;
-        case 'productionMtdSku':
-          _productionMtdSkuYear = year;
-          _productionMtdSkuMonth = month;
-          break;
-        case 'productionMtdSkuChart':
-          _chartProductionMtdSkuYear = year;
-          _chartProductionMtdSkuMonth = month;
-          break;
-        case 'productionYtd':
-          _productionYtdYear = year;
-          _productionYtdMonthTo = month;
-          break;
-        case 'productionYtdChart':
-          _chartProductionYtdYear = year;
-          _chartProductionYtdMonthTo = month;
-          break;
-        case 'productionYtdSku':
-          _productionYtdSkuYear = year;
-          _productionYtdSkuMonthTo = month;
-          break;
-        case 'productionYtdSkuChart':
-          _chartProductionYtdSkuYear = year;
-          _chartProductionYtdSkuMonthTo = month;
-          break;
-        case 'performanceYtd':
-          _performanceYtdYear = year;
-          _performanceYtdMonthTo = month;
-          break;
-        case 'performanceYtdChart':
-          _chartPerformanceYtdYear = year;
-          _chartPerformanceYtdMonthTo = month;
-          break;
-      }
-    });
-  }
-
-  // =========================================================
-  // RETRY ACTIONS
-  // =========================================================
-
-  void _retrySalesMtd({bool forCharts = false}) {
-    final year = forCharts ? _chartSalesMtdYear : _salesMtdYear;
-    final month = forCharts ? _chartSalesMtdMonth : _salesMtdMonth;
-    _resetFallback(forCharts ? 'salesMtdChart' : 'salesMtd');
-    ref.invalidate(salesMtdProvider(SalesMtdParams(year: year, month: month)));
-  }
-
-  void _retrySalesMtdSku({bool forCharts = false}) {
-    final year = forCharts ? _chartSalesMtdSkuYear : _salesMtdSkuYear;
-    final month = forCharts ? _chartSalesMtdSkuMonth : _salesMtdSkuMonth;
-    _resetFallback(forCharts ? 'salesMtdSkuChart' : 'salesMtdSku');
-    ref.invalidate(
-      salesMtdSkuProvider(SalesMtdParams(year: year, month: month)),
-    );
-  }
-
-  void _retrySalesMtdOverallSkuDetails() {
-    ref.invalidate(
-      salesMtdSkuProvider(
-        SalesMtdParams(year: _salesMtdYear, month: _salesMtdMonth),
-      ),
-    );
-  }
-
-  void _retrySalesYtdOverallSkuDetails() {
-    ref.invalidate(
-      salesYtdSkuProvider(
-        SalesYtdParams(
-          year: _salesYtdDetailYear,
-          monthFrom: _salesYtdDetailMonth,
-          monthTo: _salesYtdDetailMonth,
-        ),
-      ),
-    );
-  }
-
-  void _retrySalesYtd({bool forCharts = false}) {
-    final year = forCharts ? _chartSalesYtdYear : _salesYtdYear;
-    final monthFrom = forCharts ? _chartSalesYtdMonthFrom : _salesYtdMonthFrom;
-    final monthTo = forCharts ? _chartSalesYtdMonthTo : _salesYtdMonthTo;
-    _resetFallback(forCharts ? 'salesYtdChart' : 'salesYtd');
-    ref.invalidate(
-      salesYtdProvider(
-        SalesYtdParams(year: year, monthFrom: monthFrom, monthTo: monthTo),
-      ),
-    );
-  }
-
-  void _retrySalesYtdSku({bool forCharts = false}) {
-    final year = forCharts ? _chartSalesYtdSkuYear : _salesYtdSkuYear;
-    final monthFrom = forCharts
-        ? _chartSalesYtdSkuMonthFrom
-        : _salesYtdSkuMonthFrom;
-    final monthTo = forCharts ? _chartSalesYtdSkuMonthTo : _salesYtdSkuMonthTo;
-    _resetFallback(forCharts ? 'salesYtdSkuChart' : 'salesYtdSku');
-    ref.invalidate(
-      salesYtdSkuProvider(
-        SalesYtdParams(year: year, monthFrom: monthFrom, monthTo: monthTo),
-      ),
-    );
-  }
-
-  void _retryProductionMtd({bool forCharts = false}) {
-    final year = forCharts ? _chartProductionMtdYear : _productionMtdYear;
-    final month = forCharts ? _chartProductionMtdMonth : _productionMtdMonth;
-    _resetFallback(forCharts ? 'productionMtdChart' : 'productionMtd');
-    ref.invalidate(
-      productionMtdProvider(MtdReportFilter(year: year, month: month)),
-    );
-  }
-
-  void _retryProductionMtdSku({bool forCharts = false}) {
-    final year = forCharts ? _chartProductionMtdSkuYear : _productionMtdSkuYear;
-    final month = forCharts
-        ? _chartProductionMtdSkuMonth
-        : _productionMtdSkuMonth;
-    _resetFallback(forCharts ? 'productionMtdSkuChart' : 'productionMtdSku');
-    ref.invalidate(
-      productionMtdBySkuProvider(MtdReportFilter(year: year, month: month)),
-    );
-  }
-
-  void _retryProductionMtdOverallSkuDetails() {
-    ref.invalidate(
-      productionMtdBySkuProvider(
-        MtdReportFilter(year: _productionMtdYear, month: _productionMtdMonth),
-      ),
-    );
-  }
-
-  void _retryProductionYtdOverallSkuDetails() {
-    ref.invalidate(
-      productionYtdBySkuProvider(
-        YtdReportFilter(
-          year: _productionYtdDetailYear,
-          monthFrom: _productionYtdDetailMonth,
-          monthTo: _productionYtdDetailMonth,
-        ),
-      ),
-    );
-  }
-
-  void _retryProductionYtd({bool forCharts = false}) {
-    final year = forCharts ? _chartProductionYtdYear : _productionYtdYear;
-    final monthFrom = forCharts
-        ? _chartProductionYtdMonthFrom
-        : _productionYtdMonthFrom;
-    final monthTo = forCharts
-        ? _chartProductionYtdMonthTo
-        : _productionYtdMonthTo;
-    _resetFallback(forCharts ? 'productionYtdChart' : 'productionYtd');
-    ref.invalidate(
-      productionYtdProvider(
-        YtdReportFilter(year: year, monthFrom: monthFrom, monthTo: monthTo),
-      ),
-    );
-  }
-
-  void _retryProductionYtdSku({bool forCharts = false}) {
-    final year = forCharts ? _chartProductionYtdSkuYear : _productionYtdSkuYear;
-    final monthFrom = forCharts
-        ? _chartProductionYtdSkuMonthFrom
-        : _productionYtdSkuMonthFrom;
-    final monthTo = forCharts
-        ? _chartProductionYtdSkuMonthTo
-        : _productionYtdSkuMonthTo;
-    _resetFallback(forCharts ? 'productionYtdSkuChart' : 'productionYtdSku');
-    ref.invalidate(
-      productionYtdBySkuProvider(
-        YtdReportFilter(year: year, monthFrom: monthFrom, monthTo: monthTo),
-      ),
-    );
-  }
-
-  void _retryPerformanceSalesYtd({bool forCharts = false}) {
-    final year = forCharts ? _chartPerformanceYtdYear : _performanceYtdYear;
-    final monthFrom = forCharts
-        ? _chartPerformanceYtdMonthFrom
-        : _performanceYtdMonthFrom;
-    final monthTo = forCharts
-        ? _chartPerformanceYtdMonthTo
-        : _performanceYtdMonthTo;
-    _resetFallback(forCharts ? 'performanceYtdChart' : 'performanceYtd');
-    ref.invalidate(
-      salesYtdProvider(
-        SalesYtdParams(year: year, monthFrom: monthFrom, monthTo: monthTo),
-      ),
-    );
-  }
-
-  void _retryPerformanceProductionYtd({bool forCharts = false}) {
-    final year = forCharts ? _chartPerformanceYtdYear : _performanceYtdYear;
-    final monthFrom = forCharts
-        ? _chartPerformanceYtdMonthFrom
-        : _performanceYtdMonthFrom;
-    final monthTo = forCharts
-        ? _chartPerformanceYtdMonthTo
-        : _performanceYtdMonthTo;
-    _resetFallback(forCharts ? 'performanceYtdChart' : 'performanceYtd');
-    ref.invalidate(
-      productionYtdProvider(
-        YtdReportFilter(year: year, monthFrom: monthFrom, monthTo: monthTo),
-      ),
-    );
-  }
-
-  // =========================================================
-  // BUILD
-  // =========================================================
 }
