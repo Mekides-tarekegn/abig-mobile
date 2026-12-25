@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+const double _chartLeftPadding = 40.0;
+
 class DashboardAreaChart extends StatefulWidget {
   final List<double> values;
   final List<String> labels;
@@ -14,7 +16,6 @@ class DashboardAreaChart extends StatefulWidget {
 
   const DashboardAreaChart({
     super.key,
-
     required this.values,
     required this.labels,
     required this.lineColor,
@@ -38,11 +39,14 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
     final number = value == value.roundToDouble()
         ? value.toInt().toString()
         : value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+
     final parts = number.split('.');
+
     final integerPart = parts[0].replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (_) => ',',
     );
+
     return parts.length > 1 ? '$integerPart.${parts[1]}' : integerPart;
   }
 
@@ -53,7 +57,7 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
 
     if (count == 0) return;
 
-    const left = 5.0;
+    const left = _chartLeftPadding;
     const right = 5.0;
 
     final chartWidth = width - left - right;
@@ -90,6 +94,7 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
                     total + (value.isFinite && value >= 0 ? value : 0.0),
               )
         : 0.0;
+
     if (selectedIndex != null && selectedIndex! >= count) {
       selectedIndex = null;
     }
@@ -125,6 +130,7 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
               color: Color.fromARGB(255, 73, 70, 69),
             ),
           ),
+
           const SizedBox(height: 6),
 
           if (!hasData)
@@ -156,12 +162,14 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
                       builder: (context, chartConstraints) {
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
+
                           onTapDown: (details) {
                             _selectPoint(
                               details.localPosition,
                               chartConstraints.maxWidth,
                             );
                           },
+
                           onHorizontalDragStart: widget.pointWidth > 0
                               ? null
                               : (details) {
@@ -170,6 +178,7 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
                                     chartConstraints.maxWidth,
                                   );
                                 },
+
                           onHorizontalDragUpdate: widget.pointWidth > 0
                               ? null
                               : (details) {
@@ -178,7 +187,9 @@ class _DashboardAreaChartState extends State<DashboardAreaChart> {
                                     chartConstraints.maxWidth,
                                   );
                                 },
+
                           onTap: () {},
+
                           child: CustomPaint(
                             size: Size(
                               chartConstraints.maxWidth,
@@ -239,9 +250,11 @@ class _SmoothAreaChartPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final count = values.length < labels.length ? values.length : labels.length;
 
-    if (count == 0 || size.width <= 0 || size.height <= 0) return;
+    if (count == 0 || size.width <= 0 || size.height <= 0) {
+      return;
+    }
 
-    const left = 5.0;
+    const left = _chartLeftPadding;
     const right = 5.0;
     const top = 10.0;
     const bottom = 32.0;
@@ -256,6 +269,7 @@ class _SmoothAreaChartPainter extends CustomPainter {
     }).toList();
 
     final maxValue = chartValues.reduce((a, b) => a > b ? a : b);
+
     final safeMax = maxValue <= 0 ? 1.0 : maxValue;
 
     final points = <Offset>[];
@@ -272,23 +286,46 @@ class _SmoothAreaChartPainter extends CustomPainter {
       points.add(Offset(x, y));
     }
 
-    // GRID LINES
+    // GRID LINES AND LEFT VERTICAL SCALE
     final gridPaint = Paint()
       ..color = Colors.grey.withValues(alpha: 0.18)
       ..strokeWidth = 1;
 
-    for (int i = 0; i < 4; i++) {
-      final y = top + chartHeight * i / 3;
+    for (int i = 0; i < 5; i++) {
+      final fraction = i / 4;
+      final y = top + chartHeight * fraction;
 
+      // Horizontal grid line
       canvas.drawLine(
         Offset(left, y),
         Offset(size.width - right, y),
         gridPaint,
       );
+
+      // Scale value
+      final scaleValue = safeMax * (1 - fraction);
+
+      final textPainter = TextPainter(
+        text: TextSpan(
+          text: _formatAxisValue(scaleValue),
+          style: const TextStyle(
+            fontSize: 10,
+            color: Color(0xFF777777),
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      textPainter.paint(
+        canvas,
+        Offset(left - textPainter.width - 8, y - textPainter.height / 2),
+      );
     }
 
     if (showColumns) {
       final barWidth = (chartWidth / count * 0.62).clamp(4.0, 20.0);
+
       final baseline = top + chartHeight;
       final barPaint = Paint()..color = lineColor;
 
@@ -304,6 +341,7 @@ class _SmoothAreaChartPainter extends CustomPainter {
           ),
           const Radius.circular(3),
         );
+
         canvas.drawRRect(barRect, barPaint);
       }
     } else {
@@ -394,6 +432,28 @@ class _SmoothAreaChartPainter extends CustomPainter {
     _drawAllMonthLabels(canvas: canvas, points: points, size: size);
   }
 
+  String _formatAxisValue(double value) {
+    final absValue = value.abs();
+
+    if (absValue >= 1000000) {
+      final millions = value / 1000000;
+      return '${_formatAxisDecimal(millions)}M';
+    }
+
+    if (absValue >= 1000) {
+      final thousands = value / 1000;
+      return '${_formatAxisDecimal(thousands)}K';
+    }
+
+    return value.round().toString();
+  }
+
+  String _formatAxisDecimal(double value) {
+    return value == value.roundToDouble()
+        ? value.toInt().toString()
+        : value.toStringAsFixed(1);
+  }
+
   void _drawTooltip({
     required Canvas canvas,
     required Size size,
@@ -429,10 +489,12 @@ class _SmoothAreaChartPainter extends CustomPainter {
     )..layout();
 
     const padding = 9.0;
+
     final tooltipWidth = textPainter.width + padding * 2;
     final tooltipHeight = textPainter.height + padding * 2;
 
     var tooltipX = point.dx - tooltipWidth / 2;
+
     tooltipX = tooltipX.clamp(2.0, size.width - tooltipWidth - 2);
 
     var tooltipY = point.dy - tooltipHeight - 12;
@@ -455,11 +517,14 @@ class _SmoothAreaChartPainter extends CustomPainter {
     final number = value == value.roundToDouble()
         ? value.toInt().toString()
         : value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+
     final parts = number.split('.');
+
     final integerPart = parts[0].replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (_) => ',',
     );
+
     return parts.length > 1 ? '$integerPart.${parts[1]}' : integerPart;
   }
 
@@ -468,6 +533,7 @@ class _SmoothAreaChartPainter extends CustomPainter {
 
     if (points.length == 1) {
       path.lineTo(points.first.dx + 0.1, points.first.dy);
+
       return path;
     }
 
