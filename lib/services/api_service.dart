@@ -21,7 +21,7 @@ class ApiService {
         receiveTimeout: const Duration(seconds: 1),
 
         // Maximum time allowed to send request data.
-        sendTimeout: const Duration(seconds: 10),
+        sendTimeout: const Duration(seconds: 5),
 
         headers: {
           'Accept': 'application/json',

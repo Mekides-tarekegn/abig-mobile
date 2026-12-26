@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-part 'dashboard_report_charts.dart';
+
 part 'dashboard_report_tables.dart';
+part 'dashboard_monthly_comparison.dart';
+part 'dashboard_sku_donut_chart.dart';
 
 const Color _dashboardGreen = Color.fromARGB(255, 5, 75, 5);
 const Color _dashboardText = Color(0xFF292524);

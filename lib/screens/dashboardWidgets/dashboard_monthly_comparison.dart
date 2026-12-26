@@ -29,7 +29,7 @@ class _DashboardMonthlyComparisonChartState
     }
   }
 
-  // Y-axis values: 1,000 = 1K, 10,000 = 10K.
+  // Y-axis formatting: 1,000 = 1K, 10,000 = 10K.
   String _formatAxisValue(double value) {
     if (value.abs() >= 1000) {
       final thousands = value / 1000;
@@ -87,7 +87,9 @@ class _DashboardMonthlyComparisonChartState
             builder: (context, constraints) {
               final viewportWidth = constraints.maxWidth - _axisWidth;
 
-              final contentWidth = widget.points.length * 42.0;
+              const double pointWidth = 42.0;
+
+              final contentWidth = widget.points.length * pointWidth;
 
               final chartWidth = viewportWidth > contentWidth
                   ? viewportWidth
@@ -100,7 +102,10 @@ class _DashboardMonthlyComparisonChartState
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // FIXED LEFT Y-AXIS LABELS
+                  // ==================================
+                  // FIXED LEFT Y-AXIS
+                  // OUTSIDE HORIZONTAL SCROLL
+                  // ==================================
                   SizedBox(
                     width: _axisWidth,
                     height: barAreaHeight,
@@ -120,7 +125,10 @@ class _DashboardMonthlyComparisonChartState
                     ),
                   ),
 
-                  // SCROLLABLE BAR CHART
+                  // ==================================
+                  // SCROLLABLE CHART AREA
+                  // ONLY BARS AND GRID SCROLL
+                  // ==================================
                   Expanded(
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -129,7 +137,7 @@ class _DashboardMonthlyComparisonChartState
                         height: constraints.maxHeight,
                         child: Stack(
                           children: [
-                            // GRID LINES AND X/Y AXES
+                            // GRID LINES
                             Positioned.fill(
                               bottom: 30,
                               child: CustomPaint(
@@ -144,7 +152,8 @@ class _DashboardMonthlyComparisonChartState
                               ) {
                                 final point = widget.points[index];
 
-                                return Expanded(
+                                return SizedBox(
+                                  width: chartWidth / widget.points.length,
                                   child: GestureDetector(
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () {
@@ -235,7 +244,9 @@ class _DashboardMonthlyComparisonChartState
 
                                   final value =
                                       [point.salesValue, point.productionValue]
-                                          .where((value) => value.isFinite)
+                                          .where((value) {
+                                            return value.isFinite;
+                                          })
                                           .fold<double>(
                                             0,
                                             (maximum, value) => value > maximum
@@ -258,6 +269,7 @@ class _DashboardMonthlyComparisonChartState
 
                                   return Stack(
                                     children: [
+                                      // SELECTED BAR INDICATOR
                                       Positioned(
                                         left: centerX,
                                         top: 0,
@@ -268,6 +280,7 @@ class _DashboardMonthlyComparisonChartState
                                         ),
                                       ),
 
+                                      // TOOLTIP CARD
                                       Positioned(
                                         left: (centerX - tooltipWidth / 2)
                                             .clamp(
@@ -297,7 +310,10 @@ class _DashboardMonthlyComparisonChartState
     );
   }
 
+  // ============================================
   // BAR
+  // ============================================
+
   Widget _bar(double value, double maximum, double maxHeight, Color color) {
     final safeValue = value.isFinite && value > 0 ? value : 0.0;
 
@@ -315,7 +331,10 @@ class _DashboardMonthlyComparisonChartState
     );
   }
 
+  // ============================================
   // LEGEND
+  // ============================================
+
   Widget _legendItem(Color color, String label) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -341,7 +360,10 @@ class _DashboardMonthlyComparisonChartState
     );
   }
 
+  // ============================================
   // SELECTED MONTH CARD
+  // ============================================
+
   Widget _selectedMonthCard(DashboardMonthlyComparisonPoint point) {
     return Container(
       padding: const EdgeInsets.all(8),
@@ -377,7 +399,10 @@ class _DashboardMonthlyComparisonChartState
     );
   }
 
+  // ============================================
   // TOOLTIP VALUES
+  // ============================================
+
   Widget _valueRow(Color color, String label, double value) {
     return Row(
       children: [
@@ -409,7 +434,7 @@ class _DashboardMonthlyComparisonChartState
 }
 
 // ============================================
-// MONTHLY COMPARISON GRID AND AXES
+// MONTHLY COMPARISON GRID
 // ============================================
 
 class _MonthlyComparisonGridPainter extends CustomPainter {
@@ -419,26 +444,12 @@ class _MonthlyComparisonGridPainter extends CustomPainter {
       ..color = const Color(0xFFE5EAF0)
       ..strokeWidth = 1;
 
-    final axisPaint = Paint()
-      ..color = const Color(0xFF8793A0)
-      ..strokeWidth = 1.5;
-
     // HORIZONTAL GRID LINES
     for (var index = 0; index < 5; index++) {
       final y = size.height * index / 4;
 
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
-
-    // VERTICAL Y-AXIS
-    canvas.drawLine(const Offset(0, 0), Offset(0, size.height), axisPaint);
-
-    // HORIZONTAL X-AXIS
-    canvas.drawLine(
-      Offset(0, size.height),
-      Offset(size.width, size.height),
-      axisPaint,
-    );
   }
 
   @override
@@ -472,325 +483,4 @@ class DashboardMonthlyComparisonTable extends StatelessWidget {
       summary: const [],
     );
   }
-}
-
-// ============================================
-// SKU DONUT CHART
-// ============================================
-
-class DashboardSkuDonutChart extends StatelessWidget {
-  final List<DashboardSkuPoint> points;
-  final int limit;
-
-  const DashboardSkuDonutChart({
-    super.key,
-    required this.points,
-    this.limit = 8,
-  });
-
-  static const _colors = [
-    Color(0xFF4C9B48),
-    Color(0xFF2878C7),
-    Color(0xFFFFA726),
-    Color(0xFF8E5CC2),
-    Color(0xFF26A69A),
-    Color(0xFFEF5350),
-    Color(0xFF78909C),
-    Color(0xFFEC407A),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final sorted = [...points]
-      ..removeWhere(
-        (point) => !point.totalPacks.isFinite || point.totalPacks <= 0,
-      )
-      ..sort((a, b) => b.totalPacks.compareTo(a.totalPacks));
-
-    final visible = sorted.take(limit).toList();
-
-    if (visible.isEmpty) {
-      return const _DashboardEmpty();
-    }
-
-    final total = visible.fold<double>(
-      0,
-      (sum, point) => sum + point.totalPacks,
-    );
-
-    return SizedBox(
-      height: 248,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final chartSize = (constraints.maxWidth - 72)
-              .clamp(140.0, 200.0)
-              .toDouble();
-
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              // SKU CALLOUT LABELS
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _DashboardSkuCalloutPainter(
-                    points: visible,
-                    total: total,
-                    colors: _colors,
-                    chartRadius: chartSize / 2,
-                  ),
-                ),
-              ),
-
-              // DONUT
-              SizedBox(
-                width: chartSize,
-                height: chartSize,
-                child: PieChart(
-                  PieChartData(
-                    sectionsSpace: 2,
-                    centerSpaceRadius: chartSize * 0.29,
-                    sections: [
-                      for (var index = 0; index < visible.length; index++)
-                        PieChartSectionData(
-                          value: visible[index].totalPacks,
-                          color: _colors[index % _colors.length],
-                          radius: chartSize * 0.17,
-
-                          // ACTUAL PACKS IN K
-                          title: _formatPacksInK(visible[index].totalPacks),
-
-                          titleStyle: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-
-                          titlePositionPercentageOffset: 0.62,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // CENTER TOTAL
-              SizedBox(
-                width: 88,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        _formatPacksInK(total),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: _dashboardText,
-                        ),
-                      ),
-                    ),
-                    const Text(
-                      'Packs',
-                      style: TextStyle(fontSize: 10, color: _dashboardMuted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ============================================
-// PACK FORMATTER FOR DONUT CHART
-// ============================================
-
-String _formatPacksInK(double value) {
-  if (!value.isFinite) return '0';
-
-  if (value.abs() >= 1000) {
-    final thousands = value / 1000;
-
-    final formatted = thousands == thousands.roundToDouble()
-        ? thousands.toInt().toString()
-        : thousands.toStringAsFixed(1);
-
-    return '${formatted}K';
-  }
-
-  return _formatNumber(value);
-}
-
-// ============================================
-// SKU DONUT CALLOUT PAINTER
-// ============================================
-
-class _DashboardSkuCalloutPainter extends CustomPainter {
-  final List<DashboardSkuPoint> points;
-  final double total;
-  final List<Color> colors;
-  final double chartRadius;
-
-  const _DashboardSkuCalloutPainter({
-    required this.points,
-    required this.total,
-    required this.colors,
-    required this.chartRadius,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (points.isEmpty || total <= 0) return;
-
-    final center = Offset(size.width / 2, size.height / 2);
-
-    final outerRadius = chartRadius - 8;
-
-    final labelWidth = ((size.width - chartRadius * 2 - 12) / 2)
-        .clamp(32.0, 80.0)
-        .toDouble();
-
-    final left = <_DashboardSkuLabel>[];
-    final right = <_DashboardSkuLabel>[];
-
-    var startAngle = 0.0;
-
-    for (var index = 0; index < points.length; index++) {
-      final point = points[index];
-
-      final sweepAngle = point.totalPacks / total * 2 * math.pi;
-
-      final middleAngle = startAngle + sweepAngle / 2;
-
-      final onRight = math.cos(middleAngle) >= 0;
-
-      final label = _DashboardSkuLabel(
-        index: index,
-        name: point.itemName.isEmpty ? 'Unnamed item' : point.itemName,
-        angle: middleAngle,
-        naturalY: center.dy + math.sin(middleAngle) * outerRadius,
-      );
-
-      (onRight ? right : left).add(label);
-
-      startAngle += sweepAngle;
-    }
-
-    _paintLabels(
-      canvas,
-      size,
-      center,
-      left,
-      isLeft: true,
-      labelWidth: labelWidth,
-    );
-
-    _paintLabels(
-      canvas,
-      size,
-      center,
-      right,
-      isLeft: false,
-      labelWidth: labelWidth,
-    );
-  }
-
-  void _paintLabels(
-    Canvas canvas,
-    Size size,
-    Offset center,
-    List<_DashboardSkuLabel> labels, {
-    required bool isLeft,
-    required double labelWidth,
-  }) {
-    labels.sort((a, b) => a.naturalY.compareTo(b.naturalY));
-
-    final spacing = size.height / (labels.length + 1);
-
-    final linePaint = Paint()
-      ..color = const Color(0xFF9AA3AA)
-      ..strokeWidth = 1;
-
-    final textLeft = isLeft ? 0.0 : size.width - labelWidth;
-
-    final elbowX = isLeft ? labelWidth + 4 : size.width - labelWidth - 4;
-
-    final endpointX = isLeft ? textLeft + labelWidth : textLeft;
-
-    for (var position = 0; position < labels.length; position++) {
-      final label = labels[position];
-
-      final labelY = spacing * (position + 1);
-
-      final anchor = Offset(
-        center.dx + math.cos(label.angle) * (chartRadius - 6),
-        center.dy + math.sin(label.angle) * (chartRadius - 6),
-      );
-
-      final lineColor = colors[label.index % colors.length];
-
-      linePaint.color = lineColor;
-
-      canvas
-        ..drawLine(anchor, Offset(elbowX, labelY), linePaint)
-        ..drawLine(
-          Offset(elbowX, labelY),
-          Offset(endpointX, labelY),
-          linePaint,
-        );
-
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: label.name,
-          style: const TextStyle(
-            fontSize: 9,
-            height: 1.1,
-            color: _dashboardText,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-        textAlign: isLeft ? TextAlign.right : TextAlign.left,
-        maxLines: 2,
-        ellipsis: '…',
-      )..layout(maxWidth: labelWidth);
-
-      textPainter.paint(
-        canvas,
-        Offset(
-          textLeft,
-          (labelY - textPainter.height / 2).clamp(
-            0.0,
-            size.height - textPainter.height,
-          ),
-        ),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashboardSkuCalloutPainter oldDelegate) {
-    return true;
-  }
-}
-
-// ============================================
-// SKU LABEL MODEL
-// ============================================
-
-class _DashboardSkuLabel {
-  final int index;
-  final String name;
-  final double angle;
-  final double naturalY;
-
-  const _DashboardSkuLabel({
-    required this.index,
-    required this.name,
-    required this.angle,
-    required this.naturalY,
-  });
 }
